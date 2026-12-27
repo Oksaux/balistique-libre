@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.3.0 (27/12/2026)
+
+- Développement de charge : subsonique ouvert à d'autres calibres (.308 Win., .30-30, .223 Rem., .444 Marlin, .45-70), là où des tables publiées confirment le calcul
+- Développement de charge : calibres .22 à rayure lente pris en compte (.22 Hornet, .222 Rem., .22-250, 5,6x50 R)
+- Nouveaux avertissements : double charge possible, vitesse mal connue, stabilité faible
+
 ## 0.2.3 (27/12/2026)
 
 - Développement de charge : le calcul passe aussi par l'ouvrier distant

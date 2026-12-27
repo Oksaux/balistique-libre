@@ -116,7 +116,7 @@ def attendus(L):
 PART=.85      # part de la charge limite calculee : moteur/valider_conseil.py
 def conseil(j):
     '''Charge indicative de chaque cas : PART de celle dont la pression haute (marge comprise) atteint le maximum C.I.P., etui plein au plus.
-    vmax : vitesse haute a ne pas depasser (subsonique). Rend [charge, v, P, ev, ep, remplissage, part brulee] ou None.'''
+    vmax : vitesse haute a ne pas depasser (subsonique). Un cas peut porter sub=[correction de vitesse, marge, vitesse visee]. Rend [charge, v, P, ev, ep, remplissage, part brulee] ou None.'''
     L=j['l']; vmax=j.get('vmax'); cap=[M['calibres'][d['calibre']]['etui_gr']*GR*1e3 for d in L]
     def passe(Q,**fin):
         o=[None]*len(L); N=[]
@@ -128,9 +128,11 @@ def conseil(j):
             s=simule(*[np.array(x) for x in zip(*[n['x'] for _,_,n in N])],M['G'],**fin)
             for h,(i,r,n) in enumerate(N):
                 if not s['sorti'][h]: o[i]='peu'; continue
-                v=float(s['v'][h]); ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v); o[i]=[Q[i],v,float(s['pmax'][h])/1e5,ev,ep,n['remp'],float(s['z'][h])]
+                v=float(s['v'][h]); ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v); u=L[i].get('sub')
+                if u: v*=u[0]; ev=max(u[1],.15*abs(n['k']-1)); ep=max(ep,.6)
+                o[i]=[Q[i],v,float(s['pmax'][h])/1e5,ev,ep,n['remp'],float(s['z'][h])]
         return o
-    def cherche(facteur,depart):
+    def cherche(facteur,depart,par_cas=False):
         '''facteur : de combien multiplier la charge pour toucher la limite (estimation) ; encadre puis resserre a 0,3 % pres.'''
         a=[.1*x for x in cap]; b=[1.3*x for x in cap]; q=list(depart); fini=[None]*len(L)
         for _ in range(14):
@@ -139,7 +141,7 @@ def conseil(j):
                 if fini[i] is not None: continue
                 if z=='non': fini[i]=0.; continue
                 if isinstance(z,list):
-                    g=facteur(z,M['calibres'][L[i]['calibre']])
+                    g=facteur(z,L[i]['sub'] if par_cas else M['calibres'][L[i]['calibre']])
                     if g<1: b[i]=q[i]
                     else: a[i]=q[i]
                     if abs(g-1)<.003 or b[i]/a[i]<1.003: fini[i]=min(q[i],q[i]*g); continue
@@ -151,7 +153,8 @@ def conseil(j):
                     q[i]=(a[i]+b[i])/2
         return [a[i] if f is None else f for i,f in enumerate(fini)]
     q=[PART*x for x in cherche(lambda z,c:min((c['pmax']/(z[2]*(1+z[4])))**.42,100/z[5] if z[5] else 9),[.6*x for x in cap])]
-    if vmax: q=[min(x,y) for x,y in zip(q,cherche(lambda z,c:(vmax/(z[1]*(1+z[3])))**1.3,q))]
+    if L and L[0].get('sub'): q=[min(x,y) for x,y in zip(q,cherche(lambda z,u:(u[2]/z[1])**1.3,q,True))]
+    elif vmax: q=[min(x,y) for x,y in zip(q,cherche(lambda z,c:(vmax/(z[1]*(1+z[3])))**1.3,q))]
     return [z if isinstance(z,list) else None for z in passe([math.floor(100*x+1e-6)/100 or None for x in q],pas=200,nmax=4000)]
 def execute(j):
     '''Point d'entree unique des ouvriers : {t:'complet',r}, {t:'attendus',l} ou {t:'conseil',l,vmax}.'''

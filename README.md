@@ -1,6 +1,6 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.2.3 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.3.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 

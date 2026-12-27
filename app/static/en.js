@@ -1123,7 +1123,6 @@ window.EN=[
 ["Précision sur cible", "Target accuracy"],
 ["Chasse au grand gibier", "Big game hunting"],
 ["Loisir : peu de poudre, peu de recul", "Plinking: little powder, little recoil"],
-["Subsonique (.300 BLK)", "Subsonic (.300 BLK)"],
 ["Chercher", "Search"],
 ["Propositions", "Suggestions"],
 ["Classées par balle, de la plus adaptée à la moins adaptée selon le calcul. Seule la cible dira laquelle est précise dans ton canon.", "Sorted by bullet, from most to least suitable according to the calculation. Only the target will tell which one is accurate in your barrel."],
@@ -1166,10 +1165,8 @@ window.EN=[
 ["Moins de 1 000 J à 100 m : vérifie le minimum légal pour ton gibier.", "Less than 1 000 J at 100 m: check the legal minimum for your game."],
 ["Subsonique : une charge trop faible peut laisser la balle dans le canon. Vérifie qu’il est dégagé après chaque tir.", "Subsonic: too small a charge can leave the bullet in the barrel. Check that it is clear after each shot."],
 ["Pas de suggestion pour les calibres d’arme de poing : l’outil n’y calcule ni pression ni vitesse.", "No suggestion for handgun calibers: the tool calculates neither pressure nor velocity for them."],
-["Le subsonique n’est proposé qu’en .300 BLK : ailleurs, l’outil n’a presque aucune donnée pour vérifier son calcul.", "Subsonic is only offered in .300 BLK: elsewhere, the tool has almost no data to check its calculation."],
 ["Aucune table de fabricant connue pour ce calibre : l’outil ne propose rien, car tu ne pourrais pas vérifier.", "No manufacturer table known for this caliber: the tool suggests nothing, because you could not check it."],
 ["Aucune table de fabricant connue pour cette poudre dans ce calibre.", "No manufacturer table known for this powder in this caliber."],
-["Aucune balle ne convient à cette arme et à cet usage : vérifie le pas de rayure.", "No bullet suits this firearm and purpose: check the twist rate."],
 ["Aucune poudre ne convient avec ces choix.", "No powder suits these choices."],
 ["Aucune combinaison ne convient avec ces choix.", "No combination suits these choices."],
 ["À cette distance, aucune balle ne reste au-dessus de la vitesse du son : rapproche la cible ou change de calibre.", "At this distance, no bullet stays above the speed of sound: bring the target closer or change caliber."],
@@ -1178,5 +1175,13 @@ window.EN=[
 ["Balle ou poudre inconnue pour ce calibre.", "Unknown bullet or powder for this caliber."],
 ["Indique la table utilisée.", "State which table you used."],
 ["La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).", "The starting charge must be smaller than the maximum charge, without being too far from it: check the values and their unit (grams)."],
-["Même la charge de départ dépasse la pression maximale selon le calcul : vérifie la table, la balle, la longueur et l’unité. Aucun palier n’est créé.", "Even the starting charge exceeds the maximum pressure according to the calculation: check the table, the bullet, the length and the unit. No step is created."]
+["Même la charge de départ dépasse la pression maximale selon le calcul : vérifie la table, la balle, la longueur et l’unité. Aucun palier n’est créé.", "Even the starting charge exceeds the maximum pressure according to the calculation: check the table, the bullet, the length and the unit. No step is created."],
+["Subsonique", "Subsonic"],
+["Subsonique (non vérifiable dans ce calibre)", "Subsonic (cannot be checked in this caliber)"],
+["Le subsonique n’est proposé que dans les calibres où des tables publiées confirment le calcul.", "Subsonic is only offered in calibers where published tables confirm the calculation."],
+["Pas de subsonique dans ce calibre : aucune table publiée ne permet de vérifier le calcul, et une charge trop faible peut laisser la balle dans le canon.", "No subsonic in this caliber: no published table makes it possible to check the calculation, and too small a charge can leave the bullet in the barrel."],
+["Aucune balle du catalogue ne convient à cette arme et à cet usage : vérifie aussi le pas de rayure.", "No bullet in the catalogue suits this firearm and purpose: also check the twist rate."],
+["Vitesse mal connue : certains tirs peuvent dépasser la vitesse du son. Viser plus bas risquerait de laisser une balle dans le canon.", "Velocity not well known: some shots may exceed the speed of sound. Aiming lower could leave a bullet in the barrel."],
+["Étui à moitié vide : une double charge peut y tenir et détruire l’arme. Contrôle chaque étui avant de poser la balle.", "Half-empty case: a double charge can fit in it and destroy the firearm. Check every case before seating the bullet."],
+["Stabilité faible selon la formule (Sg #) : vérifie sur cible que les trous sont bien ronds, et ne tire pas avec un silencieux.", "Low stability according to the formula (Sg #): check on target that the holes are round, and do not shoot with a suppressor."]
 ];

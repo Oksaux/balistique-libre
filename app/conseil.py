@@ -5,6 +5,7 @@ import numpy as np
 from calcul import M,Refus,longueur_ref
 from vol import vol,air
 import repartition as R_
+SUB=json.loads((Path(__file__).resolve().parent/'subsonique.json').read_text())
 COUPLES=json.loads((Path(__file__).resolve().parent/'couples.json').read_text())
 MATCH=re.compile(r'match|target|rdf|a.?tip|custom competition|fullbore|fmj|aeromatch|otm|tmk|smk|palma',re.I); LEGERE=re.compile(r'varm|v.?max|eld.?vt|ntx|blitz|hornet|bthp|fmj|plinker',re.I)
 SON=330.; un=threading.Lock()
@@ -19,33 +20,39 @@ def rang(L):
     a,b=min(L),max(L); return [(x-a)/(b-a) if b>a else 1. for x in L]
 def balles(cal,catalogue,usage,pas):
     '''Balles possibles : diametre, masse, usage, stabilite avec ce pas.'''
-    c=M['calibres'][cal]; o=[]
+    c=M['calibres'][cal]; o=[]; limite=[]
     for b in catalogue:
         n=b['nom']
         if not c['gmin']<=b['gr']<=c['gmax'] or not -.05<=b['d']-c['d']<=.03 or 'Seconds' in n: continue
         if usage=='chasse' and (MATCH.search(n) or LEGERE.search(n) or b['pointe']=='blindee'): continue
-        if usage=='subsonique' and b['gr']<185: continue
-        l=b['l'] or longueur_ref(c,b['gr']); sg=stab(b['gr'],c['d'],l,pas,300 if usage=='subsonique' else 800)
-        if sg<(1.3 if b['l'] else 1.5) or b['pas'] and pas>b['pas']*1.01: continue
-        o.append(dict(b,sg=sg))
+        if usage=='subsonique' and (b['gr']<185 if cal=='300blk' else not any(.95*x[2]<=b['gr']<=1.05*x[3] for x in SUB[cal].values())): continue
+        l=b['l'] or longueur_ref(c,b['gr']); sg=stab(b['gr'],c['d'],l,pas,300 if usage=='subsonique' else 950 if c['d']<6 else 800)
+        if b['pas'] and pas>b['pas']*1.01: continue
+        if sg>=(1.3 if b['l'] else 1.5): o.append(dict(b,sg=sg))
+        elif sg>=1 and usage!='subsonique': limite.append(dict(b,sg=sg))
+    if not o: o=sorted(limite,key=lambda b:-b['sg'])[:12]      # rayure lente (.22 Hornet, .222...) : les plus stables, avec avertissement
     if usage=='precision' and sum(bool(MATCH.search(b['nom'])) for b in o)>=3: o=[b for b in o if MATCH.search(b['nom'])]
     return o
+def lent(cal): return cal=='300blk' or cal in SUB
+def vise(x): return [x[0],x[1],max(SON/(1+x[1]),250/(1-x[1]))]      # rester subsonique, mais d'abord sortir du canon
 def recette(cal,canon,b,p,mag):
     '''Longueur de cartouche : celle de reference, raccourcie pour une balle courte (au moins 0,7 calibre dans l'etui) ou un petit chargeur.'''
     c=M['calibres'][cal]; l=b['l'] or longueur_ref(c,b['gr']); return dict(calibre=cal,poudre=p,balle_gr=b['gr'],canon_mm=canon,col_mm=round(min(c['col'],c['cip']['col_max'],mag or 999,l+c['L3']-.7*c['d']),1),balle_mm=b['l'],culot=b['culot'] if b['culot'] in('fuyant','gradin','plat','creux') else '')
 def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
     cal=arme['calibre']; c=M['calibres'][cal]
     if c.get('poing'): raise Refus("Pas de suggestion pour les calibres d'arme de poing : l'outil n'y calcule ni pression ni vitesse.")
-    if usage=='subsonique' and cal!='300blk': raise Refus("Le subsonique n'est proposé qu'en .300 BLK : ailleurs, l'outil n'a presque aucune donnée pour vérifier son calcul.")
+    sub=SUB.get(cal) if usage=='subsonique' else None
+    if usage=='subsonique' and not lent(cal): raise Refus("Pas de subsonique dans ce calibre : aucune table publiée ne permet de vérifier le calcul, et une charge trop faible peut laisser la balle dans le canon.")
     couples=COUPLES.get(cal,{})
+    if sub: couples={p:x[2:] for p,x in sub.items()}
     if not couples: raise Refus("Aucune table de fabricant connue pour ce calibre : l'outil ne propose rien, car tu ne pourrais pas vérifier.")
     if poudre and poudre not in couples: raise Refus('Aucune table de fabricant connue pour cette poudre dans ce calibre.')
     B=balles(cal,[b for b in catalogue if not balle or b['id']==balle],'' if balle else usage,arme['pas_mm'])
-    if not B: raise Refus('Aucune balle ne convient à cette arme et à cet usage : vérifie le pas de rayure.')
+    if not B: raise Refus('Aucune balle du catalogue ne convient à cette arme et à cet usage : vérifie aussi le pas de rayure.')
     # 1. masses types : quelle poudre va avec quelle masse
     m=sorted({b['gr'] for b in B}); T=sorted({m[round(i*(len(m)-1)/min(5,len(m)-1 or 1))] for i in range(min(6,len(m)))}); K=[(g,p) for g in T for p,(a,z) in couples.items() if (not poudre or p==poudre) and .95*a<=g<=1.05*z]
-    vmax=SON if usage=='subsonique' else None; bon=lambda z:z and (z[5] is None or z[5]>=75 or vmax) and z[1]*(1-z[3])>=250 and (vmax or z[1]>=400)
-    fait=[(g,p,z) for (g,p),z in zip(K,R_.conseil([recette(cal,arme['canon_mm'],dict(gr=g,l=None,culot=''),p,arme.get('mag_mm')) for g,p in K],vmax)) if bon(z)]
+    vmax=SON if usage=='subsonique' else None; cas=lambda b,p:dict(recette(cal,arme['canon_mm'],b,p,arme.get('mag_mm')),**({'sub':vise(sub[p])} if sub else {})); bon=lambda z:z and (z[5] is None or z[5]>=75 or vmax) and z[1]*(1-z[3])>=(243 if sub else 250) and (vmax or z[1]>=400)
+    fait=[(g,p,z) for (g,p),z in zip(K,R_.conseil([cas(dict(gr=g,l=None,culot=''),p) for g,p in K],vmax)) if bon(z)]
     if not fait: raise Refus('Aucune poudre ne convient avec ces choix.')
     top={}
     for g in T:
@@ -72,13 +79,16 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         choix.append(C[i]); fab[b['fab']]=fab.get(b['fab'],0)+1
         if len(choix)==4: break
     # 3. calcul exact de chaque couple retenu
-    K=[(b,p) for b,g,*_ in choix for p,_ in top[g][:2 if len(choix)>1 else 3]]; Q=[recette(cal,arme['canon_mm'],b,p,arme.get('mag_mm')) for b,p in K]; o=[]
+    K=[(b,p) for b,g,*_ in choix for p,_ in top[g][:2 if len(choix)>1 else 3]]; Q=[cas(b,p) for b,p in K]; o=[]
     for (b,p),q,z in zip(K,Q,R_.conseil(Q,vmax)):
         if not bon(z): continue
         ch,v,P,ev,ep,re__,zb=z; bc,loi=bc_(b,c); vd,dr,ma=arrivee(v,bc,loi,dist); e=lambda x:.5*b['gr']*6.479891e-5*x*x
         if not vmax and ma<1.05: continue
         al=["Subsonique : une charge trop faible peut laisser la balle dans le canon. Vérifie qu'il est dégagé après chaque tir."] if vmax else []
-        if b['sg']<1.5: al.append(f"Stabilité limite avec ce pas de rayure (Sg {b['sg']:.2f}, 1,5 conseillé).".replace('.',',',1))
+        if sub and v*(1+ev)>SON: al.append('Vitesse mal connue : certains tirs peuvent dépasser la vitesse du son. Viser plus bas risquerait de laisser une balle dans le canon.')
+        if vmax and re__ and re__<50: al.append("Étui à moitié vide : une double charge peut y tenir et détruire l'arme. Contrôle chaque étui avant de poser la balle.")
+        if b['sg']<1.3: al.append(f"Stabilité faible selon la formule (Sg {b['sg']:.2f}) : vérifie sur cible que les trous sont bien ronds, et ne tire pas avec un silencieux.".replace('.',',',1))
+        elif b['sg']<1.5: al.append(f"Stabilité limite avec ce pas de rayure (Sg {b['sg']:.2f}, 1,5 conseillé).".replace('.',',',1))
         if not vmax and ma<1.2: al.append(f"Proche de la vitesse du son à {dist} m (Mach {ma:.2f}) : la précision peut s'y dégrader.".replace('.',',',1))
         if usage=='chasse' and e(arrivee(v,bc,loi,100)[0])<1000: al.append("Moins de 1 000 J à 100 m : vérifie le minimum légal pour ton gibier.")
         o.append(dict(balle=dict(id=b['id'],fab=b['fab'],nom=b['nom'],gr=b['gr'],estimee=not b['l'],bc_estime=not(b['g1'] or b['g7'])),poudre=p,col_mm=q['col_mm'],charge_g=ch,v=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),p=round(P,-1),p_max=round(P*(1+ep),-1),pmax=c['pmax'],remplissage=re__ and round(re__),brulee=round(100*zb),sg=round(b['sg'],2),dist=dist,vd=round(vd),mach=round(ma,2),e=round(e(vd)),derive=round(dr,1),alertes=al))

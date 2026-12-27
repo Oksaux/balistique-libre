@@ -272,7 +272,7 @@ def mon_arme(i):
     if not a: raise HTTPException(404,'Arme introuvable : recharge la page.')
     return a
 @app.get('/api/conseil/poudres')
-def conseil_poudres(calibre:str): return list(conseil.COUPLES.get(calibre,{}))
+def conseil_poudres(calibre:str): return dict(poudres=list(conseil.COUPLES.get(calibre,{})),subsonique=conseil.lent(calibre))
 @app.post('/api/conseil')
 def conseiller(d:Conseil):
     a=mon_arme(d.arme_id)
@@ -288,7 +288,7 @@ def conseil_paliers(d:Paliers):
     a=mon_arme(d.arme_id); b=BALLES.get(d.balle); c=M['calibres'][a['calibre']]
     if c.get('poing') or not b or not va(b,c) or d.poudre not in conseil.COUPLES.get(a['calibre'],{}): raise HTTPException(422,'Balle ou poudre inconnue pour ce calibre.')
     if not d.source.strip(): raise HTTPException(422,'Indique la table utilisée.')
-    if not .6<=d.depart_g/d.max_g<1: raise HTTPException(422,'La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).')
+    if not .45<=d.depart_g/d.max_g<1: raise HTTPException(422,'La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).')
     L=conseil.paliers(d.depart_g,d.max_g,d.n); r=dict(conseil.recette(a['calibre'],a['canon_mm'],b,d.poudre,None),col_mm=d.col_mm); N=[]
     for i,q in enumerate(L):
         z=R_.complet(Recette(**r,charge_g=q).model_dump())
