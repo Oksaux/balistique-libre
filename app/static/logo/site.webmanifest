@@ -1,0 +1,36 @@
+{
+ "name": "Balistique libre",
+ "short_name": "Balistique",
+ "lang": "fr",
+ "start_url": "../",
+ "scope": "../",
+ "display": "browser",
+ "background_color": "#17201f",
+ "theme_color": "#17201f",
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

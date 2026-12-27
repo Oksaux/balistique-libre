@@ -1,0 +1,25 @@
+# Tout est ignore, sauf ce qui est liste ici : ni donnees, ni codes, ni adresse du serveur ne peuvent partir par erreur
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/lancer.sh
+!/app/
+!/moteur/
+!/outils/
+!/deploiement/
+__pycache__/
+# Donnees : cotes C.I.P., catalogues, reglages tires des tables de fabricants
+*.json
+*.db
+*.csv
+/moteur/cas_300blk.py
+# Exploitation du site : prive
+/outils/essai_en_ligne.py
+/outils/mesurer_charge.py
+/deploiement/paquet/
+*.env
+*.jeton
+*.txt
+!/app/requirements.txt
+!/app/static/police/OFL.txt

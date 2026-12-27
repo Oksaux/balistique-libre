@@ -1,0 +1,46 @@
+# Balistique libre
+
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.1 beta.
+
+*A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
+
+## Avertissement
+
+**Cet outil ne remplace en aucun cas les règles de sécurité, ni une formation au rechargement.** Les pressions calculées peuvent être fausses de plusieurs dizaines de pour cent, et l'absence d'alerte ne veut pas dire qu'une charge est sûre. L'outil ne fixe ni charge de départ, ni charge maximale : seules les tables à jour du fabricant de ta poudre font foi. Tu restes responsable des munitions que tu fabriques et que tu tires.
+
+## Ce que fait le site
+
+- Vitesse et pression estimées pour 44 calibres de carabine, avec leur marge d'erreur
+- Fiches d'armes et de cartouches, schéma coté, avertissement si la balle est trop près des rayures
+- Carnet de tir : tes mesures au chronographe corrigent la vitesse calculée. Elles ne font jamais baisser la pression affichée
+- Correcteur de lunette (mrad, MOA, clics), plans de mesure en PDF
+- Armes de poing : fiches et carnet seulement, aucun calcul de pression
+
+## Ce que contient ce dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `moteur/` | équations de balistique intérieure, réglage et vérifications |
+| `app/` | site (FastAPI, SQLite) et pages (`static/`) |
+| `outils/` | lecture des sources, tests, calcul réparti |
+| `deploiement/` | image Docker et mise en ligne |
+
+**Les données n'y sont pas, donc le site ne démarre pas tel quel.** Les cotes de la C.I.P., les catalogues de balles et d'étuis, les tables des fabricants et les réglages qui en sont tirés ne peuvent pas être redistribués ici sans accord. Il manque `app/modele.json`, `poing.json`, `balles.json` et `etuis.json`. Les scripts d'`outils/` et `app/construire_modele.py` montrent comment ils sont construits à partir des documents d'origine. Respecte les conditions de chaque source.
+
+## Installation (avec les données)
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -r app/requirements.txt
+./lancer.sh      # http://127.0.0.1:8321, sans compte, sur ce PC seulement
+```
+
+Tests : `outils/tester_comptes.py`, `outils/tester_ouvrier.py`, `outils/tester_langue.py`.
+
+## Sources et crédits
+
+Voir https://balistique-libre.fr/sources.html. Le moteur ne contient ni code, ni réglage de Gordon's Reloading Tool (GRT).
+
+## Licence
+
+Code sous [GNU AGPL 3.0](LICENSE) : si tu proposes une version modifiée en ligne, tu dois aussi en partager le code. Police Saira sous licence SIL Open Font (`app/static/police/OFL.txt`).

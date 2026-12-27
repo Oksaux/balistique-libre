@@ -1,0 +1,21 @@
+services:
+  balistique:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: {PYTHONDONTWRITEBYTECODE: "1", ARMES_DB: /donnees/utilisateur.db, PROCESSUS: "3", OPENBLAS_NUM_THREADS: "1"}
+    env_file: [{path: .env, required: false}]
+    volumes: ["donnees:/donnees"]
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    cpus: 4
+    cpu_shares: 512
+    pids_limit: 64
+    networks: [web]
+volumes:
+  donnees:
+networks:
+  web:
+    name: balistique_web

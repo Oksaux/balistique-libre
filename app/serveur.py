@@ -1,0 +1,417 @@
+"""API du simulateur. FABRICANTS_DB (facultatif, usage local) active la comparaison aux tables des fabricants."""
+import datetime,json,math,os,re,sys,sqlite3
+from functools import lru_cache
+from typing import Annotated,Literal
+from pathlib import Path
+import numpy as np
+from fastapi import FastAPI,HTTPException
+from fastapi.responses import JSONResponse,Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel,Field
+ICI=Path(__file__).resolve().parent
+for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
+from calcul import M,GR,POING,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
+import repartition as R_
+import demo,retours
+from vol import vol,air,trajectoire
+import carnet,amorces,langue
+from comptes import base,proprietaire,installe,PARTAGE,LOCAL
+ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; DB=os.environ.get('FABRICANTS_DB')
+app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+@app.middleware('http')
+async def entetes(req,suite):
+    r=await suite(req)
+    r.headers.update({'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex','Cache-Control':'no-cache'})
+    return r
+@app.exception_handler(Refus)
+async def refus(req,e): return JSONResponse({'detail':e.detail},422)
+installe(app); R_.installe(app); retours.installe(app)
+class Geometrie(BaseModel):
+    culot:Literal['','fuyant','gradin','plat','creux']=''; cul_mm:float|None=Field(None,gt=0,lt=30); cul_petit_mm:float|None=Field(None,gt=1,lt=14)
+    etui_gr:float|None=Field(None,gt=3,lt=400); etui_mm:float|None=Field(None,gt=10,lt=130)
+class Recette(Geometrie):
+    calibre:str=Field(max_length=30); poudre:str=Field(max_length=60)
+    balle_gr:float=Field(gt=10,lt=1000); charge_g:float=Field(gt=.05,lt=20); canon_mm:float=Field(ge=40,le=900)
+    col_mm:float=Field(gt=20,lt=160)
+    pas_mm:float|None=Field(None,ge=100,le=1200); balle_mm:float|None=Field(None,gt=5,lt=90); mag_mm:float|None=Field(None,gt=20,lt=160)
+    pas_requis_mm:float|None=Field(None,ge=100,le=1500); arme_id:int|None=None; cartouche_id:int|None=None
+    contact_mm:float|None=Field(None,gt=10,lt=180)      # longueur au contact des rayures : avertissement seulement, jamais le calcul
+class Arme(BaseModel):
+    nom:str=Field(min_length=1,max_length=60); calibre:str=Field(max_length=30)
+    type:Literal['verrou','semi-auto','revolver','levier','basculant','autre']; canon_mm:float=Field(ge=40,le=900)
+    pas_mm:float=Field(ge=100,le=1200); pas_source:Literal['cip','fabricant','mesure']
+    rayures:int|None=Field(None,ge=2,le=16); mag_mm:float|None=Field(None,gt=20,lt=160)
+    silencieux:bool=False; notes:str=Field('',max_length=500)
+class Etui(BaseModel):
+    nom:str=Field(min_length=1,max_length=80); calibre:str=Field(max_length=30); etui_gr:float=Field(gt=3,lt=400)
+    etui_mm:float|None=Field(None,gt=10,lt=130); etui_masse_g:float|None=Field(None,gt=.5,lt=100); notes:str=Field('',max_length=300)
+class Mesures(BaseModel):
+    '''Cotes relevees par l'utilisateur : controle et dessin seulement, jamais le calcul.'''
+    R1:float|None=None; E1:float|None=None; P1:float|None=None; P2:float|None=None; H1:float|None=None; H2:float|None=None; G1:float|None=None; L1:float|None=None; L2:float|None=None
+class Cartouche(Geometrie):
+    cotes:Mesures|None=None; contacts:dict[Annotated[str,Field(pattern=r'^\d{1,9}$')],Annotated[float,Field(gt=10,lt=180)]]=Field(default_factory=dict,max_length=100)      # {arme : longueur au contact des rayures}, pour cette balle
+    nez:Literal['','tangente','secante','hybride','pointue','semi','ronde','plate']=''; pointe:Literal['','creuse','polymere','plomb','blindee','metal']=''
+    struct:Literal['','chemisee','mono','plomb']=''; portee_mm:float|None=Field(None,gt=0,lt=80); etui_masse_g:float|None=Field(None,gt=.5,lt=100)
+    nom:str=Field(min_length=1,max_length=80); calibre:str=Field(max_length=30)
+    balle_ref:str=Field('',max_length=120); balle_g1:float|None=Field(None,gt=0,lt=2); balle_g7:float|None=Field(None,gt=0,lt=2); balle_pas_mm:float|None=Field(None,ge=100,le=1500)
+    balle_nom:str=Field('',max_length=80); balle_gr:float=Field(gt=10,lt=1000); balle_mm:float|None=Field(None,gt=5,lt=90)
+    poudre:str=Field(max_length=60); charge_g:float=Field(gt=.05,lt=20); col_mm:float=Field(gt=20,lt=160)
+    serti_type:Literal['','aucun','conique','roule','lateral','points']=''; serti_force:Literal['','leger','moyen','fort']=''; serti:str=Field('',max_length=80)      # serti : nom affiche, refait par le serveur
+    etui:str=Field('',max_length=80); amorce:str=Field('',max_length=80); source:str=Field('',max_length=200); notes:str=Field('',max_length=500)
+def va(b,c): return -.05<=b['d']-c['d']<=.03
+poing_=lambda k:bool(M['calibres'].get(k,{}).get('poing'))
+def verifie(a):
+    if a.calibre not in M['calibres']: raise HTTPException(422,'Calibre inconnu.')
+    poing=poing_(a.calibre)
+    if isinstance(a,Arme) and a.canon_mm<CANON_MIN['poing' if poing else 'fusil']: raise HTTPException(422,f"La longueur du canon doit être entre {CANON_MIN['poing' if poing else 'fusil']} et 900 mm.")
+    if isinstance(a,(Cartouche,Etui)):
+        c=M['calibres'][a.calibre]
+        if a.etui_gr and c['etui_gr'] and not .7<a.etui_gr/c['etui_gr']<1.3: raise HTTPException(422,f"Volume d'étui invraisemblable pour ce calibre (référence : {c['etui_gr']} grains d'eau).")
+    if not a.nom.strip(): raise HTTPException(422,'Il manque un nom.')
+    if isinstance(a,Cartouche):
+        a.amorce=amorces.normalise(a.amorce)
+        if a.serti_type in('','aucun'): a.serti_force=''
+        a.serti=amorces.serti(a.serti_type,a.serti_force)
+        if a.poudre not in(POING['poudres'] if poing else M['poudres']): raise HTTPException(422,'Poudre inconnue.')
+        c=M['calibres'][a.calibre]
+        for k,x in(a.cotes.model_dump(exclude_none=True) if a.cotes else {}).items():
+            bas,haut=(.15,.1) if k=='G1' else (1.5,1.5) if k[0]=='L' else (.6,.4); m=c['cotes'].get(k)
+            if not m or not m-bas<=x<=m+haut: raise HTTPException(422,f'Cote {k} trop éloignée du plan C.I.P. : vérifie la mesure et le calibre.')
+        if any(not c['L3']<x<=c['cotes']['L6']+15 for x in a.contacts.values()): raise HTTPException(422,'Longueur au contact des rayures invraisemblable pour ce calibre.')
+        domaine(c,a.balle_gr,a.col_mm,a.balle_mm); geometrie(c,a); b=BALLES.get(a.balle_ref)
+        if b and not va(b,c): raise HTTPException(422,"Le diamètre de cette balle ne convient pas à ce calibre.")
+        if b and abs(b['gr']-a.balle_gr)>.05: raise HTTPException(422,"La masse ne correspond pas à la balle choisie.")
+    return a.model_dump_json()
+def liste(t):
+    with base() as c: return [dict(json.loads(r['donnees']),id=r['id']) for r in c.execute(f'select * from {t} where proprietaire=? order by id',(proprietaire(),))]
+def ajoute(t,a):
+    d=verifie(a)
+    with base() as c:
+        if c.execute(f'select count(*) from {t} where proprietaire=?',(proprietaire(),)).fetchone()[0]>=1000: raise HTTPException(422,"Trop d'enregistrements.")
+        return dict(id=c.execute(f'insert into {t}(donnees,proprietaire) values(?,?)',(d,proprietaire())).lastrowid)
+def modifie(t,i,a):
+    d=verifie(a)
+    with base() as c:
+        if not c.execute(f'update {t} set donnees=? where id=? and proprietaire=?',(d,i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
+    return dict(id=i)
+def supprime(t,i):
+    with base() as c:
+        if not c.execute(f'delete from {t} where id=? and proprietaire=?',(i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
+    return dict(ok=True)
+@app.get('/api/armes')
+def armes(): return liste('armes')
+@app.post('/api/armes')
+def arme_plus(a:Arme): return ajoute('armes',a)
+@app.put('/api/armes/{i}')
+def arme_mod(i:int,a:Arme): return modifie('armes',i,a)
+@app.delete('/api/armes/{i}')
+def arme_moins(i:int): return supprime('armes',i)
+@app.get('/api/balles')
+def balles(calibre:str):
+    c=M['calibres'].get(calibre)
+    if not c: raise HTTPException(422,'Calibre inconnu.')
+    if c.get('poing'): return dict(balles=[],hors=0)      # le catalogue ne contient que des balles de carabine
+    l=[b for b in BALLES.values() if va(b,c)]
+    return dict(balles=[b for b in l if .85*c['gmin']<=b['gr']<=1.15*c['gmax']],hors=sum(not .85*c['gmin']<=b['gr']<=1.15*c['gmax'] for b in l))
+@app.get('/api/etuis')
+def etuis(calibre:str):
+    c=M['calibres'].get(calibre)
+    if not c: raise HTTPException(422,'Calibre inconnu.')
+    return dict(miens=[e for e in liste('etuis') if e['calibre']==calibre],catalogue=[e for e in ETUIS if e['cal']==calibre],ref=dict(gr=c['etui_gr'],src=c['etui_src'],mm=c['L3']))
+@app.post('/api/etuis')
+def etui_plus(a:Etui): return ajoute('etuis',a)
+@app.delete('/api/etuis/{i}')
+def etui_moins(i:int): return supprime('etuis',i)
+@app.get('/api/cartouches')
+def cartouches(): return liste('cartouches')
+@app.post('/api/cartouches')
+def cart_plus(a:Cartouche): return ajoute('cartouches',a)
+@app.put('/api/cartouches/{i}')
+def cart_mod(i:int,a:Cartouche): return modifie('cartouches',i,a)
+@app.delete('/api/cartouches/{i}')
+def cart_moins(i:int): return supprime('cartouches',i)
+def association(arme_id,cartouche_id,calibre):
+    '''Refuse une cartouche dont le calibre n'est pas exactement celui de l'arme.'''
+    for t,i in(('armes',arme_id),('cartouches',cartouche_id)):
+        if i is None: continue
+        o=next((x for x in liste(t) if x['id']==i),None)
+        if not o: raise HTTPException(404,'Arme ou cartouche introuvable : recharge la page.')
+        if calibre and o['calibre']!=calibre: raise HTTPException(422,"Cartouche incompatible avec le calibre de l'arme.")
+def jeu_rayures(col,contact):
+    '''(jeu avant les rayures en mm, avertissement ou None). Seuils prudents choisis a la main : une mesure de contact est juste a 0,1 ou 0,2 mm pres.'''
+    if not col or not contact: return None,None
+    j=round(contact-col,2); s="la pression peut monter nettement et le calcul n'en tient pas compte. Raccourcis la cartouche et repars de la charge de départ du fabricant de ta poudre."
+    if j<0: return j,dict(niveau='critique',texte=f"Balle enfoncée de {-j:g} mm dans les rayures : {s}")
+    if j<=.2: return j,dict(niveau='critique',texte=f"Balle au contact des rayures, ou presque (jeu de {j:g} mm) : {s}")
+    if j<.5: return j,dict(niveau='attention',texte=f"Balle très près des rayures (jeu de {j:g} mm) : un petit écart de longueur suffit à la mettre au contact, où la pression monte. Le calcul n'en tient pas compte.")
+    return j,None
+def stabilite(gr,dmm,lmm,pas,v):
+    '''Formule de Miller (2005) ; vitesse bornee a 1120 pieds/s comme dans la formule.'''
+    d=dmm/25.4; l=lmm/dmm; t=pas/dmm
+    return 30*gr/(t*t*d**3*l*(1+l*l))*(max(v/.3048,1120)/2800)**(1/3)
+@app.get('/api/options')
+def options():
+    return dict(calibres={k:{x:v[x] for x in('nom','gmin','gmax','col','pmax','cip','cotes','L3','d')}|({'poing':True} if v.get('poing') else {}) for k,v in M['calibres'].items() if not demo.en_demo.get() or k in demo.CALIBRES},poudres=list(M['poudres']),poudres_poing=POING['poudres'],amorces=dict(types=amorces.TYPES,marques=amorces.CATALOGUE),sertis=dict(types=amorces.SERTIS,forces=amorces.FORCES),fabricants=bool(DB))
+class Cotes(Geometrie):
+    calibre:str=Field(max_length=30); balle_gr:float=Field(gt=10,lt=1000); balle_mm:float|None=Field(None,gt=5,lt=90); col_mm:float|None=Field(None,gt=20,lt=160)
+    poudre:str=Field('',max_length=60); charge_g:float|None=Field(None,gt=.05,lt=20); contact_mm:float|None=Field(None,gt=10,lt=180)
+@app.post('/api/geometrie')
+def api_geometrie(r:Cotes):
+    '''Cotes pour le schema : longueur de balle de reference, siegeage, volume libre, remplissage.'''
+    c=M['calibres'].get(r.calibre)
+    if not c: raise HTTPException(422,'Calibre inconnu.')
+    domaine(c,r.balle_gr,None,None); o=dict(balle_ref=round(longueur_ref(c,r.balle_gr),1),geo=None,remplissage=None,erreur=None); o['jeu'],o['alerte']=jeu_rayures(r.col_mm,r.contact_mm)
+    if r.col_mm:
+        try:
+            domaine(c,r.balle_gr,r.col_mm,r.balle_mm); k,o['geo']=geometrie(c,r); p=M['poudres'].get(r.poudre)
+            if p and p['dens'] and r.charge_g and not c.get('poing'): o['remplissage']=round(100*r.charge_g/(p['dens']*(c['a']*r.balle_gr*GR+c['b'])*k*1e3))
+        except Refus as e: o['erreur']=e.detail
+    return o
+def ouvert(calibre):
+    if demo.en_demo.get() and calibre not in demo.CALIBRES: raise HTTPException(403,"Ce calibre n'est pas dans la démo : il faut un compte.")
+def bc_de(r,c):
+    if r.get('balle_g7'): return r['balle_g7'],'G7'
+    return r.get('balle_g1') or r['balle_gr']/7000/(c['d']/25.4)**2/(.52 if r.get('culot') in('fuyant','gradin') else .63),'G1'
+class Tir(BaseModel):
+    arme_id:int; cartouche_id:int; date:datetime.date; chrono:Literal['radar','magnetique','optique','autre']; distance_m:float=Field(0,ge=0,le=50)
+    vitesses:list[float]=Field(min_length=1,max_length=100); temp:float|None=Field(None,ge=-40,le=55); alt:float=Field(0,ge=-400,le=5000)
+    cible_m:float|None=Field(None,ge=5,le=2000); grp_l:float|None=Field(None,ge=0,le=3000); grp_h:float|None=Field(None,ge=0,le=3000); grp_cm2:float|None=Field(None,ge=0,le=90000)   # groupement : largeur et hauteur en mm, surface en cm2
+    lot:str=Field('',max_length=60); notes:str=Field('',max_length=500); partage:bool=False; reprendre:bool=False
+    plan_id:int|None=None; serie:int|None=Field(None,ge=0,lt=20)      # serie d'un plan de mesure
+def fige(a):
+    '''Copie de la recette et du canon au moment du tir : modifier la cartouche ensuite ne change pas la mesure.'''
+    association(a.arme_id,a.cartouche_id,None); x=next(o for o in liste('armes') if o['id']==a.arme_id); k=next(o for o in liste('cartouches') if o['id']==a.cartouche_id)
+    if x['calibre']!=k['calibre']: raise HTTPException(422,"Cartouche incompatible avec le calibre de l'arme.")
+    r={c:k.get(c) for c in Recette.model_fields if c in k}; r['canon_mm']=x['canon_mm']; r['contact_mm']=(k.get('contacts') or {}).get(str(a.arme_id))
+    Recette(**r)
+    if poing_(x['calibre']): domaine(M['calibres'][x['calibre']],r['balle_gr'],r['col_mm'],r.get('balle_mm'))
+    elif not R_.attendus([r])[0]: R_.complet(r)      # renvoie la vraie raison du refus
+    return dict(recette=r,balle_nom=k.get('balle_nom',''),balle_g1=k.get('balle_g1'),balle_g7=k.get('balle_g7'),etui=k.get('etui',''),amorce=k.get('amorce',''),serti=k.get('serti',''),silencieux=x.get('silencieux',False),arme_nom=x['nom'],cartouche_nom=k['nom'],dessin={c:k.get(c) for c in('nez','pointe','struct','portee_mm','cotes')})
+def tir_valide(a,ancien=None):
+    if a.partage and not LOCAL:
+        with base() as c: x=c.execute('select role from users where id=?',(proprietaire(),)).fetchone()
+        if not x or x['role'] not in PARTAGE: raise HTTPException(403,'Seuls les contributeurs certifiés peuvent partager une série.')
+    if not all(50<=v<=1500 for v in a.vitesses): raise HTTPException(422,'Une vitesse est hors limites (50 à 1 500 m/s) : vérifie les valeurs et leur unité.')
+    if not a.cible_m and any(x is not None for x in(a.grp_l,a.grp_h,a.grp_cm2)): raise HTTPException(422,'Indique la distance de tir pour ce groupement.')
+    if a.grp_l is not None and a.grp_h is not None: a.grp_cm2=round(a.grp_l*a.grp_h/100,2)
+    if a.date>datetime.date.today()+datetime.timedelta(days=1): raise HTTPException(422,'La date est dans le futur.')
+    if ancien: a.plan_id,a.serie=ancien.get('plan_id'),ancien.get('serie')
+    prevu=serie_prevue(a) if a.plan_id is not None and not ancien else None
+    g=prevu['fige'] if prevu else ancien['fige'] if ancien and not a.reprendre and (ancien['arme_id'],ancien['cartouche_id'])==(a.arme_id,a.cartouche_id) else fige(a)
+    return json.dumps(dict(a.model_dump(mode='json',exclude={'reprendre'}),fige=g),ensure_ascii=False)
+@lru_cache(20000)
+def mesure(donnees):
+    '''Partie d'une serie qui ne depend pas du modele : (vitesse a la bouche, statistiques, variance).'''
+    t=json.loads(donnees); g=t['fige']; r=g['recette']; s=carnet.stats(t['vitesses'])
+    return carnet.bouche(s['moy'],t['distance_m'],*bc_de({**r,**g},M['calibres'][r['calibre']]),15. if t['temp'] is None else t['temp'],t['alt']),s,carnet.bruit(s,t['chrono'],t['temp'])
+def toutes(prives=True,combi=None,poing=False):
+    '''Series partagees par tous, plus les miennes (meme non partagees) : [(serie, reference)]. combi : (calibre, poudre) seulement. poing : a la place, les series d'arme de poing, sans comparaison au calcul.'''
+    if demo.en_demo.get(): return []      # les mesures des membres ne servent pas aux visiteurs
+    moi_=proprietaire(); q="select t.*,u.nom,u.role from tirs t left join users u on u.id=t.proprietaire where (json_extract(t.donnees,'$.partage')=1 or t.proprietaire=?)"; a=[moi_]
+    if combi: q+=" and json_extract(t.donnees,'$.fige.recette.calibre')=? and json_extract(t.donnees,'$.fige.recette.poudre')=?"; a+=combi
+    with base() as c: L=c.execute(q+' order by t.id',a).fetchall()
+    N=[]
+    for x in L:
+        t=dict(json.loads(x['donnees']),id=x['id'],par=x['nom'] or 'local',mien=x['proprietaire']==moi_); t['partage']=t['partage'] and (LOCAL or x['role'] in PARTAGE)      # un role retire suspend les partages
+        if (t['partage'] or (prives and t['mien'])) and t['fige']['recette']['calibre'] in M['calibres'] and poing_(t['fige']['recette']['calibre'])==poing: N.append((t,x))
+    if poing: return [(t,mesure(x['donnees'])) for t,x in N]
+    o=[]
+    for (t,x),w in zip(N,R_.attendus([t['fige']['recette'] for t,_ in N])):
+        if not w: continue
+        r=t['fige']['recette']; v0,s,b=mesure(x['donnees']); o.append((t,dict(id=t['id'],u=x['proprietaire'],calibre=r['calibre'],poudre=r['poudre'],gr=r['balle_gr'],charge=r['charge_g'],canon=r['canon_mm'],col=r['col_mm'],am=amorces.normalise(t['fige'].get('amorce')),se=t['fige'].get('serti',''),jumeau=(t['arme_id'],r['canon_mm'],r['balle_gr'],t['fige']['balle_nom'],t['fige'].get('etui','')),d=math.log(v0/w[0]),s2=b,sm=w[2]/1.645,v0=v0,calc=w[0],ev=w[2],**{k:s[k] for k in('n','et','etendue')})))
+    return o
+@app.get('/api/tirs')
+def tirs():
+    T=toutes(); H={t['id']:(t,m) for t,m in toutes(poing=True)}; P=[r for t,r in T if t['partage']]; mi=[r for t,r in T if t['mien']]; vus={r['id']:(r,a) for r,a in zip(mi,carnet.accords(mi,P))}; eff={t['id'] for t,_ in T if t['partage']}; o=[]
+    for t in liste('tirs'):
+        if t['id'] in H:
+            h,(v0,s,_)=H[t['id']]; t['partage']=h['partage']; o.append(dict(t,analyse=dict(v0=round(v0,1),et=s['et'] and round(s['et'],1),etendue=round(s['etendue'],1),n=s['n'],statut='seule',autres=0))); continue
+        r,a=vus.get(t['id'],(None,None)); t['partage']=t['id'] in eff; o.append(dict(t,analyse=r and dict(v0=round(r['v0'],1),calc=round(r['calc']),ecart=round(100*(math.exp(r['d'])-1),1),et=r['et'] and round(r['et'],1),etendue=round(r['etendue'],1),n=r['n'],dans_marge=abs(math.exp(r['d'])-1)<=r['ev'],**a)))
+    return o[::-1]
+@app.get('/api/references')
+def references():
+    '''Series partagees, sans nom d'arme, ni notes, ni lot, ni jour exact.'''
+    T=toutes(False); P=[r for _,r in T]; o=[]
+    for (t,r),ac in zip(T,carnet.accords(P,P)):
+        q=t['fige']['recette']; o.append(dict(par=t['par'],mien=t['mien'],mois=t['date'][:7],calibre=q['calibre'],poudre=q['poudre'],charge_g=q['charge_g'],balle=t['fige']['balle_nom'],balle_gr=q['balle_gr'],amorce=r['am'],serti=r['se'],canon_mm=q['canon_mm'],col_mm=q['col_mm'],chrono=t['chrono'],temp=t['temp'],cible_m=t.get('cible_m'),grp_cm2=t.get('grp_cm2'),n=r['n'],v0=round(r['v0']),et=r['et'] and round(r['et'],1),calc=round(r['calc']),ecart=round(100*(math.exp(r['d'])-1),1),**ac))
+    for t,(v0,s,_) in toutes(False,poing=True):
+        q=t['fige']['recette']; o.append(dict(par=t['par'],mien=t['mien'],mois=t['date'][:7],calibre=q['calibre'],poudre=q['poudre'],charge_g=q['charge_g'],balle=t['fige']['balle_nom'],balle_gr=q['balle_gr'],amorce=amorces.normalise(t['fige'].get('amorce')),serti=t['fige'].get('serti',''),canon_mm=q['canon_mm'],col_mm=q['col_mm'],chrono=t['chrono'],temp=t['temp'],cible_m=t.get('cible_m'),grp_cm2=t.get('grp_cm2'),n=s['n'],v0=round(v0),et=s['et'] and round(s['et'],1),calc=None,ecart=None,statut='seule',autres=0))
+    return o[::-1]
+@app.get('/api/amorces')
+def amorces_comparees():
+    '''Vitesse et regularite d'une amorce a l'autre, sur mes series et celles qui sont partagees.'''
+    T=toutes(); L=[r for _,r in T]; g=lambda k,x:dict(groupes=amorces.compare(L,k,x),sans=sum(t['mien'] and not r[k] for t,r in T)); return dict(g('am','se'),sertis=g('se','am'))
+def serie_prevue(a):
+    '''La recette vient du plan : c'est celle qui etait imprimee et chargee, meme si la cartouche a change depuis.'''
+    p=next((x for x in liste('plans') if x['id']==a.plan_id),None)
+    if not p or a.serie is None or a.serie>=len(p['series']): raise HTTPException(404,'Plan de mesure introuvable.')
+    s=p['series'][a.serie]
+    if (s['arme_id'],s['cartouche_id'])!=(a.arme_id,a.cartouche_id): raise HTTPException(422,"L'arme et la cartouche ne sont pas celles du plan.")
+    if any(t.get('plan_id')==a.plan_id and t.get('serie')==a.serie for t in liste('tirs')): raise HTTPException(409,'Cette série du plan est déjà notée : modifie-la dans le carnet.')
+    return s
+def insere(t,d):
+    with base() as c:
+        if c.execute(f'select count(*) from {t} where proprietaire=?',(proprietaire(),)).fetchone()[0]>=500: raise HTTPException(422,"Trop d'enregistrements : supprime les anciens.")
+        return dict(id=c.execute(f'insert into {t}(donnees,proprietaire) values(?,?)',(json.dumps(d,ensure_ascii=False),proprietaire())).lastrowid)
+class Simulation(Recette): nom:str=Field(min_length=1,max_length=80)
+@app.get('/api/simulations')
+def simulations(): return liste('simulations')[::-1]
+@app.post('/api/simulations')
+def simulation_plus(r:Simulation):
+    if not r.nom.strip(): raise HTTPException(422,'Il manque un nom.')
+    f=None; q=r.model_dump(exclude={'nom'})
+    if r.arme_id is not None and r.cartouche_id is not None: f=fige(r); q.update(f['recette'])
+    z=simuler(Recette(**q)); k=('vitesse','v_min','v_max','pression','p_min','p_max','energie','fiabilite')
+    return insere('simulations',dict(nom=r.nom.strip(),date=datetime.date.today().isoformat(),arme_id=r.arme_id if f else None,cartouche_id=r.cartouche_id if f else None,recette=q,fige=f,resume=dict({x:z[x] for x in k},mesures=z['mesures'],alertes=z['alertes'])))
+@app.delete('/api/simulations/{i}')
+def simulation_moins(i:int): return supprime('simulations',i)
+class SeriePlan(BaseModel): simulation_id:int; tirs:int=Field(5,ge=1,le=30)
+class Plan(BaseModel):
+    nom:str=Field(min_length=1,max_length=80); date:datetime.date; lieu:str=Field('',max_length=80); chrono:Literal['radar','magnetique','optique','autre']='radar'; distance_m:float=Field(0,ge=0,le=50)
+    cible_m:float|None=Field(None,ge=10,le=1500); zero_m:float|None=Field(None,ge=10,le=600); hauteur_mm:float=Field(45,ge=0,le=200); notes:str=Field('',max_length=300); series:list[SeriePlan]=Field(min_length=1,max_length=20)
+@app.get('/api/plans')
+def plans():
+    faits={(t.get('plan_id'),t.get('serie')):t for t in liste('tirs') if t.get('plan_id') is not None}; o=liste('plans')[::-1]
+    for p in o:
+        for i,s in enumerate(p['series']):
+            t=faits.get((p['id'],i)); s['fait']=t and dict(id=t['id'],n=len(t['vitesses']),moy=round(sum(t['vitesses'])/len(t['vitesses']),1),temp=t['temp'],alt=t['alt'])
+    return o
+@app.post('/api/plans')
+def plan_plus(p:Plan):
+    if not p.nom.strip(): raise HTTPException(422,'Il manque un nom.')
+    S={x['id']:x for x in liste('simulations')}; o=[]
+    for q in p.series:
+        x=S.get(q.simulation_id)
+        if not x: raise HTTPException(404,'Simulation introuvable : recharge la page.')
+        if not x['fige']: raise HTTPException(422,f"« {x['nom']} » n'est pas liée à une arme et une cartouche enregistrées.")
+        f=x['fige']; z=x['resume']; h=None
+        if p.cible_m and p.zero_m:
+            bc,loi=bc_de({**f['recette'],**f},M['calibres'][f['recette']['calibre']]); v=(z['mesures'] or dict(v=z['vitesse']))['v']
+            c=correction(Correction(v=v,bc=min(1.5,max(.03,bc)),loi=loi,zero=p.zero_m,dist=p.cible_m,hauteur_mm=p.hauteur_mm))['point']; h=dict(mrad=c['mrad'],moa=c['moa'])
+        o.append(dict(arme_id=x['arme_id'],cartouche_id=x['cartouche_id'],fige=f,resume=z,tirs=q.tirs,hausse=h))
+    ordre={}; [ordre.setdefault(s['arme_id'],len(ordre)) for s in o]; o.sort(key=lambda s:(ordre[s['arme_id']],s['resume']['pression']))      # par arme, puis pression croissante
+    return insere('plans',dict(p.model_dump(mode='json',exclude={'series'}),nom=p.nom.strip(),series=o))
+@app.delete('/api/plans/{i}')
+def plan_moins(i:int): return supprime('plans',i)
+@app.get('/api/plans/{i}/pdf')
+def plan_en_pdf(i:int):
+    p=next((x for x in liste('plans') if x['id']==i),None)
+    if not p: raise HTTPException(404,'Plan introuvable.')
+    from plan_pdf import pdf
+    return Response(pdf(p,M['calibres']),media_type='application/pdf',headers={'Content-Disposition':f'attachment; filename="{"measurement-plan" if langue.langue.get()=="en" else "plan-de-mesure"}-{p["date"]}-{i}.pdf"'})
+@app.post('/api/tirs')
+def tir_plus(a:Tir):
+    d=tir_valide(a); u=proprietaire()
+    with base() as c:
+        if c.execute('select count(*) from tirs where proprietaire=?',(u,)).fetchone()[0]>=1000: raise HTTPException(422,"Trop d'enregistrements.")
+        return dict(id=c.execute('insert into tirs(donnees,proprietaire) values(?,?)',(d,u)).lastrowid)
+@app.put('/api/tirs/{i}')
+def tir_mod(i:int,a:Tir):
+    o=next((t for t in liste('tirs') if t['id']==i),None)
+    if not o: raise HTTPException(404,'Série introuvable.')
+    d=tir_valide(a,o)
+    with base() as c: c.execute('update tirs set donnees=? where id=? and proprietaire=?',(d,i,proprietaire()))
+    return dict(id=i)
+@app.delete('/api/tirs/{i}')
+def tir_moins(i:int): return supprime('tirs',i)
+def recalage(r,n):
+    '''Vitesse recalee sur les mesures proches. La pression n'est jamais abaissee ; elle est relevee si les mesures vont plus vite que le calcul.'''
+    z=carnet.recale(dict(calibre=r.calibre,poudre=r.poudre,gr=r.balle_gr,charge=r.charge_g,canon=r.canon_mm),[x for _,x in toutes(combi=(r.calibre,r.poudre))],n['ev']/1.645)
+    if not z: return None
+    d,s,nb,qui=z; f=math.exp(d); e=min(n['ev'],1.645*s); pres=n['P']
+    if f>1: pres*=f**3      # exposant verifie sur les tables des fabricants : moteur/valider_recalage.py
+    return dict(v=round(n['v']*f),v_min=round(n['v']*f*(1-e)),v_max=round(n['v']*f*(1+e)),ecart=round(100*(f-1),1),series=nb,personnes=qui,p=round(pres,-1),p_max=round(pres*(1+n['ep']),-1),releve=f>1.005)
+@app.post('/api/simuler')
+def simuler(r:Recette):
+    ouvert(r.calibre); association(r.arme_id,r.cartouche_id,r.calibre); n=R_.complet(r.model_dump()); c,p=M['calibres'][r.calibre],M['poudres'][r.poudre]
+    k,geo,remp,v,P,hors,ev,ep,niv,culots=(n[x] for x in('k','geo','remp','v','P','hors','ev','ep','niv','culots')); rec=recalage(r,n)
+    al=[]
+    if c['pmax'] and P*(1+ep)>c['pmax']: al.append(dict(niveau='critique',texte=f"La pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar."))
+    if not c['pmax']: al.append(dict(niveau='attention',texte="Pression maximale C.I.P. inconnue de l'outil pour ce calibre : aucun contrôle de dépassement n'est fait."))
+    if rec and c['pmax'] and rec['releve'] and rec['p_max']>c['pmax']>=P*(1+ep): al.append(dict(niveau='critique',texte=f"Les mesures sont plus rapides que le calcul : la pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar."))
+    if min(v*(1-ev),rec['v_min'] if rec else 9999)<250: al.append(dict(niveau='critique',texte="Vitesse très faible possible : risque de balle coincée dans le canon. Le modèle ne sait pas prédire ce cas."))
+    if remp and remp>105: al.append(dict(niveau='attention',texte=f"Charge comprimée : remplissage estimé à {remp:.0f} %."))
+    if hors: al.append(dict(niveau='attention',texte=hors))
+    if not c['gmin']<=r.balle_gr<=c['gmax']: al.append(dict(niveau='attention',texte="Masse de balle légèrement hors des données de calage."))
+    sg=None
+    if r.pas_mm and r.balle_mm:
+        sg=stabilite(r.balle_gr,c['d'],r.balle_mm,r.pas_mm,v)
+        if sg<1: al.append(dict(niveau='critique',texte=f"Balle probablement instable avec ce pas de rayure (Sg {sg:.2f}) : elle peut basculer, voire toucher un silencieux ou un frein de bouche.".replace('.',',',1)))
+        elif sg<1.5: al.append(dict(niveau='attention',texte=f"Stabilité de la balle limite avec ce pas de rayure (Sg {sg:.2f}, 1,5 conseillé).".replace('.',',',1)))
+    if r.pas_mm and r.pas_requis_mm and r.pas_mm>r.pas_requis_mm*1.01: al.append(dict(niveau='critique',texte=f"Pas de rayure trop lent pour cette balle : son fabricant demande un tour en {r.pas_requis_mm:g} mm ou moins, le canon fait un tour en {r.pas_mm:g} mm."))
+    L=r.col_mm or c['col']
+    if L and L>c['cip']['col_max']: al.append(dict(niveau='attention',texte=f"Cartouche plus longue que le maximum C.I.P. ({c['cip']['col_max']} mm) : vérifie la distance aux rayures, le contact fait monter la pression."))
+    jeu,q=jeu_rayures(L,r.contact_mm); al+=[q] if q else []
+    if L and r.mag_mm and L>r.mag_mm: al.append(dict(niveau='attention',texte=f"Cartouche trop longue pour le chargeur de cette arme ({r.mag_mm:g} mm)."))
+    return dict(mesures=rec,geo=geo,jeu=jeu,culots=culots,stabilite=sg and round(sg,2),vitesse=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),pression=round(P,-1),p_min=round(P*(1-ep),-1),p_max=round(P*(1+ep),-1),pmax_cip=c['pmax'],p_bouche=round(n['p_bouche']/1e5),energie=round(.5*r.balle_gr*GR*v*v),brule=round(100*n['z']),remplissage=remp and round(remp),fiabilite=niv,ev=ev,ep=ep,alertes=al,
+      courbe=n['courbe'])
+if DB:
+    from donnees import cle,poudre
+    @app.get('/api/fabricants')
+    def fabricants(calibre:str,poudre_:str,balle_gr:float):
+        q=poudre(re.sub(r' \(Hodgdon\)$','',poudre_)); o=[]
+        c=sqlite3.connect(f'file:{DB}?mode=ro',uri=True); c.row_factory=sqlite3.Row
+        for r in c.execute("select * from charges where statut!='client' and balle_gr between ? and ? order by source,balle_gr,charge_g",(balle_gr*.95,balle_gr*1.05)):
+            if cle(re.sub(r'%2.','',r['calibre']))==calibre and poudre(r['poudre'])==q:
+                f=1 if r['pression_unite']=='bar' else .0689476 if r['pression_unite']=='PSI' else None
+                o.append(dict(source=r['source'].split('/')[0],page=r['page'],balle=r['balle_gr'],type=(r['balle_type'] or '')[:60],niveau=r['niveau'],charge=round(r['charge_g'],2),vitesse=round(r['vitesse_ms']),pression=round(r['pression']*f) if r['pression'] and f else None,canon=r['canon_mm'],col=r['col_mm']))
+        return o[:80]
+class Vol(BaseModel):
+    calibre:str=Field(max_length=30); balle_gr:float=Field(gt=10,lt=1000); v:float=Field(gt=30,lt=1800); v_min:float=Field(gt=20,lt=1800); v_max:float=Field(gt=30,lt=2500)
+    bc:float|None=Field(None,ge=.03,le=1.5); loi:Literal['G1','G7']='G1'; culot:Literal['','fuyant','gradin','plat','creux']=''
+    temp:float=Field(15,ge=-40,le=55); alt:float=Field(0,ge=-400,le=5000); dist:int=Field(300,ge=50,le=1500); silencieux:bool=False
+@app.post('/api/vol')
+def en_vol(r:Vol):
+    ouvert(r.calibre)
+    c=M['calibres'].get(r.calibre)
+    if not c: raise HTTPException(422,'Calibre inconnu.')
+    if not r.v_min<=r.v<=r.v_max: raise HTTPException(422,'Vitesses incohérentes.')
+    estime=not r.bc; loi='G1' if estime else r.loi
+    bc=r.bc or r.balle_gr/7000/(c['d']/25.4)**2/(.52 if r.culot in('fuyant','gradin') else .63)   # facteurs de forme medians du catalogue
+    x,V=vol([r.v,r.v_min,r.v_max],bc,loi,r.dist,r.temp,r.alt); a,_=air(r.temp,r.alt); v=V[:,0]; m0=r.v/a; f=.5*r.balle_gr*GR
+    ou=lambda m:next((int(d) for d,w in zip(x,v) if w<m*a),None) if r.v>=m*a else None
+    p12,p1,p08=ou(1.2),ou(1.),ou(.8); al=[]; t=lambda n,s:al.append(dict(niveau=n,texte=s)); mm=f'{m0:.2f}'.replace('.',',')
+    if m0>=1.2:
+        t('info',f'Supersonique à la bouche (Mach {mm}).')
+        if p12 is not None: t('attention',f"Entrée en zone transsonique vers {p12} m"+(f", passage sous la vitesse du son vers {p1} m" if p1 is not None else '')+". La balle y est moins stable et la précision peut se dégrader.")
+        else: t('info',f'La balle reste supersonique jusqu\'à {r.dist} m.')
+    elif m0>=1: t('attention',f"Transsonique dès la bouche, au-dessus de la vitesse du son (Mach {mm})"+(f" ; passage sous le son vers {p1} m" if p1 is not None else '')+". C'est la zone la moins régulière : claquement et stabilité changent d'un tir à l'autre.")
+    elif m0>=.8: t('attention',f"Sous la vitesse du son (Mach {mm}), donc sans claquement, mais encore en zone transsonique (Mach 0,8 à 1,2).")
+    else: t('info',f'Subsonique (Mach {mm}).')
+    if r.v_min<a<r.v_max: t('attention',f"La marge d'erreur ({r.v_min:.0f} à {r.v_max:.0f} m/s) chevauche la vitesse du son ({a:.0f} m/s) : seul un chronographe dira de quel côté tu es.")
+    if r.silencieux and r.v_max>a: t('attention',"Avec un silencieux : au-dessus de la vitesse du son, le claquement de la balle reste audible.")
+    i=np.unique(np.linspace(0,len(x)-1,121).round().astype(int)); L=lambda z,n=1:np.round(z,n).tolist(); pas=max(10,round(r.dist/10/5)*5); j=[k for k in range(0,len(x),pas)]
+    return dict(son=round(a,1),mach=round(m0,2),bc=round(bc,3),loi=loi,estime=estime,alertes=al,passages=dict(m12=p12,m1=p1,m08=p08),
+      courbe=dict(x=L(x[i],0),v=L(v[i]),v_min=L(V[i,1]),v_max=L(V[i,2]),e=L(f*v[i]**2,0),e_min=L(f*V[i,1]**2,0),e_max=L(f*V[i,2]**2,0)),
+      table=[dict(x=int(x[k]),v=round(float(v[k])),mach=round(float(v[k]/a),2),e=round(float(f*v[k]**2)),regime='supersonique' if v[k]>=1.2*a else 'subsonique' if v[k]<.8*a else 'transsonique, au-dessus du son' if v[k]>=a else 'transsonique, sous le son') for k in j])
+class Correction(BaseModel):
+    v:float=Field(ge=50,le=1500); v_min:float|None=Field(None,ge=30,le=1500); v_max:float|None=Field(None,ge=50,le=2000)
+    bc:float|None=Field(None,ge=.03,le=1.5); loi:Literal['G1','G7']='G1'; calibre:str=Field('',max_length=30); balle_gr:float|None=Field(None,gt=10,lt=1000); culot:Literal['','fuyant','gradin','plat','creux']=''
+    zero:float=Field(100,ge=10,le=600); dist:float=Field(ge=10,le=1500); hauteur_mm:float=Field(45,ge=0,le=200); temp:float=Field(15,ge=-40,le=55); alt:float=Field(0,ge=-400,le=5000)
+    vent_ms:float=Field(0,ge=-30,le=30); pas:Literal[10,25,50,100]=50
+@app.post('/api/correction')
+def correction(r:Correction):
+    '''Corrections de lunette. Site positif : monter. Derive positive : corriger vers la droite (vent venant de la droite).'''
+    if r.calibre: ouvert(r.calibre)
+    c=M['calibres'].get(r.calibre); estime=not r.bc
+    if estime and not(c and r.balle_gr): raise HTTPException(422,'Indique le coefficient balistique de la balle, ou choisis une cartouche.')
+    bc,loi=(bc_de(dict(balle_gr=r.balle_gr,culot=r.culot),c)) if estime else (r.bc,r.loi)
+    g=lambda v,d:trajectoire(v,bc,loi,d,r.zero,r.hauteur_mm/1000,r.temp,r.alt,r.vent_ms)
+    D=max(r.dist,r.pas); x,y,z,v,t=g(r.v,math.ceil(D)); a,_=air(r.temp,r.alt)
+    if x[-1]<r.dist: raise HTTPException(422,"La balle n'atteint pas cette distance de façon exploitable.")
+    def point(d,X=x,Y=y):
+        i=lambda q:float(np.interp(d,x,q)); h,w,s=i(y),i(z),i(v); m=lambda q:-math.atan(q/d)
+        return dict(x=round(d),mrad=round(m(h)*1000,2),moa=round(math.degrees(m(h))*60,2),cm=round(h*100,1),vmrad=round(m(w)*1000,2),vmoa=round(math.degrees(m(w))*60,2),vcm=round(w*100,1),v=round(s),mach=round(s/a,2),e=round(.5*r.balle_gr*GR*s*s) if r.balle_gr else None,t=round(i(t),3))
+    p=point(r.dist); p['x']=r.dist; b=None
+    if r.v_min and r.v_max and r.v_min<r.v_max:
+        b=[]
+        for w in(r.v_max,r.v_min):
+            X,Y,*_=g(w,math.ceil(r.dist))
+            if X[-1]<r.dist: b=None; break
+            q=-math.atan(float(np.interp(r.dist,X,Y))/r.dist); b.append(dict(mrad=round(q*1000,2),moa=round(math.degrees(q)*60,2)))
+    al=[]; m0,m1=r.v/a,p['mach']
+    if m0>=1.2>m1: al.append(dict(niveau='attention',texte=f"La balle passe en zone transsonique avant {r.dist:g} m : au-delà, la correction réelle peut s'écarter du calcul."))
+    if r.dist>500: al.append(dict(niveau='attention',texte="Au-delà de 500 m, le calcul n'a pas été comparé à des données publiées. La dérive gyroscopique n'est pas comptée."))
+    return dict(bc=round(bc,3),loi=loi,estime=estime,point=p,marge=b,alertes=al,table=[point(d) for d in range(r.pas,int(D)+1,r.pas)])
+import mimetypes; mimetypes.add_type('font/woff2','.woff2'); mimetypes.add_type('application/manifest+json','.webmanifest')      # absent de l'image Docker allegee
+app.mount('/',StaticFiles(directory=ICI/'static',html=True))
