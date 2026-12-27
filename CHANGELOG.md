@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.8.1 (27/12/2026)
+
+- Lien vers le Discord des membres au bas des pages, pour les membres connectés
+
 ## 0.8.0 (27/12/2026)
 
 - Escalier de charge : tes vitesses mesurées s'affichent sur le graphique, avec un tableau des résultats

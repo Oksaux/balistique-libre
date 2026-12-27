@@ -1345,6 +1345,7 @@ window.EN=[
 ["Résultats des paliers", "Step results"],
 ["Vitesse mesurée selon la charge. Les valeurs sont dans le tableau.", "Measured velocity by charge. The values are in the table."],
 ["# m/s attendus", "# m/s expected"],
+["Discord des membres", "Members’ Discord"],
 ["Valeur standard SAAMI (non vérifiée)", "SAAMI standard value (not checked)"],
 ["Maximum SAAMI #", "SAAMI maximum #"],
 ["Référence # mm, maximum SAAMI # mm", "Reference # mm, SAAMI maximum # mm"],

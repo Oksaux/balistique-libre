@@ -14,6 +14,7 @@ LOCAL=os.environ.get('SANS_COMPTE')=='1'      # usage local sur 127.0.0.1 unique
 INVIT=[c.strip() for c in os.environ.get('INVITATIONS','').split(',') if c.strip()]   # la premiere reprend les donnees d'avant les comptes
 ROLES=('utilisateur','contributeur','admin','superadmin'); PARTAGE=ROLES[1:]; URL=os.environ.get('URL_SITE','https://balistique-libre.fr')
 SMTP={k:os.environ.get('SMTP_'+k,'') for k in('HOTE','PORT','UTILISATEUR','MOTDEPASSE','EXPEDITEUR')}
+DISCORD=os.environ.get('DISCORD','')      # invitation du salon des membres : jamais dans le depot, envoyee aux comptes connectes seulement
 DOSSIER=os.environ.get('COURRIEL_DOSSIER','')   # tests : ecrit les messages dans un dossier au lieu de les envoyer
 COURRIEL=bool(DOSSIER) or all(SMTP.values()); DUREE=30*86400; COOKIE='__Host-session'
 moi=ContextVar('moi',default=None); _pret=set(); _verrou=threading.Lock(); _calcul=threading.Semaphore(2)
@@ -200,9 +201,9 @@ def installe(app):
         return dict(ok=True)
     @app.get('/api/compte/etat')
     def etat(req:Request):
-        if LOCAL: return dict(local=True,connecte=True,partage=True)
+        if LOCAL: return dict(local=True,connecte=True,partage=True,discord=DISCORD)
         u=moi_ligne() if moi.get() else None
-        return dict(local=False,connecte=bool(u),nom=u and u['nom'],mail=u and u['mail'],verifie=bool(u and u['verifie']),role=u and u['role'],partage=bool(u and u['role'] in PARTAGE),courriel=COURRIEL,demo_ouverte=demo.ACTIVE,demo=bool(demo.ACTIVE and not u and req.cookies.get(demo.COOKIE)),demo_reste=demo.reste(ip(req)),demo_max=demo.PAR_IP['/api/simuler'])
+        return dict(local=False,connecte=bool(u),nom=u and u['nom'],mail=u and u['mail'],verifie=bool(u and u['verifie']),role=u and u['role'],partage=bool(u and u['role'] in PARTAGE),discord=DISCORD if u else '',courriel=COURRIEL,demo_ouverte=demo.ACTIVE,demo=bool(demo.ACTIVE and not u and req.cookies.get(demo.COOKIE)),demo_reste=demo.reste(ip(req)),demo_max=demo.PAR_IP['/api/simuler'])
     @app.post('/api/compte/demo')
     def ouvre_demo(d:Averti,rep:Response):
         if LOCAL or not demo.ACTIVE: raise HTTPException(404,'La démo est fermée pour le moment.')

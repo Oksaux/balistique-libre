@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor; from pathlib import Path
 R=Path(__file__).resolve().parent.parent; T=tempfile.mkdtemp(); DB=T+'/t.db'; B='http://127.0.0.1:8324'; ok=ko=0
 A=dict(nom='AR',calibre='300blk',type='semi-auto',canon_mm=266.7,pas_mm=203.2,pas_source='cip')
 os.mkdir(T+'/m'); c=sqlite3.connect(DB); [c.execute(f'create table {t}(id integer primary key autoincrement,cree text default current_timestamp,donnees text not null)') for t in('armes','cartouches','etuis')]; c.execute('insert into armes(donnees) values(?)',(json.dumps(dict(A,nom='ancienne')),)); c.commit(); c.close()
-env=dict(os.environ,ARMES_DB=DB,INVITATIONS='code-un,code-deux,code-trois',COURRIEL_DOSSIER=T+'/m',PYTHONDONTWRITEBYTECODE='1'); env.pop('SANS_COMPTE',None)
+env=dict(os.environ,DISCORD='https://discord.gg/essai',ARMES_DB=DB,INVITATIONS='code-un,code-deux,code-trois',COURRIEL_DOSSIER=T+'/m',PYTHONDONTWRITEBYTECODE='1'); env.pop('SANS_COMPTE',None)
 p=subprocess.Popen([str(R/'.venv/bin/uvicorn'),'--app-dir',str(R/'app'),'serveur:app','--port','8324'],env=env,stderr=open(T+'/log','w'),stdout=subprocess.DEVNULL)
 def q(m,x,b=None,j=None,ip='1.1.1.1',**h):
     H={'X-Forwarded-For':ip,**{k.replace('_','-'):v for k,v in h.items()}}
@@ -56,6 +56,7 @@ try:
     q('POST','/api/compte/modifier',dict(actuel='motdepasse-Alpha',mail='faute@example.org'),j=a); m=mails(2); q('POST','/api/compte/modifier',dict(actuel='motdepasse-Alpha',mail='alpha@example.org'),j=a); n=mails(3)
     v('changement d adresse : a reconfirmer, ancien lien sans effet',len(n)==3 and n[1].startswith('faute@') and et() is False and conf(n[1])==403 and et() is False and conf(n[2])==200 and et() is True)
     v('code deja utilise',ins('autre','code-un')[0]==403); v('nom deja pris (casse)',ins('alpha','code-deux',mail='z@example.org')[0]==409); v('mail deja pris',ins('beta','code-deux',mail='ALPHA@example.org')[0]==409)
+    v('discord : invitation aux membres connectes seulement',q('GET','/api/compte/etat',j=a)[1]['discord']=='https://discord.gg/essai' and q('GET','/api/compte/etat')[1]['discord']=='')
     subprocess.run([sys.executable,str(R/'app/comptes.py'),'superadmin','Alpha'],env=env,capture_output=True); v('super admin nomme depuis le serveur',q('GET','/api/compte/etat',j=a)[1]['role']=='superadmin')
     s,_,b=ins('beta','code-deux'); v('compte 2, bibliotheque vide',s==200 and q('GET','/api/armes',j=b)[1]==[])
     i=q('POST','/api/armes',A,j=a)[1]['id']; car=dict(nom='c',calibre='300blk',balle_gr=220,poudre='Vihtavuori N110',charge_g=.5,col_mm=55); k=q('POST','/api/cartouches',car,j=a)[1]['id']; e=q('POST','/api/etuis',dict(nom='e',calibre='300blk',etui_gr=24),j=a)[1]['id']
