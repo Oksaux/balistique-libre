@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 ICI=Path(__file__).resolve().parent
 for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
-from calcul import M,GR,POING,nz,MASSIVE86,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
+from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
 import repartition as R_
 import demo,retours
 from vol import vol,air,trajectoire
@@ -122,12 +122,18 @@ def etuis(calibre:str):
 def etui_plus(a:Etui): return ajoute('etuis',a)
 @app.delete('/api/etuis/{i}')
 def etui_moins(i:int): return supprime('etuis',i)
+def plausible(a):
+    '''Refuse d'enregistrer une charge physiquement invraisemblable (faute d'unite ou de virgule).'''
+    c=M['calibres'].get(a.calibre)
+    try: f=c and saisie_absurde(c,a)
+    except Refus: f=None      # cotes refusees ailleurs
+    if f: raise HTTPException(422,f[0])
 @app.get('/api/cartouches')
 def cartouches(): return liste('cartouches')
 @app.post('/api/cartouches')
-def cart_plus(a:Cartouche): return ajoute('cartouches',a)
+def cart_plus(a:Cartouche): plausible(a); return ajoute('cartouches',a)
 @app.put('/api/cartouches/{i}')
-def cart_mod(i:int,a:Cartouche): return modifie('cartouches',i,a)
+def cart_mod(i:int,a:Cartouche): plausible(a); return modifie('cartouches',i,a)
 @app.delete('/api/cartouches/{i}')
 def cart_moins(i:int): return supprime('cartouches',i)
 def association(arme_id,cartouche_id,calibre):
@@ -366,6 +372,7 @@ def simuler(r:Recette):
     if rec and c['pmax'] and rec['releve'] and rec['p_max']>c['pmax']>=P*(1+ep): al.append(dict(niveau='critique',texte=nz(c,f"Les mesures sont plus rapides que le calcul : la pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar.")))
     if min(v*(1-ev),rec['v_min'] if rec else 9999)<250: al.append(dict(niveau='critique',texte="Vitesse très faible possible : risque de balle coincée dans le canon. Le modèle ne sait pas prédire ce cas."))
     if remp and remp>105: al.append(dict(niveau='attention',texte=f"Charge comprimée : remplissage estimé à {remp:.0f} %."))
+    if (f:=saisie_absurde(c,r)): al.append(dict(niveau='critique',texte=f[0]))
     if hors: al.append(dict(niveau='attention',texte=hors))
     if r.calibre=='86blk' and v<420: al.append(dict(niveau='attention',texte=MASSIVE86))      # le simulateur ne connait pas la structure de la balle
     if not c['gmin']<=r.balle_gr<=c['gmax']: al.append(dict(niveau='attention',texte="Masse de balle légèrement hors des données de calage."))
@@ -382,6 +389,24 @@ def simuler(r:Recette):
     if L and r.mag_mm and L>r.mag_mm: al.append(dict(niveau='attention',texte=f"Cartouche trop longue pour le chargeur de cette arme ({r.mag_mm:g} mm)."))
     return dict(mesures=rec,geo=geo,jeu=jeu,culots=culots,stabilite=sg and round(sg,2),vitesse=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),pression=round(P,-1),p_min=round(P*(1-ep),-1),p_max=round(P*(1+ep),-1),pmax_cip=c['pmax'],p_bouche=round(n['p_bouche']/1e5),energie=round(.5*r.balle_gr*GR*v*v),brule=round(100*n['z']),remplissage=remp and round(remp),fiabilite=niv,ev=ev,ep=ep,alertes=al,
       courbe=n['courbe'])
+class Charge(Recette): charge_g:float=Field(gt=0,lt=3000); unite:Literal['','g','gr']=''
+@app.post('/api/charge')
+def api_charge(r:Charge):
+    '''Controle pendant la saisie : bloque l'invraisemblable, signale le reste. Ne propose jamais de charge.'''
+    ouvert(r.calibre); c=M['calibres'].get(r.calibre)
+    if not c or r.poudre not in(POING['poudres'] if c.get('poing') else M['poudres']): raise HTTPException(422,'Calibre ou poudre inconnu.')
+    domaine(c,r.balle_gr,r.col_mm,r.balle_mm); non=lambda t,a='':dict(bloque=True,texte=t,aide=a,corrige='gr' if 'grains (gr) ?' in a else 'g' if 'grammes (g) ?' in a else None,simulation=None,alertes=[])
+    if (f:=saisie_absurde(c,r,r.unite)): return non(*f)
+    if c.get('poing'): return dict(bloque=False,texte='',aide='',simulation=None,alertes=[dict(niveau='attention',texte="Aucun calcul pour ce calibre : l'outil ne vérifie ni la pression ni la vitesse. Contrôle cette charge dans la table du fabricant de ta poudre.")])
+    trop=non(nz(c,f"Charge dangereuse : même en comptant la marge d'erreur, la pression calculée dépasse nettement le maximum C.I.P. ({c['pmax']:.0f} bar)."),"Vérifie la charge, l'unité et la poudre choisie.")
+    try: z=simuler(Recette(**r.model_dump(exclude={'unite','arme_id','cartouche_id'})))
+    except Refus as e:
+        if e.detail==COINCE: return non(COINCE,"Vérifie la virgule et l'unité.")
+        if 'ne tient pas' in e.detail and double_charge(SimpleNamespace(**epure(r.model_dump()))): return trop
+        if 'ne tient pas' in e.detail: return dict(bloque=False,texte='',aide='',simulation=None,alertes=[dict(niveau='critique',texte="L'outil ne sait pas calculer une charge aussi comprimée. Contrôle-la dans la table du fabricant de ta poudre.")])
+        raise
+    if c['pmax'] and z['p_min']>SURPRESSION*c['pmax']: return trop
+    return dict(bloque=False,texte='',aide='',alertes=z['alertes'],simulation={k:z[k] for k in('vitesse','v_min','v_max','pression','p_min','p_max','pmax_cip','remplissage')})
 if DB:
     from donnees import cle,poudre
     @app.get('/api/fabricants')

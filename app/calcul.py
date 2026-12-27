@@ -54,7 +54,20 @@ def geometrie(c,r):
     ref,_=volume(c,r.balle_gr); V,enf=volume(c,r.balle_gr,r.col_mm,r.balle_mm,r.culot,r.cul_mm,r.cul_petit_mm,r.etui_gr,r.etui_mm); k=V/ref
     if not .55<k<1.6: raise Refus("Le volume libre calculé est invraisemblable : vérifie les cotes de la balle et de l'étui.")
     return k,dict(balle_mm=round(r.balle_mm or longueur_ref(c,r.balle_gr),1),enfoncement=round(enf,1),libre_gr=round(V/64.79891,1),libre_cm3=round(V/1000,3),ecart=round(100*(k-1),1),etui_gr=r.etui_gr or c['etui_gr'],etui_src='saisi' if r.etui_gr else c['etui_src'],longueur_estimee=not r.balle_mm,culot_suppose=not r.culot)
-def prepare(r):
+# Charge rapportee au volume libre (g/cm3) : 8 000 recettes publiees vont de 0,19 a 1,33 (moteur/valider_saisie.py)
+DENSITE=(.15,1.4); SURPRESSION=1.25      # et la pression basse calculee y atteint au plus 1,18 fois le maximum
+def saisie_absurde(c,r,unite=''):
+    '''(texte, aide) si la charge est physiquement invraisemblable, sinon None. Arme de poing : volume exterieur de l'etui, sans aucun calcul de pression.'''
+    if c.get('poing'): V,(bas,haut)=math.pi/4*(c['cotes']['P1'] or c['d'])**2*(r.etui_mm or c['L3'])/1000,(.045,.7)
+    else:
+        g=geometrie(c,r)[1]
+        if not g: return None
+        V,(bas,haut)=g['libre_cm3'],DENSITE
+    x=r.charge_g/V; ok=lambda y:bas<=y<=haut
+    if ok(x): return None
+    aide="Tu as choisi des grammes : voulais-tu saisir des grains (gr) ?" if unite=='g' and x>haut and ok(x*.06479891) else "Tu as choisi des grains : voulais-tu saisir des grammes (g) ?" if unite=='gr' and x<bas and ok(x/.06479891) else "Vérifie la virgule et l'unité."
+    return ("Charge impossible : elle ne tient pas dans l'étui avec cette balle et cette longueur." if x>haut else "Charge beaucoup trop faible pour cet étui : la balle resterait probablement dans le canon."),aide
+def prepare(r,tient=True):
     '''Verifie la recette et rend les entrees du moteur.'''
     c=M['calibres'].get(r.calibre); p=M['poudres'].get(r.poudre)
     if c and c.get('poing'): raise Refus(SANS_CALCUL)
@@ -64,7 +77,7 @@ def prepare(r):
     V0=(c['a']*r.balle_gr*GR+c['b'])
     k,geo=geometrie(c,r); V0*=k
     m=r.charge_g*1e-3; V=V0*c['C']; remp=100*r.charge_g/(p['dens']*V0*1e3) if p['dens'] else None
-    if m/1600>.6*V*M['G']['kv'] or (remp and remp>125): raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
+    if tient and (m/1600>.6*V*M['G']['kv'] or (remp and remp>125)): raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
     A=M['vivacite_locale'].get(f'{r.calibre}|{r.poudre}',p['A'])
     return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
 MASSIVE86='8.6 Blackout à basse vitesse : une balle en cuivre massif ou tournée peut sortir nettement moins vite que calculé, et rester dans le canon. Ne reprends jamais la charge d’une autre balle, même du même poids.'      # moteur/cas_86blk_pression.py
@@ -95,6 +108,12 @@ def noyau(r):
     n=prepare(r); s=lance([n['x']])
     if not s['sorti'][0]: raise Refus(COINCE)
     v,P=float(s['v'][0]),float(s['pmax'][0])/1e5; ev,ep,niv,hors=marges(r,n['c'],n['p'],n['k'],v); return dict(n,v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors)
+def double_charge(r):
+    '''Charge trop comprimee pour etre simulee : vrai si sa pression, estimee quand meme, depasse 2,3 fois le maximum. Le .22 Hornet est mal suivi etui plein.'''
+    pm=M['calibres'][r.calibre]['pmax']
+    if not pm or r.calibre=='22hornet': return False
+    n=prepare(r,False); P=float(lance([n['x']])['pmax'][0])/1e5
+    return not math.isfinite(P) or P>2.3*pm
 def complet(d):
     '''Tout ce que la page affiche et qui ne depend pas de l'utilisateur ; le cas demande et les deux culots en une passe.'''
     r=SimpleNamespace(**epure(d)); n=prepare(r); c,k,V=n['c'],n['k'],n['V']; X=[n['x']]; Q=[]

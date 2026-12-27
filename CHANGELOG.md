@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.5.0 (27/12/2026)
+
+- Cartouche : la charge se saisit après la géométrie, et l'outil la contrôle pendant la saisie (unité, virgule, double charge)
+- Cartouche : une charge physiquement invraisemblable est refusée
+- Simulateur : la poudre et la charge passent en dernier dans la saisie libre
+
 ## 0.4.3 (27/12/2026)
 
 - 8.6 Blackout : pressions supersoniques comparées au calcul, messages mis à jour

@@ -170,6 +170,13 @@ try:
     v('8.6 Blackout : marge resserree en supersonique verifie, large en subsonique',[any('de près de 20' in y['texte'] for y in z['alertes']) for z in w8]==[True,False] and [z['v_max']/z['vitesse']<1.2 for z in w8]==[True,False])
     p8=q('POST','/api/conseil',dict(arme_id=b8[1]['id'],usage='chasse',dist=100,poudre='IMR 4198 (Hodgdon)'),j=a)
     v('conseil : poudre imposee, aucune balle hors des masses des tables',p8[0]==422 or p8[0]==200 and all(199<=y['balle']['gr']<=237 for y in p8[1]))
+    ch=lambda **k:q('POST','/api/charge',dict(dict(calibre='300blk',poudre='Vihtavuori N110',balle_gr=220,canon_mm=406,col_mm=55,balle_mm=38),**k),j=a)
+    x=[ch(charge_g=.5,unite='g'),ch(charge_g=7.7,unite='g'),ch(charge_g=.0324,unite='gr'),ch(charge_g=.03,unite='g'),ch(charge_g=1.,unite='g'),ch(charge_g=300,unite='g')]
+    v('charge a la saisie : bonne acceptee, unite, virgule et double charge bloquees',[y[0] for y in x]==[200]*6 and [y[1]['bloque'] for y in x]==[False,True,True,True,True,True] and [y[1].get('corrige') for y in x[1:4]]==['gr','g',None] and x[0][1]['simulation']['vitesse']>250)
+    x=[ch(calibre='9luger',balle_gr=124,col_mm=29,balle_mm=None,poudre=P9,charge_g=g,unite='g') for P9 in ['Vectan A1'] for g in(.25,4)]
+    v('charge a la saisie : arme de poing, seulement l invraisemblable',[y[0] for y in x]==[200,200] and [y[1]['bloque'] for y in x]==[False,True] and x[0][1]['simulation'] is None)
+    x=[q('POST','/api/cartouches',dict(nom='t',calibre='300blk',balle_gr=220,poudre='Vihtavuori N110',charge_g=g,col_mm=55),j=a) for g in(7.7,.03)]
+    v('cartouche : charge invraisemblable refusee a l enregistrement',[y[0] for y in x]==[422,422])
     r=[q('POST','/api/compte/connexion',dict(nom='gamma',mdp='faux'),ip='5.5.5.5')[0] for _ in range(22)]; v('blocage apres 20 essais',r[-1]==429 and r[0]==403)
     c=sqlite3.connect(DB); t=json.dumps([list(map(str,x)) for x in c.execute('select * from users').fetchall()+c.execute('select * from sessions').fetchall()]); v('ni mot de passe, ni jeton, ni code en clair dans la base','tout-nouveau' not in t and 'motdepasse' not in t and 'code-' not in t)
     v('aucune erreur interne','Traceback' not in open(T+'/log').read())
