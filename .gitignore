@@ -17,6 +17,7 @@ __pycache__/
 *.csv
 /moteur/cas_300blk.py
 /moteur/cas_86blk.py
+/moteur/cas_86blk_pression.py
 # Exploitation du site : prive
 /outils/essai_en_ligne.py
 /outils/mesurer_charge.py

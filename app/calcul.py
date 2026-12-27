@@ -67,12 +67,14 @@ def prepare(r):
     if m/1600>.6*V*M['G']['kv'] or (remp and remp>125): raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
     A=M['vivacite_locale'].get(f'{r.calibre}|{r.poudre}',p['A'])
     return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
+SUR86={'A-1680 (Hodgdon)','CFE BLK (Hodgdon)','H110 (Hodgdon)','H322 (Hodgdon)','IMR 4227 (Hodgdon)','Lil’Gun (Hodgdon)','Vihtavuori N110'}      # comparees aux mesures publiees
 def marges(r,c,p,k,v):
     # marges a 90 % mesurees sur les tables de fabricants : moteur/valider_marges.py
     if r.calibre=='300blk': ev,ep,niv,hors=.10 if v>=400 else .12,.35,'moyenne',''
-    elif r.calibre=='86blk': ev,ep,niv,hors=.12,.40,'moyenne','8.6 Blackout : vitesses vérifiées sur 51 mesures publiées, mais aucune pression mesurée n’est disponible pour contrôler le calcul.'      # moteur/cas_86blk.py
+    elif r.calibre=='86blk': ev,ep,niv,hors=.12,.40,'moyenne','8.6 Blackout : vitesses vérifiées sur 51 mesures publiées, mais très peu de pressions mesurées sont disponibles pour contrôler le calcul.'      # moteur/cas_86blk.py
     elif v<380: ev,ep,niv,hors=.20,.60,'faible',"Vitesse sous 380 m/s hors .300 BLK : presque aucune donnée pour vérifier le calcul, marge d'erreur supposée."
     else: ev,ep,niv,hors=(.053,.20,'bonne','') if p['direct'] else (.065,.27,'moyenne','')
+    if r.calibre=='86blk' and r.poudre not in SUR86: ev,ep,niv,hors=.30,.50,'faible','8.6 Blackout : avec cette poudre, le calcul n’est pas vérifié ou annonce une vitesse trop haute (jusqu’à 25 % en subsonique). La balle peut sortir bien plus lentement que prévu, ou rester dans le canon.'      # A-5744 et H4831 : 11 a 24 % trop vite, moteur/cas_86blk_pression.py
     if r.poudre=='Reload Swiss RS24': ep=max(ep,.40)
     if r.calibre=='300blk' and r.poudre=='Vihtavuori N110' and v>=380: ev,ep=.14,.45      # calee sur le subsonique : trop lente au-dessus
     if r.canon_mm<350:      # le pic de pression a lieu dans les premiers centimetres : seul l'effet sur la vitesse est incertain

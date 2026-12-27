@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.4.1 (27/12/2026)
+
+- 8.6 Blackout : premières pressions comparées au calcul, marge élargie et avertissement pour les poudres que le calcul suit mal
+
 ## 0.4.0 (27/12/2026)
 
 - Nouveau calibre : 8.6 Blackout, supersonique et subsonique (cotes SAAMI)
