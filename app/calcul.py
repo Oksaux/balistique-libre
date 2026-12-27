@@ -113,7 +113,34 @@ def attendus(L):
         for h,(i,r,n) in enumerate(N):
             if s['sorti'][h]: v=float(s['v'][h]); o[i]=[v,float(s['pmax'][h])/1e5,marges(r,n['c'],n['p'],n['k'],v)[0]]
     return o
+PART=.85      # part de la charge limite calculee : moteur/valider_conseil.py
+def conseil(j):
+    '''Charge indicative de chaque cas : PART de celle dont la pression haute (marge comprise) atteint le maximum C.I.P., etui plein au plus.
+    vmax : vitesse haute a ne pas depasser (subsonique). Rend [charge, v, P, ev, ep, remplissage, part brulee] ou None.'''
+    L=j['l']; vmax=j.get('vmax'); lo=[.1*M['calibres'][d['calibre']]['etui_gr']*GR*1e3 for d in L]; hi=[1.3*M['calibres'][d['calibre']]['etui_gr']*GR*1e3 for d in L]
+    def passe(Q):
+        o=[None]*len(L); N=[]
+        for i,(d,q) in enumerate(zip(L,Q)):
+            try: r=SimpleNamespace(**epure(dict(d,charge_g=q))); N.append((i,r,prepare(r)))
+            except Refus as e: o[i]='trop' if 'ne tient pas' in e.detail else 'non'
+        if N:
+            s=lance([n['x'] for _,_,n in N])
+            for h,(i,r,n) in enumerate(N):
+                if not s['sorti'][h]: o[i]='peu'; continue
+                v=float(s['v'][h]); ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v); o[i]=[Q[i],v,float(s['pmax'][h])/1e5,ev,ep,n['remp'],float(s['z'][h])]
+        return o
+    def cherche(haut):
+        a,b=lo[:],hi[:]
+        for _ in range(10):
+            Q=[(x+y)/2 for x,y in zip(a,b)]
+            for i,z in enumerate(passe(Q)):
+                if z=='trop' or isinstance(z,list) and haut(z,M['calibres'][L[i]['calibre']]): b[i]=Q[i]
+                else: a[i]=Q[i]
+        return a
+    q=[PART*x for x in cherche(lambda z,c:z[2]*(1+z[4])>c['pmax'] or (z[5] or 0)>100)]
+    if vmax: q=[min(x,y) for x,y in zip(q,cherche(lambda z,c:z[1]*(1+z[3])>vmax))]
+    return [z if isinstance(z,list) else None for z in passe([math.floor(100*x+1e-6)/100 for x in q])]
 def execute(j):
-    '''Point d'entree unique des ouvriers : {t:'complet',r} ou {t:'attendus',l}.'''
-    try: return dict(r=complet(j['r']) if j['t']=='complet' else attendus(j['l']))
+    '''Point d'entree unique des ouvriers : {t:'complet',r}, {t:'attendus',l} ou {t:'conseil',l,vmax}.'''
+    try: return dict(r=complet(j['r']) if j['t']=='complet' else conseil(j) if j['t']=='conseil' else attendus(j['l']))
     except Refus as e: return dict(refus=e.detail)

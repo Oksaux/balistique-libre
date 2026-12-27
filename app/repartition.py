@@ -29,6 +29,7 @@ def _sain(j,d):
     if set(d)=={'refus'}: return isinstance(d['refus'],str) and len(d['refus'])<400
     f=lambda x,a,b:isinstance(x,(int,float)) and math.isfinite(x) and a<=x<=b; r=d.get('r')
     if j['t']=='attendus': return isinstance(r,list) and len(r)==len(j['l']) and all(x is None or (len(x)==3 and f(x[0],1,3000) and f(x[1],1,30000) and f(x[2],.01,.6)) for x in r)
+    if j['t']=='conseil': return isinstance(r,list) and len(r)==len(j['l']) and all(x is None or (len(x)==7 and f(x[0],.01,40) and f(x[1],1,3000) and f(x[2],1,30000) and f(x[3],.01,.6) and f(x[4],.05,.9) and (x[5] is None or f(x[5],0,200)) and f(x[6],0,1.01)) for x in r)
     return isinstance(r,dict) and f(r.get('v'),1,3000) and f(r.get('P'),1,30000) and f(r.get('ev'),.01,.6) and f(r.get('ep'),.05,.9) and all(isinstance(r.get('courbe',{}).get(k),list) for k in 'xvp')
 def execute(j):
     global _n,_panne
@@ -56,6 +57,13 @@ def complet(r):
             if len(_mem)>500: _mem.popitem(last=False)
     if 'refus' in d: raise Refus(d['refus'])
     return d['r']
+def conseil(L,vmax=None):
+    o=[]
+    for i in range(0,len(L),LOT):
+        d=execute(dict(t='conseil',l=L[i:i+LOT],vmax=vmax))
+        if 'refus' in d: raise Refus(d['refus'])
+        o+=d['r']
+    return o
 _connus={}
 def attendus(L):
     '''Vitesses calculees d'une liste de recettes, gardees en base : un redemarrage ne refait rien, un nouveau modele refait tout.'''

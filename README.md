@@ -1,18 +1,19 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.1.1 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.2.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 
 ## Avertissement
 
-**Cet outil ne remplace en aucun cas les règles de sécurité, ni une formation au rechargement.** Les pressions calculées peuvent être fausses de plusieurs dizaines de pour cent, et l'absence d'alerte ne veut pas dire qu'une charge est sûre. L'outil ne fixe ni charge de départ, ni charge maximale : seules les tables à jour du fabricant de ta poudre font foi. Tu restes responsable des munitions que tu fabriques et que tu tires.
+**Cet outil ne remplace en aucun cas les règles de sécurité, ni une formation au rechargement.** Les pressions calculées peuvent être fausses de plusieurs dizaines de pour cent, et l'absence d'alerte ne veut pas dire qu'une charge est sûre. Une charge suggérée par l'outil est seulement indicative : seules les tables à jour du fabricant de ta poudre font foi. Tu restes responsable des munitions que tu fabriques et que tu tires.
 
 ## Ce que fait le site
 
 - Vitesse et pression estimées pour 44 calibres de carabine, avec leur marge d'erreur
 - Fiches d'armes et de cartouches, schéma coté, avertissement si la balle est trop près des rayures
 - Carnet de tir : tes mesures au chronographe corrigent la vitesse calculée. Elles ne font jamais baisser la pression affichée
+- Développement de charge : balles et poudres classées selon l'arme, la distance et l'usage, charge indicative, paliers tirés de la table du fabricant
 - Correcteur de lunette (mrad, MOA, clics), plans de mesure en PDF
 - Armes de poing : fiches et carnet seulement, aucun calcul de pression
 

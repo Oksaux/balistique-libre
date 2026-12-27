@@ -14,7 +14,7 @@ from calcul import M,GR,POING,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref
 import repartition as R_
 import demo,retours
 from vol import vol,air,trajectoire
-import carnet,amorces,langue
+import carnet,amorces,langue,conseil
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL
 ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; DB=os.environ.get('FABRICANTS_DB')
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
@@ -265,6 +265,41 @@ def simulation_plus(r:Simulation):
     return insere('simulations',dict(nom=r.nom.strip(),date=datetime.date.today().isoformat(),arme_id=r.arme_id if f else None,cartouche_id=r.cartouche_id if f else None,recette=q,fige=f,resume=dict({x:z[x] for x in k},mesures=z['mesures'],alertes=z['alertes'])))
 @app.delete('/api/simulations/{i}')
 def simulation_moins(i:int): return supprime('simulations',i)
+class Conseil(BaseModel):
+    arme_id:int; usage:Literal['precision','chasse','loisir','subsonique']; dist:int=Field(ge=25,le=1500); poudre:str|None=Field(None,max_length=60); balle:str|None=Field(None,max_length=120)
+def mon_arme(i):
+    a=next((x for x in liste('armes') if x['id']==i),None)
+    if not a: raise HTTPException(404,'Arme introuvable : recharge la page.')
+    return a
+@app.get('/api/conseil/poudres')
+def conseil_poudres(calibre:str): return list(conseil.COUPLES.get(calibre,{}))
+@app.post('/api/conseil')
+def conseiller(d:Conseil):
+    a=mon_arme(d.arme_id)
+    if not conseil.un.acquire(timeout=15): raise HTTPException(429,'Beaucoup de demandes en ce moment : réessaie dans un instant.')
+    try: return conseil.propose(a,BALLES.values(),d.usage,d.dist,d.poudre or None,d.balle or None)
+    finally: conseil.un.release()
+class Paliers(BaseModel):
+    arme_id:int; balle:str=Field(max_length=120); poudre:str=Field(max_length=60); depart_g:float=Field(gt=.05,lt=20); max_g:float=Field(gt=.05,lt=20)
+    col_mm:float=Field(gt=20,lt=160); source:str=Field(min_length=3,max_length=150); n:int=Field(5,ge=3,le=8)
+@app.post('/api/conseil/paliers')
+def conseil_paliers(d:Paliers):
+    '''Cartouches et simulations des paliers, entre les deux charges lues dans la table du fabricant.'''
+    a=mon_arme(d.arme_id); b=BALLES.get(d.balle); c=M['calibres'][a['calibre']]
+    if c.get('poing') or not b or not va(b,c) or d.poudre not in conseil.COUPLES.get(a['calibre'],{}): raise HTTPException(422,'Balle ou poudre inconnue pour ce calibre.')
+    if not d.source.strip(): raise HTTPException(422,'Indique la table utilisée.')
+    if not .6<=d.depart_g/d.max_g<1: raise HTTPException(422,'La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).')
+    L=conseil.paliers(d.depart_g,d.max_g,d.n); r=dict(conseil.recette(a['calibre'],a['canon_mm'],b,d.poudre,None),col_mm=d.col_mm); N=[]
+    for i,q in enumerate(L):
+        z=R_.complet(Recette(**r,charge_g=q).model_dump())
+        if z['P']>c['pmax']: break
+        N.append(q)
+    if not N: raise HTTPException(422,"Même la charge de départ dépasse la pression maximale selon le calcul : vérifie la table, la balle, la longueur et l'unité. Aucun palier n'est créé.")
+    o=[]
+    for i,q in enumerate(N,1):
+        nom=f"{d.poudre[:30]} {b['gr']:g} gr · {q:.2f} g".replace('.',',') ; k=cart_plus(Cartouche(nom=nom,calibre=a['calibre'],balle_ref=b['id'],balle_nom=b['nom'][:80],balle_gr=b['gr'],balle_mm=b['l'],balle_g1=b['g1'],balle_g7=b['g7'],balle_pas_mm=b['pas'],culot=r['culot'],poudre=d.poudre,charge_g=q,col_mm=d.col_mm,source=d.source.strip(),notes=f'Palier {i} sur {len(N)}. Table : de {d.depart_g:g} à {d.max_g:g} g.'))['id']
+        s=simulation_plus(Simulation(nom=nom,**r,charge_g=q,arme_id=d.arme_id,cartouche_id=k,pas_mm=a['pas_mm'],mag_mm=a.get('mag_mm'),pas_requis_mm=b['pas'])); o.append(dict(charge_g=q,cartouche_id=k,simulation_id=s['id']))
+    return dict(paliers=o,coupe=len(L)-len(N))
 class SeriePlan(BaseModel): simulation_id:int; tirs:int=Field(5,ge=1,le=30)
 class Plan(BaseModel):
     nom:str=Field(min_length=1,max_length=80); date:datetime.date; lieu:str=Field('',max_length=80); chrono:Literal['radar','magnetique','optique','autre']='radar'; distance_m:float=Field(0,ge=0,le=50)
