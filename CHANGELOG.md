@@ -2,6 +2,13 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.10.0 (27/12/2026)
+
+- Correcteur : la pression atmosphérique compte, mesurée sur place ou donnée par la météo
+- Vent dans les 12 directions du cadran : le vent de face ou de dos change la hausse, le vent de biais compte pour sa part de travers
+- Zéro réglé par un autre temps : indique la température, l'altitude et la pression de ce jour-là
+- Le correcteur montre de combien l'impact bouge pour 5 km/h de vent en plus ou en moins
+
 ## 0.9.0 (27/12/2026)
 
 - Correcteur : les contre-visées s'affichent sur un réticule, distance par distance, vent compris

@@ -13,7 +13,7 @@ for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
 from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
 import repartition as R_
 import demo,retours
-from vol import vol,air,trajectoire
+from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL
 ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']; DB=os.environ.get('FABRICANTS_DB')
@@ -591,7 +591,9 @@ class Correction(BaseModel):
     v:float=Field(ge=50,le=1500); v_min:float|None=Field(None,ge=30,le=1500); v_max:float|None=Field(None,ge=50,le=2000)
     bc:float|None=Field(None,ge=.03,le=1.5); loi:Literal['G1','G7']='G1'; calibre:str=Field('',max_length=30); balle_gr:float|None=Field(None,gt=10,lt=1000); culot:Literal['','fuyant','gradin','plat','creux']=''
     zero:float=Field(100,ge=10,le=600); dist:float=Field(ge=10,le=1500); hauteur_mm:float=Field(45,ge=0,le=200); temp:float=Field(15,ge=-40,le=55); alt:float=Field(0,ge=-400,le=5000)
-    vent_ms:float=Field(0,ge=-30,le=30); pas:Literal[10,25,50,100]=50
+    vent_ms:float=Field(0,ge=-30,le=30); face_ms:float=Field(0,ge=-30,le=30); pression:float|None=Field(None,ge=400,le=1100); pression_mer:bool=False      # hPa, mesuree sur place ou ramenee au niveau de la mer
+    zero_temp:float|None=Field(None,ge=-40,le=55); zero_alt:float|None=Field(None,ge=-400,le=5000); zero_pression:float|None=Field(None,ge=400,le=1100); zero_mer:bool=False      # air du jour du reglage ; vide : comme aujourd'hui
+    pas:Literal[10,25,50,100]=50
     dists:list[Annotated[float,Field(ge=10,le=1500)]]=Field(default_factory=list,max_length=12); tourelle:float|None=Field(None,ge=10,le=1500)      # contre-visees : distances a montrer, distance pour laquelle les tourelles sont reglees
 @app.post('/api/correction')
 def correction(r:Correction):
@@ -600,8 +602,13 @@ def correction(r:Correction):
     c=M['calibres'].get(r.calibre); estime=not r.bc
     if estime and not(c and r.balle_gr): raise HTTPException(422,'Indique le coefficient balistique de la balle, ou choisis une cartouche.')
     bc,loi=(bc_de(dict(balle_gr=r.balle_gr,culot=r.culot),c)) if estime else (r.bc,r.loi)
-    g=lambda v,d:trajectoire(v,bc,loi,d,r.zero,r.hauteur_mm/1000,r.temp,r.alt,r.vent_ms)
-    D=max(r.dist,r.pas); x,y,z,v,t=g(r.v,math.ceil(max([D,*r.dists,r.tourelle or 0]))); a,_=air(r.temp,r.alt)
+    def ici(p,mer,alt):
+        if p and mer and not 930<=p<=1070: raise HTTPException(422,"Une pression ramenée au niveau de la mer est entre 930 et 1070 hPa : vérifie la valeur, ou choisis « mesurée sur place ».")
+        return pression_std(alt,p) if p and mer else p
+    P=ici(r.pression,r.pression_mer,r.alt); Z=None; zal=r.alt if r.zero_alt is None else r.zero_alt
+    if any(q is not None for q in(r.zero_temp,r.zero_alt,r.zero_pression)): Z=(r.temp if r.zero_temp is None else r.zero_temp,zal,ici(r.zero_pression,r.zero_mer,zal) if r.zero_pression else P if r.zero_alt is None else None)
+    g=lambda v,d,w=r.vent_ms:trajectoire(v,bc,loi,d,r.zero,r.hauteur_mm/1000,r.temp,r.alt,w,face=r.face_ms,hpa=P,air_zero=Z)
+    D=max(r.dist,r.pas); x,y,z,v,t=g(r.v,math.ceil(max([D,*r.dists,r.tourelle or 0]))); a,rho=air(r.temp,r.alt,P)
     if x[-1]<r.dist: raise HTTPException(422,"La balle n'atteint pas cette distance de façon exploitable.")
     def point(d,X=x,Y=y):
         i=lambda q:float(np.interp(d,x,q)); h,w,s=i(y),i(z),i(v); m=lambda q:-math.atan(q/d)
@@ -613,10 +620,12 @@ def correction(r:Correction):
             X,Y,*_=g(w,math.ceil(r.dist))
             if X[-1]<r.dist: b=None; break
             q=-math.atan(float(np.interp(r.dist,X,Y))/r.dist); b.append(dict(mrad=round(q*1000,2),moa=round(math.degrees(q)*60,2)))
-    al=[]; m0,m1=r.v/a,p['mach']
+    al=[]; m0,m1=r.v/a,p['mach']; X,_,W,*_=g(r.v,math.ceil(r.dist),r.vent_ms+5/3.6); q=float(np.interp(r.dist,X,W))*100-p['vcm']; s5=dict(cm=round(abs(q),1),mrad=round(abs(math.atan(q/100/r.dist))*1000,2),moa=round(math.degrees(abs(math.atan(q/100/r.dist)))*60,2))
+    for h,mer,al_ in((r.pression,r.pression_mer,r.alt),(r.zero_pression,r.zero_mer,zal)):
+        if h and not mer and al_>=300 and h>pression_std(al_)+40: al.append(dict(niveau='attention',texte=f"{h:g} hPa est trop élevé pour une pression mesurée à {al_:g} m : c'est sans doute une valeur de météo, ramenée au niveau de la mer.")); break
     if m0>=1.2>m1: al.append(dict(niveau='attention',texte=f"La balle passe en zone transsonique avant {r.dist:g} m : au-delà, la correction réelle peut s'écarter du calcul."))
     if r.dist>500: al.append(dict(niveau='attention',texte="Au-delà de 500 m, le calcul n'a pas été comparé à des données publiées. La dérive gyroscopique n'est pas comptée."))
-    return dict(bc=round(bc,3),loi=loi,estime=estime,point=p,marge=b,alertes=al,table=[point(d) for d in range(r.pas,int(D)+1,r.pas)],
+    return dict(bc=round(bc,3),loi=loi,estime=estime,point=p,marge=b,air=dict(rho=round(rho,3),ecart=round((rho/air()[1]-1)*100),hpa=round(P or pression_std(r.alt))),vent5=s5,alertes=al,table=[point(d) for d in range(r.pas,int(D)+1,r.pas)],
       contre=[dict(point(d),x=d) if d<=x[-1] else dict(x=d,hors=True) for d in sorted(set(r.dists))],tourelle=(dict(point(r.tourelle),x=r.tourelle) if r.tourelle<=x[-1] else dict(x=r.tourelle,hors=True)) if r.tourelle else None)
 import mimetypes; mimetypes.add_type('font/woff2','.woff2'); mimetypes.add_type('application/manifest+json','.webmanifest')      # absent de l'image Docker allegee
 app.mount('/',StaticFiles(directory=ICI/'static',html=True))
