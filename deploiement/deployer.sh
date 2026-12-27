@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sauvegarde la base du serveur, envoie le paquet, reconstruit le conteneur, verifie que rien n'est perdu
-set -e; cd "$(dirname "$0")/.."; deploiement/preparer.sh; . deploiement/serveur.env      # H=utilisateur@serveur ; U=https://adresse-du-site (voir serveur.env.exemple)
+set -e; cd "$(dirname "$0")/.."; export PATH="$HOME/.local/bin:$PATH"; python3 outils/version.py; deploiement/preparer.sh; . deploiement/serveur.env      # H=utilisateur@serveur ; U=https://adresse-du-site (voir serveur.env.exemple)
 ssh -o BatchMode=yes $H 'mkdir -p ~/balistique/static; rm -rf ~/balistique/.nouveau'; scp -qr deploiement/paquet $H:balistique/.nouveau
 ssh -o BatchMode=yes $H 'bash -s' <<'F'
 set -e; cd ~/balistique; mkdir -p -m 700 sauvegardes
@@ -15,4 +15,5 @@ B=$(emp); echo "$B"; [ "$A" = "$B" ] && echo "bibliotheques conservees" || { ech
 echo "deploiement termine"
 F
 curl -s -o /dev/null -w 'sans compte : %{http_code} (401 attendu)\n' "$U/api/armes"
+L=$(curl -s "$U/accueil.html" | grep -o 'class="ver">[^<]*' | cut -d'>' -f2); [ "$L" = "V$(cat VERSION) beta" ] && echo "version en ligne : $L" || { echo "ATTENTION : le site affiche « $L »"; exit 1; }
 systemctl --user is-enabled -q balistique-ouvrier 2>/dev/null && systemctl --user restart balistique-ouvrier && echo "ouvrier de ce PC relance" || true      # seulement si le PC participe aux calculs

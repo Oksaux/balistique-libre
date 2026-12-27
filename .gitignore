@@ -3,6 +3,8 @@
 !/.gitignore
 !/LICENSE
 !/README.md
+!/CHANGELOG.md
+!/VERSION
 !/lancer.sh
 !/app/
 !/moteur/
