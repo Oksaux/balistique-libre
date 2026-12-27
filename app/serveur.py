@@ -413,7 +413,7 @@ def plans():
     faits={(t.get('plan_id'),t.get('serie')):t for t in liste('tirs') if t.get('plan_id') is not None}; o=liste('plans')[::-1]
     for p in o:
         for i,s in enumerate(p['series']):
-            t=faits.get((p['id'],i)); s['fait']=t and dict(id=t['id'],n=len(t['vitesses']),moy=round(sum(t['vitesses'])/len(t['vitesses']),1),temp=t['temp'],alt=t['alt'])
+            t=faits.get((p['id'],i)); s['fait']=t and dict(id=t['id'],n=len(t['vitesses']),moy=round((m:=carnet.stats(t['vitesses']))['moy'],1),et=m['et'] and round(m['et'],1),bas=min(t['vitesses']),haut=max(t['vitesses']),grp_cm2=t.get('grp_cm2'),temp=t['temp'],alt=t['alt'])
     return o
 @app.post('/api/plans')
 def plan_plus(p:Plan):
