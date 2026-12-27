@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.6.3 (27/12/2026)
+
+- Lien vers le code source et la licence GNU AGPL 3.0 au bas de chaque page et dans « Références et crédits »
+
 ## 0.6.2 (27/12/2026)
 
 - Balles et étuis partagés : mention « Ajouté par la communauté » avec un code couleur
