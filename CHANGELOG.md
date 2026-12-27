@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.2.1 (27/12/2026)
+
+- Mise en ligne : la nouvelle version est essayée avant de remplacer celle en place
+
 ## 0.2.0 (27/12/2026)
 
 - Nouvel onglet Développement : balles et poudres classées selon l'arme, la distance et l'usage, avec une charge indicative à valider
