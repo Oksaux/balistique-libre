@@ -58,6 +58,12 @@ class Cartouche(Geometrie):
     poudre:str=Field(max_length=60); charge_g:float=Field(gt=.05,lt=20); col_mm:float=Field(gt=20,lt=160)
     serti_type:Literal['','aucun','conique','roule','lateral','points']=''; serti_force:Literal['','leger','moyen','fort']=''; serti:str=Field('',max_length=80)      # serti : nom affiche, refait par le serveur
     etui:str=Field('',max_length=80); amorce:str=Field('',max_length=80); source:str=Field('',max_length=200); notes:str=Field('',max_length=500)
+class Balle(BaseModel):
+    '''Balle ajoutee par un membre. Memes cles que le catalogue ; la geometrie du culot compte dans le calcul.'''
+    calibre:str=Field(max_length=30); fab:str=Field('',max_length=40); nom:str=Field(min_length=1,max_length=80); gr:float=Field(gt=10,lt=1000); d:float|None=Field(None,gt=4,lt=14); l:float|None=Field(None,gt=5,lt=90)
+    culot:Literal['','fuyant','gradin','plat','creux']=''; cul:float|None=Field(None,gt=0,lt=30); cul_d:float|None=Field(None,gt=1,lt=14); portee:float|None=Field(None,gt=0,lt=80)
+    nez:Literal['','tangente','secante','hybride','pointue','semi','ronde','plate']=''; pointe:Literal['','creuse','polymere','plomb','blindee','metal']=''; struct:Literal['','chemisee','mono','plomb']=''
+    g1:float|None=Field(None,gt=0,lt=2); g7:float|None=Field(None,gt=0,lt=2); pas:float|None=Field(None,ge=70,le=1500); origine:Literal['','mesure','fabricant']=''; partage:bool=False
 def va(b,c): return -.05<=b['d']-c['d']<=.03
 poing_=lambda k:bool(M['calibres'].get(k,{}).get('poing'))
 def verifie(a):
@@ -78,7 +84,7 @@ def verifie(a):
             bas,haut=(.15,.1) if k=='G1' else (1.5,1.5) if k[0]=='L' else (.6,.4); m=c['cotes'].get(k)
             if not m or not m-bas<=x<=m+haut: raise HTTPException(422,nz(c,f'Cote {k} trop éloignée du plan C.I.P. : vérifie la mesure et le calibre.'))
         if any(not c['L3']<x<=c['cotes']['L6']+15 for x in a.contacts.values()): raise HTTPException(422,'Longueur au contact des rayures invraisemblable pour ce calibre.')
-        domaine(c,a.balle_gr,a.col_mm,a.balle_mm); geometrie(c,a); b=BALLES.get(a.balle_ref)
+        domaine(c,a.balle_gr,a.col_mm,a.balle_mm); geometrie(c,a); b=trouve_balle(a.balle_ref)
         if b and not va(b,c): raise HTTPException(422,"Le diamètre de cette balle ne convient pas à ce calibre.")
         if b and abs(b['gr']-a.balle_gr)>.05: raise HTTPException(422,"La masse ne correspond pas à la balle choisie.")
     return a.model_dump_json()
@@ -106,12 +112,69 @@ def arme_plus(a:Arme): return ajoute('armes',a)
 def arme_mod(i:int,a:Arme): return modifie('armes',i,a)
 @app.delete('/api/armes/{i}')
 def arme_moins(i:int): return supprime('armes',i)
+def role_():
+    if LOCAL: return 'superadmin'
+    with base() as c: x=c.execute('select role from users where id=?',(proprietaire(),)).fetchone()
+    return x['role'] if x else ''
+def balles_membres():
+    '''Mes balles, puis celles de la base commune. Un statut retire suspend les partages, comme pour les series de tir.'''
+    if demo.en_demo.get(): return []
+    moi_=proprietaire(); adm=role_() in('admin','superadmin'); o=[]
+    with base() as c: L=c.execute("select b.*,u.nom,u.role from balles b left join users u on u.id=b.proprietaire where b.proprietaire=? or json_extract(b.donnees,'$.partage')=1 order by b.proprietaire<>?,b.id",(moi_,moi_)).fetchall()
+    for x in L:
+        b=json.loads(x['donnees']); mien=x['proprietaire']==moi_; com=b['partage'] and (LOCAL or x['role'] in PARTAGE)
+        if not mien and not com: continue
+        ori={'mesure':'cotes mesurées','fabricant':'cotes du fabricant'}.get(b['origine'],"origine des cotes non précisée")
+        o.append(dict(b,id=f"membre:{x['id']}",num=x['id'],ref='',mien=mien,commun=com,retirable=mien or adm,src=("Ta base et la base commune, " if com else 'Ta base, ')+ori if mien else f"Base commune, ajoutée par {x['nom'] or 'un membre'}, {ori}, non vérifiée"))
+    return o
+def trouve_balle(i): return BALLES.get(i) or (next((b for b in balles_membres() if b['id']==i),None) if (i or '').startswith('membre:') else None)
+def balle_valide(b):
+    c=M['calibres'].get(b.calibre)
+    if not c: raise HTTPException(422,'Calibre inconnu.')
+    b.nom=b.nom.strip(); b.fab=b.fab.strip(); b.d=b.d or c['d']
+    if not b.nom: raise HTTPException(422,'Il manque un nom.')
+    if not va(dict(d=b.d),c): raise HTTPException(422,'Le diamètre de cette balle ne convient pas à ce calibre.')
+    domaine(c,b.gr,None,b.l)
+    if b.culot not in('fuyant','gradin'): b.cul=b.cul_d=None
+    if b.l and not 4.6<=b.gr*64.79891/(math.pi/4*b.d**2*b.l)<=11.4: raise HTTPException(422,"La longueur ne va pas avec la masse et le diamètre de cette balle : vérifie la mesure et l'unité.")
+    if b.cul and (not .1<=b.cul/b.d<=2 or b.l and b.cul>=.6*b.l): raise HTTPException(422,'Longueur de culot invraisemblable : mesure seulement la partie qui rétrécit.')
+    if b.cul_d and not .5<=b.cul_d/b.d<.995: raise HTTPException(422,'Le diamètre au bout du culot doit être plus petit que celui de la balle, sans descendre sous la moitié.')
+    if b.portee and b.l and b.portee+(b.cul or 0)>=b.l: raise HTTPException(422,'La portée et le culot dépassent la longueur de la balle.')
+    if b.partage:
+        if role_() not in PARTAGE: raise HTTPException(403,'Seuls les contributeurs certifiés peuvent ajouter une balle à la base commune.')
+        if not b.fab: raise HTTPException(422,'Base commune : indique la marque de la balle.')
+        if not b.l or not b.culot or b.culot in('fuyant','gradin') and not(b.cul and b.cul_d): raise HTTPException(422,'Base commune : il faut la longueur de la balle et la géométrie du culot (forme, et pour un culot fuyant sa longueur et son diamètre au bout).')
+        if not b.origine: raise HTTPException(422,"Base commune : indique d'où viennent les cotes.")
+    return b.model_dump_json()
+def doublon(b,sauf=None):
+    n=lambda x:(x['fab']+' '+x['nom']).casefold().split()
+    for x in balles_membres():
+        if x['num']!=sauf and (x['mien'] or b.partage) and abs(x['gr']-b.gr)<.05 and abs(x['d']-b.d)<.03 and n(x)==n(b.model_dump()): raise HTTPException(409,'Cette balle est déjà dans ta base.' if x['mien'] else 'Cette balle est déjà dans la base commune.')
+@app.post('/api/balles')
+def balle_plus(b:Balle):
+    d=balle_valide(b); doublon(b)
+    with base() as c:
+        if c.execute('select count(*) from balles where proprietaire=?',(proprietaire(),)).fetchone()[0]>=500: raise HTTPException(422,"Trop d'enregistrements.")
+        return dict(id=f"membre:{c.execute('insert into balles(donnees,proprietaire) values(?,?)',(d,proprietaire())).lastrowid}")
+@app.put('/api/balles/{i}')
+def balle_mod(i:int,b:Balle):
+    d=balle_valide(b); doublon(b,i)
+    with base() as c:
+        if not c.execute('update balles set donnees=? where id=? and proprietaire=?',(d,i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
+    return dict(id=f'membre:{i}')
+@app.delete('/api/balles/{i}')
+def balle_moins(i:int):
+    '''La mienne : supprimee. Celle d'un autre : un administrateur la retire de la base commune, son auteur la garde.'''
+    adm=role_() in('admin','superadmin')
+    with base() as c:
+        if c.execute('delete from balles where id=? and proprietaire=?',(i,proprietaire())).rowcount: return dict(ok=True)
+        if adm and c.execute("update balles set donnees=json_set(donnees,'$.partage',json('false')) where id=? and json_extract(donnees,'$.partage')=1",(i,)).rowcount: return dict(ok=True)
+    raise HTTPException(404,'Enregistrement introuvable.')
 @app.get('/api/balles')
 def balles(calibre:str):
     c=M['calibres'].get(calibre)
     if not c: raise HTTPException(422,'Calibre inconnu.')
-    if c.get('poing'): return dict(balles=[],hors=0)      # le catalogue ne contient que des balles de carabine
-    l=[b for b in BALLES.values() if va(b,c)]
+    l=[b for b in balles_membres()+([] if c.get('poing') else list(BALLES.values())) if va(b,c)]      # le catalogue ne contient que des balles de carabine
     return dict(balles=[b for b in l if .85*c['gmin']<=b['gr']<=1.15*c['gmax']],hors=sum(not .85*c['gmin']<=b['gr']<=1.15*c['gmax'] for b in l))
 @app.get('/api/etuis')
 def etuis(calibre:str):
@@ -282,8 +345,9 @@ def conseil_poudres(calibre:str): return dict(poudres=list(conseil.COUPLES.get(c
 @app.post('/api/conseil')
 def conseiller(d:Conseil):
     a=mon_arme(d.arme_id)
+    b=trouve_balle(d.balle) if d.balle else None      # sans choix explicite : catalogue seulement, jamais les balles des membres
     if not conseil.un.acquire(timeout=15): raise HTTPException(429,'Beaucoup de demandes en ce moment : réessaie dans un instant.')
-    try: return conseil.propose(a,BALLES.values(),d.usage,d.dist,d.poudre or None,d.balle or None)
+    try: return conseil.propose(a,[b] if b else BALLES.values(),d.usage,d.dist,d.poudre or None,d.balle or None)
     finally: conseil.un.release()
 class Paliers(BaseModel):
     arme_id:int; balle:str=Field(max_length=120); poudre:str=Field(max_length=60); depart_g:float=Field(gt=.05,lt=20); max_g:float=Field(gt=.05,lt=20)
@@ -291,7 +355,7 @@ class Paliers(BaseModel):
 @app.post('/api/conseil/paliers')
 def conseil_paliers(d:Paliers):
     '''Cartouches et simulations des paliers, entre les deux charges lues dans la table du fabricant.'''
-    a=mon_arme(d.arme_id); b=BALLES.get(d.balle); c=M['calibres'][a['calibre']]
+    a=mon_arme(d.arme_id); b=trouve_balle(d.balle); c=M['calibres'][a['calibre']]
     if c.get('poing') or not b or not va(b,c) or d.poudre not in conseil.COUPLES.get(a['calibre'],{}): raise HTTPException(422,'Balle ou poudre inconnue pour ce calibre.')
     if not d.source.strip(): raise HTTPException(422,'Indique la table utilisée.')
     if not .45<=d.depart_g/d.max_g<1: raise HTTPException(422,'La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).')

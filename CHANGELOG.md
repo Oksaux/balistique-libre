@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.6.0 (27/12/2026)
+
+- Balles : garde une balle absente de la liste dans ta base, avec la géométrie de son culot
+- Balles : les contributeurs certifiés peuvent l'ajouter à la base commune
+- Aide pour mesurer le culot d'une balle
+
 ## 0.5.0 (27/12/2026)
 
 - Cartouche : la charge se saisit après la géométrie, et l'outil la contrôle pendant la saisie (unité, virgule, double charge)
