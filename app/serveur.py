@@ -136,7 +136,7 @@ def balles_membres():
     adm=role_() in('admin','superadmin') if not demo.en_demo.get() else False; o=[]
     for b,n,par,mien,com in des_membres('balles'):
         ori={'mesure':'cotes mesurées','fabricant':'cotes du fabricant'}.get(b['origine'],"origine des cotes non précisée")
-        o.append(dict(b,id=f"membre:{n}",num=n,ref='',mien=mien,commun=com,retirable=mien or adm,src=("Ta base et la base commune, " if com else 'Ta base, ')+ori if mien else f"Base commune, ajoutée par {par}, {ori}, non vérifiée"))
+        o.append(dict(b,id=f"membre:{n}",num=n,ref='',mien=mien,commun=com,retirable=mien or adm,src=("Ta base et la base commune, " if com else 'Ta base, ')+ori if mien else ori[0].upper()+ori[1:]+(f", par {par}" if adm else '')))
     return o
 def trouve_balle(i): return BALLES.get(i) or (next((b for b in balles_membres() if b['id']==i),None) if (i or '').startswith('membre:') else None)
 def balle_valide(b):
@@ -196,7 +196,7 @@ def etuis(calibre:str):
     c=M['calibres'].get(calibre)
     if not c: raise HTTPException(422,'Calibre inconnu.')
     L=[(e,n,par,mien,com) for e,n,par,mien,com in des_membres('etuis') if e['calibre']==calibre]; adm=role_() in('admin','superadmin')
-    return dict(miens=[dict(e,id=n,commun=com) for e,n,_,mien,com in L if mien],communs=[dict({k:e.get(k) for k in('nom','etui_gr','etui_mm','etui_masse_g')},id=n,par=par,retirable=adm) for e,n,par,mien,_ in L if not mien],catalogue=[e for e in ETUIS if e['cal']==calibre],ref=dict(gr=c['etui_gr'],src=c['etui_src'],mm=c['L3']))
+    return dict(miens=[dict(e,id=n,commun=com) for e,n,_,mien,com in L if mien],communs=[dict({k:e.get(k) for k in('nom','etui_gr','etui_mm','etui_masse_g')},id=n,par=par if adm else '',retirable=adm) for e,n,par,mien,_ in L if not mien],catalogue=[e for e in ETUIS if e['cal']==calibre],ref=dict(gr=c['etui_gr'],src=c['etui_src'],mm=c['L3']))
 @app.post('/api/etuis')
 def etui_plus(a:Etui): etui_valide(a); return ajoute('etuis',a)
 @app.put('/api/etuis/{i}')
