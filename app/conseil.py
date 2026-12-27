@@ -2,7 +2,7 @@
 Charge indicative seulement (calcul.conseil). Les paliers ne sortent jamais des bornes que le tireur a lues dans la table."""
 import json,math,re,threading; from functools import lru_cache; from pathlib import Path
 import numpy as np
-from calcul import M,Refus,longueur_ref
+from calcul import M,Refus,MASSIVE86,longueur_ref
 from vol import vol,air
 import repartition as R_
 SUB=json.loads((Path(__file__).resolve().parent/'subsonique.json').read_text())
@@ -93,6 +93,7 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         if not vmax and ma<1.2: al.append(f"Proche de la vitesse du son à {dist} m (Mach {ma:.2f}) : la précision peut s'y dégrader.".replace('.',',',1))
         if (tr:=v/arme['pas_mm']*6e4)>350000: al.append(f"Rotation très élevée ({round(tr,-3):.0f} tours/min) avec ce pas : une balle chemisée peut se désintégrer en vol. Vérifie que son fabricant l'accepte.")
         if cal=='86blk': al.append('8.6 Blackout : très peu de pressions mesurées pour contrôler le calcul. Sois encore plus prudent.')
+        if cal=='86blk' and v<420 and b.get('struct')!='chemisee': al.append(MASSIVE86)
         if usage=='chasse' and e(arrivee(v,bc,loi,100)[0])<1000: al.append("Moins de 1 000 J à 100 m : vérifie le minimum légal pour ton gibier.")
         o.append(dict(balle=dict(id=b['id'],fab=b['fab'],nom=b['nom'],gr=b['gr'],estimee=not b['l'],bc_estime=not(b['g1'] or b['g7'])),poudre=p,col_mm=q['col_mm'],charge_g=ch,v=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),p=round(P,-1),p_max=round(P*(1+ep),-1),pmax=c['pmax'],norme=c['cip'].get('norme','C.I.P.'),remplissage=re__ and round(re__),brulee=round(100*zb),sg=round(b['sg'],2),dist=dist,vd=round(vd),mach=round(ma,2),e=round(e(vd)),derive=round(dr,1),alertes=al))
     if not o: raise Refus('Aucune combinaison ne convient avec ces choix.')

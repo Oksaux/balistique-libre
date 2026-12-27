@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 ICI=Path(__file__).resolve().parent
 for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
-from calcul import M,GR,POING,nz,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
+from calcul import M,GR,POING,nz,MASSIVE86,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
 import repartition as R_
 import demo,retours
 from vol import vol,air,trajectoire
@@ -367,6 +367,7 @@ def simuler(r:Recette):
     if min(v*(1-ev),rec['v_min'] if rec else 9999)<250: al.append(dict(niveau='critique',texte="Vitesse très faible possible : risque de balle coincée dans le canon. Le modèle ne sait pas prédire ce cas."))
     if remp and remp>105: al.append(dict(niveau='attention',texte=f"Charge comprimée : remplissage estimé à {remp:.0f} %."))
     if hors: al.append(dict(niveau='attention',texte=hors))
+    if r.calibre=='86blk' and v<420: al.append(dict(niveau='attention',texte=MASSIVE86))      # le simulateur ne connait pas la structure de la balle
     if not c['gmin']<=r.balle_gr<=c['gmax']: al.append(dict(niveau='attention',texte="Masse de balle légèrement hors des données de calage."))
     sg=None
     if r.pas_mm and r.balle_mm:

@@ -164,6 +164,8 @@ try:
     v('8.6 Blackout : pas de 1:3, subsonique, maximum SAAMI, marque comme non verifie en pression',b8[0]==200 and x8[0]==200 and len(x8[1])>=4 and all(y['norme']=='SAAMI' and y['v_min']>=250 and y['v_max']<=331 for y in x8[1]) and s8[0]==200 and any('SAAMI' in y['texte'] for y in s8[1]['alertes']) and any('peu de pressions' in y['texte'] for y in s8[1]['alertes']) and not any('C.I.P.' in y['texte'] for y in s8[1]['alertes']))
     y8=q('POST','/api/simuler',dict(calibre='86blk',poudre='A-5744 (Hodgdon)',balle_gr=300,charge_g=1.18,canon_mm=406.4,col_mm=69.85),j=a)
     v('8.6 Blackout : poudre mal suivie par le calcul, marge large et avertissement',y8[0]==200 and any('avec cette poudre' in z['texte'] for z in y8[1]['alertes']))
+    m8=[q('POST','/api/simuler',dict(calibre='86blk',poudre='CFE BLK (Hodgdon)',balle_gr=g,charge_g=h,canon_mm=406.4,col_mm=70),j=a) for g,h in((300,.95),(200,2.1))]
+    v('8.6 Blackout : avertissement balle massive en subsonique seulement',[z[0] for z in m8]==[200,200] and [any('cuivre massif' in y['texte'] for y in z[1]['alertes']) for z in m8]==[True,False])
     r=[q('POST','/api/compte/connexion',dict(nom='gamma',mdp='faux'),ip='5.5.5.5')[0] for _ in range(22)]; v('blocage apres 20 essais',r[-1]==429 and r[0]==403)
     c=sqlite3.connect(DB); t=json.dumps([list(map(str,x)) for x in c.execute('select * from users').fetchall()+c.execute('select * from sessions').fetchall()]); v('ni mot de passe, ni jeton, ni code en clair dans la base','tout-nouveau' not in t and 'motdepasse' not in t and 'code-' not in t)
     v('aucune erreur interne','Traceback' not in open(T+'/log').read())

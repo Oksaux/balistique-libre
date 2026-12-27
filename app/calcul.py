@@ -67,6 +67,7 @@ def prepare(r):
     if m/1600>.6*V*M['G']['kv'] or (remp and remp>125): raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
     A=M['vivacite_locale'].get(f'{r.calibre}|{r.poudre}',p['A'])
     return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
+MASSIVE86='8.6 Blackout à basse vitesse : une balle en cuivre massif ou tournée peut sortir nettement moins vite que calculé, et rester dans le canon. Ne reprends jamais la charge d’une autre balle, même du même poids.'      # moteur/cas_86blk_pression.py
 SUR86={'A-1680 (Hodgdon)','CFE BLK (Hodgdon)','H110 (Hodgdon)','H322 (Hodgdon)','IMR 4227 (Hodgdon)','Lil’Gun (Hodgdon)','Vihtavuori N110'}      # comparees aux mesures publiees
 def marges(r,c,p,k,v):
     # marges a 90 % mesurees sur les tables de fabricants : moteur/valider_marges.py
