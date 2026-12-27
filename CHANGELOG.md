@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.4.3 (27/12/2026)
+
+- 8.6 Blackout : pressions supersoniques comparées au calcul, messages mis à jour
+- 8.6 Blackout supersonique : marge resserrée pour l'A-5744 et l'IMR 4198, IMR 4198 ajoutée au développement de charge
+- Développement de charge : une poudre choisie à la main n'est plus proposée avec une balle trop lourde ou trop légère pour elle
+
 ## 0.4.2 (27/12/2026)
 
 - 8.6 Blackout subsonique : avertissement pour les balles en cuivre massif ou tournées, que le calcul annonce trop rapides

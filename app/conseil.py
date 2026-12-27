@@ -2,7 +2,8 @@
 Charge indicative seulement (calcul.conseil). Les paliers ne sortent jamais des bornes que le tireur a lues dans la table."""
 import json,math,re,threading; from functools import lru_cache; from pathlib import Path
 import numpy as np
-from calcul import M,Refus,MASSIVE86,longueur_ref
+from types import SimpleNamespace
+from calcul import M,Refus,MASSIVE86,VERIF86,verifie86,longueur_ref
 from vol import vol,air
 import repartition as R_
 SUB=json.loads((Path(__file__).resolve().parent/'subsonique.json').read_text())
@@ -50,6 +51,9 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
     if poudre and poudre not in couples: raise Refus('Aucune table de fabricant connue pour cette poudre dans ce calibre.')
     B=balles(cal,[b for b in catalogue if not balle or b['id']==balle],'' if balle else usage,arme['pas_mm'])
     if not B: raise Refus('Aucune balle du catalogue ne convient à cette arme et à cet usage : vérifie aussi le pas de rayure.')
+    va=lambda b,p:.95*couples[p][0]<=b['gr']<=1.05*couples[p][1]      # masse de la balle elle-meme, pas seulement de la masse type
+    B=[b for b in B if any(va(b,p) for p in couples if not poudre or p==poudre)]
+    if not B: raise Refus('Aucune poudre ne convient avec ces choix.')
     # 1. masses types : quelle poudre va avec quelle masse
     m=sorted({b['gr'] for b in B}); T=sorted({m[round(i*(len(m)-1)/min(5,len(m)-1 or 1))] for i in range(min(6,len(m)))}); K=[(g,p) for g in T for p,(a,z) in couples.items() if (not poudre or p==poudre) and .95*a<=g<=1.05*z]
     vmax=SON if usage=='subsonique' else None; cas=lambda b,p:dict(recette(cal,arme['canon_mm'],b,p,arme.get('mag_mm')),**({'sub':vise(sub[p])} if sub else {})); bon=lambda z:z and (z[5] is None or z[5]>=75 or vmax) and z[1]*(1-z[3])>=(243 if sub else 250) and (vmax or z[1]>=400)
@@ -67,7 +71,8 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
     # 2. balles : vol jusqu'a la distance, avec la vitesse de la masse la plus proche
     C=[]
     for b in B:
-        g=min(top,key=lambda q:abs(q-b['gr'])); v=top[g][0][1][1]*math.sqrt(g/b['gr']) if not vmax else top[g][0][1][1]; vd,dr,ma=arrivee(v,*bc_(b,c),dist)
+        if not(G:=[q for q in top if any(va(b,p) for p,_ in top[q])]): continue
+        g=min(G,key=lambda q:abs(q-b['gr'])); v=top[g][0][1][1]*math.sqrt(g/b['gr']) if not vmax else top[g][0][1][1]; vd,dr,ma=arrivee(v,*bc_(b,c),dist)
         if not vmax and ma<1.05: continue
         C.append((b,g,.5*b['gr']*6.479891e-5*vd*vd,dr))
     if not C: raise Refus('À cette distance, aucune balle ne reste au-dessus de la vitesse du son : rapproche la cible ou change de calibre.')
@@ -80,7 +85,7 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         choix.append(C[i]); fab[b['fab']]=fab.get(b['fab'],0)+1
         if len(choix)==4: break
     # 3. calcul exact de chaque couple retenu
-    K=[(b,p) for b,g,*_ in choix for p,_ in top[g][:2 if len(choix)>1 else 3]]; Q=[cas(b,p) for b,p in K]; o=[]
+    K=[(b,p) for b,g,*_ in choix for p in [p for p,_ in top[g] if va(b,p)][:2 if len(choix)>1 else 3]]; Q=[cas(b,p) for b,p in K]; o=[]
     for (b,p),q,z in zip(K,Q,R_.conseil(Q,vmax)):
         if not bon(z): continue
         ch,v,P,ev,ep,re__,zb=z; bc,loi=bc_(b,c); vd,dr,ma=arrivee(v,bc,loi,dist); e=lambda x:.5*b['gr']*6.479891e-5*x*x
@@ -92,7 +97,7 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         elif b['sg']<1.5: al.append(f"Stabilité limite avec ce pas de rayure (Sg {b['sg']:.2f}, 1,5 conseillé).".replace('.',',',1))
         if not vmax and ma<1.2: al.append(f"Proche de la vitesse du son à {dist} m (Mach {ma:.2f}) : la précision peut s'y dégrader.".replace('.',',',1))
         if (tr:=v/arme['pas_mm']*6e4)>350000: al.append(f"Rotation très élevée ({round(tr,-3):.0f} tours/min) avec ce pas : une balle chemisée peut se désintégrer en vol. Vérifie que son fabricant l'accepte.")
-        if cal=='86blk': al.append('8.6 Blackout : très peu de pressions mesurées pour contrôler le calcul. Sois encore plus prudent.')
+        if cal=='86blk': al.append(VERIF86 if verifie86(SimpleNamespace(balle_gr=b['gr'],poudre=p),v) else '8.6 Blackout : très peu de pressions mesurées pour contrôler le calcul. Sois encore plus prudent.')
         if cal=='86blk' and v<420 and b.get('struct')!='chemisee': al.append(MASSIVE86)
         if usage=='chasse' and e(arrivee(v,bc,loi,100)[0])<1000: al.append("Moins de 1 000 J à 100 m : vérifie le minimum légal pour ton gibier.")
         o.append(dict(balle=dict(id=b['id'],fab=b['fab'],nom=b['nom'],gr=b['gr'],estimee=not b['l'],bc_estime=not(b['g1'] or b['g7'])),poudre=p,col_mm=q['col_mm'],charge_g=ch,v=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),p=round(P,-1),p_max=round(P*(1+ep),-1),pmax=c['pmax'],norme=c['cip'].get('norme','C.I.P.'),remplissage=re__ and round(re__),brulee=round(100*zb),sg=round(b['sg'],2),dist=dist,vd=round(vd),mach=round(ma,2),e=round(e(vd)),derive=round(dr,1),alertes=al))

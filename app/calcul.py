@@ -69,13 +69,17 @@ def prepare(r):
     return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
 MASSIVE86='8.6 Blackout à basse vitesse : une balle en cuivre massif ou tournée peut sortir nettement moins vite que calculé, et rester dans le canon. Ne reprends jamais la charge d’une autre balle, même du même poids.'      # moteur/cas_86blk_pression.py
 SUR86={'A-1680 (Hodgdon)','CFE BLK (Hodgdon)','H110 (Hodgdon)','H322 (Hodgdon)','IMR 4227 (Hodgdon)','Lil’Gun (Hodgdon)','Vihtavuori N110'}      # comparees aux mesures publiees
+SUPER86={'CFE BLK (Hodgdon)':450,'H322 (Hodgdon)':450,'IMR 4198 (Hodgdon)':450,'A-5744 (Hodgdon)':500}      # pressions publiees, balles de 210 et 225 gr : moteur/cas_86blk_super.py
+VERIF86='8.6 Blackout : vitesses et pressions comparées à des mesures publiées. La pression réelle peut dépasser le calcul de près de 20 %.'
+def verifie86(r,v): return r.balle_gr<=230 and v>=SUPER86.get(r.poudre,9999)
 def marges(r,c,p,k,v):
     # marges a 90 % mesurees sur les tables de fabricants : moteur/valider_marges.py
     if r.calibre=='300blk': ev,ep,niv,hors=.10 if v>=400 else .12,.35,'moyenne',''
     elif r.calibre=='86blk': ev,ep,niv,hors=.12,.40,'moyenne','8.6 Blackout : vitesses vérifiées sur 51 mesures publiées, mais très peu de pressions mesurées sont disponibles pour contrôler le calcul.'      # moteur/cas_86blk.py
     elif v<380: ev,ep,niv,hors=.20,.60,'faible',"Vitesse sous 380 m/s hors .300 BLK : presque aucune donnée pour vérifier le calcul, marge d'erreur supposée."
     else: ev,ep,niv,hors=(.053,.20,'bonne','') if p['direct'] else (.065,.27,'moyenne','')
-    if r.calibre=='86blk' and r.poudre not in SUR86: ev,ep,niv,hors=.30,.50,'faible','8.6 Blackout : avec cette poudre, le calcul n’est pas vérifié ou annonce une vitesse trop haute (jusqu’à 25 % en subsonique). La balle peut sortir bien plus lentement que prévu, ou rester dans le canon.'      # A-5744 et H4831 : 11 a 24 % trop vite, moteur/cas_86blk_pression.py
+    if r.calibre=='86blk' and verifie86(r,v): hors=VERIF86
+    elif r.calibre=='86blk' and r.poudre not in SUR86: ev,ep,niv,hors=.30,.50,'faible','8.6 Blackout : avec cette poudre, le calcul n’est pas vérifié ou annonce une vitesse trop haute (jusqu’à 25 % en subsonique). La balle peut sortir bien plus lentement que prévu, ou rester dans le canon.'      # A-5744 et H4831 : 11 a 24 % trop vite, moteur/cas_86blk_pression.py
     if r.poudre=='Reload Swiss RS24': ep=max(ep,.40)
     if r.calibre=='300blk' and r.poudre=='Vihtavuori N110' and v>=380: ev,ep=.14,.45      # calee sur le subsonique : trop lente au-dessus
     if r.canon_mm<350:      # le pic de pression a lieu dans les premiers centimetres : seul l'effet sur la vitesse est incertain

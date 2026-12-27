@@ -166,6 +166,10 @@ try:
     v('8.6 Blackout : poudre mal suivie par le calcul, marge large et avertissement',y8[0]==200 and any('avec cette poudre' in z['texte'] for z in y8[1]['alertes']))
     m8=[q('POST','/api/simuler',dict(calibre='86blk',poudre='CFE BLK (Hodgdon)',balle_gr=g,charge_g=h,canon_mm=406.4,col_mm=70),j=a) for g,h in((300,.95),(200,2.1))]
     v('8.6 Blackout : avertissement balle massive en subsonique seulement',[z[0] for z in m8]==[200,200] and [any('cuivre massif' in y['texte'] for y in z[1]['alertes']) for z in m8]==[True,False])
+    w8=[q('POST','/api/simuler',dict(calibre='86blk',poudre='A-5744 (Hodgdon)',balle_gr=g,charge_g=h,canon_mm=406.4,col_mm=69.7),j=a)[1] for g,h in((210,1.9),(300,1.18))]
+    v('8.6 Blackout : marge resserree en supersonique verifie, large en subsonique',[any('de près de 20' in y['texte'] for y in z['alertes']) for z in w8]==[True,False] and [z['v_max']/z['vitesse']<1.2 for z in w8]==[True,False])
+    p8=q('POST','/api/conseil',dict(arme_id=b8[1]['id'],usage='chasse',dist=100,poudre='IMR 4198 (Hodgdon)'),j=a)
+    v('conseil : poudre imposee, aucune balle hors des masses des tables',p8[0]==422 or p8[0]==200 and all(199<=y['balle']['gr']<=237 for y in p8[1]))
     r=[q('POST','/api/compte/connexion',dict(nom='gamma',mdp='faux'),ip='5.5.5.5')[0] for _ in range(22)]; v('blocage apres 20 essais',r[-1]==429 and r[0]==403)
     c=sqlite3.connect(DB); t=json.dumps([list(map(str,x)) for x in c.execute('select * from users').fetchall()+c.execute('select * from sessions').fetchall()]); v('ni mot de passe, ni jeton, ni code en clair dans la base','tout-nouveau' not in t and 'motdepasse' not in t and 'code-' not in t)
     v('aucune erreur interne','Traceback' not in open(T+'/log').read())

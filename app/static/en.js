@@ -1193,6 +1193,7 @@ window.EN=[
 ["Cotes et pression maximale du 8.6 Blackout, qui n’a pas encore de fiche C.I.P. à notre connaissance.", "Dimensions and maximum pressure of the 8.6 Blackout, which has no C.I.P. sheet yet to our knowledge."],
 ["8.6 Blackout : avec cette poudre, le calcul n’est pas vérifié ou annonce une vitesse trop haute (jusqu’à 25 % en subsonique). La balle peut sortir bien plus lentement que prévu, ou rester dans le canon.", "8.6 Blackout: with this powder, the calculation is unchecked or gives too high a velocity (up to 25 % in subsonic). The bullet may leave much slower than expected, or stay in the barrel."],
 ["8.6 Blackout à basse vitesse : une balle en cuivre massif ou tournée peut sortir nettement moins vite que calculé, et rester dans le canon. Ne reprends jamais la charge d’une autre balle, même du même poids.", "8.6 Blackout at low velocity: a solid copper or turned bullet can leave much slower than calculated, and stay in the barrel. Never reuse the charge of another bullet, even of the same weight."],
+["8.6 Blackout : vitesses et pressions comparées à des mesures publiées. La pression réelle peut dépasser le calcul de près de 20 %.", "8.6 Blackout: velocities and pressures compared with published measurements. The real pressure can exceed the calculation by nearly 20 %."],
 ["Valeur standard SAAMI (non vérifiée)", "SAAMI standard value (not checked)"],
 ["Maximum SAAMI #", "SAAMI maximum #"],
 ["Référence # mm, maximum SAAMI # mm", "Reference # mm, SAAMI maximum # mm"],
