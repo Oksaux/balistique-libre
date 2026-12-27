@@ -44,7 +44,7 @@ class Arme(BaseModel):
     silencieux:bool=False; notes:str=Field('',max_length=500)
 class Etui(BaseModel):
     nom:str=Field(min_length=1,max_length=80); calibre:str=Field(max_length=30); etui_gr:float=Field(gt=3,lt=400)
-    etui_mm:float|None=Field(None,gt=10,lt=130); etui_masse_g:float|None=Field(None,gt=.5,lt=100); notes:str=Field('',max_length=300)
+    etui_mm:float|None=Field(None,gt=10,lt=130); etui_masse_g:float|None=Field(None,gt=.5,lt=100); notes:str=Field('',max_length=300); partage:bool=False
 class Mesures(BaseModel):
     '''Cotes relevees par l'utilisateur : controle et dessin seulement, jamais le calcul.'''
     R1:float|None=None; E1:float|None=None; P1:float|None=None; P2:float|None=None; H1:float|None=None; H2:float|None=None; G1:float|None=None; L1:float|None=None; L2:float|None=None
@@ -116,16 +116,27 @@ def role_():
     if LOCAL: return 'superadmin'
     with base() as c: x=c.execute('select role from users where id=?',(proprietaire(),)).fetchone()
     return x['role'] if x else ''
-def balles_membres():
-    '''Mes balles, puis celles de la base commune. Un statut retire suspend les partages, comme pour les series de tir.'''
+def des_membres(t):
+    """Mes balles ou mes etuis, puis ceux de la base commune : [(fiche, numero, auteur, mien, commun)]. Un statut retire suspend les partages, comme pour les series de tir."""
     if demo.en_demo.get(): return []
-    moi_=proprietaire(); adm=role_() in('admin','superadmin'); o=[]
-    with base() as c: L=c.execute("select b.*,u.nom,u.role from balles b left join users u on u.id=b.proprietaire where b.proprietaire=? or json_extract(b.donnees,'$.partage')=1 order by b.proprietaire<>?,b.id",(moi_,moi_)).fetchall()
+    moi_=proprietaire(); o=[]
+    with base() as c: L=c.execute(f"select b.*,u.nom,u.role from {t} b left join users u on u.id=b.proprietaire where b.proprietaire=? or json_extract(b.donnees,'$.partage')=1 order by b.proprietaire<>?,b.id",(moi_,moi_)).fetchall()
     for x in L:
-        b=json.loads(x['donnees']); mien=x['proprietaire']==moi_; com=b['partage'] and (LOCAL or x['role'] in PARTAGE)
-        if not mien and not com: continue
+        b=json.loads(x['donnees']); mien=x['proprietaire']==moi_; com=bool(b.get('partage') and (LOCAL or x['role'] in PARTAGE))
+        if mien or com: o.append((b,x['id'],x['nom'] or 'un membre',mien,com))
+    return o
+def retire_membre(t,i):
+    """La mienne : supprimee. Celle d'un autre : un administrateur la retire de la base commune, son auteur la garde."""
+    adm=role_() in('admin','superadmin')
+    with base() as c:
+        if c.execute(f'delete from {t} where id=? and proprietaire=?',(i,proprietaire())).rowcount: return dict(ok=True)
+        if adm and c.execute(f"update {t} set donnees=json_set(donnees,'$.partage',json('false')) where id=? and json_extract(donnees,'$.partage')=1",(i,)).rowcount: return dict(ok=True)
+    raise HTTPException(404,'Enregistrement introuvable.')
+def balles_membres():
+    adm=role_() in('admin','superadmin') if not demo.en_demo.get() else False; o=[]
+    for b,n,par,mien,com in des_membres('balles'):
         ori={'mesure':'cotes mesurées','fabricant':'cotes du fabricant'}.get(b['origine'],"origine des cotes non précisée")
-        o.append(dict(b,id=f"membre:{x['id']}",num=x['id'],ref='',mien=mien,commun=com,retirable=mien or adm,src=("Ta base et la base commune, " if com else 'Ta base, ')+ori if mien else f"Base commune, ajoutée par {x['nom'] or 'un membre'}, {ori}, non vérifiée"))
+        o.append(dict(b,id=f"membre:{n}",num=n,ref='',mien=mien,commun=com,retirable=mien or adm,src=("Ta base et la base commune, " if com else 'Ta base, ')+ori if mien else f"Base commune, ajoutée par {par}, {ori}, non vérifiée"))
     return o
 def trouve_balle(i): return BALLES.get(i) or (next((b for b in balles_membres() if b['id']==i),None) if (i or '').startswith('membre:') else None)
 def balle_valide(b):
@@ -163,28 +174,35 @@ def balle_mod(i:int,b:Balle):
         if not c.execute('update balles set donnees=? where id=? and proprietaire=?',(d,i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
     return dict(id=f'membre:{i}')
 @app.delete('/api/balles/{i}')
-def balle_moins(i:int):
-    '''La mienne : supprimee. Celle d'un autre : un administrateur la retire de la base commune, son auteur la garde.'''
-    adm=role_() in('admin','superadmin')
-    with base() as c:
-        if c.execute('delete from balles where id=? and proprietaire=?',(i,proprietaire())).rowcount: return dict(ok=True)
-        if adm and c.execute("update balles set donnees=json_set(donnees,'$.partage',json('false')) where id=? and json_extract(donnees,'$.partage')=1",(i,)).rowcount: return dict(ok=True)
-    raise HTTPException(404,'Enregistrement introuvable.')
+def balle_moins(i:int): return retire_membre('balles',i)
 @app.get('/api/balles')
 def balles(calibre:str):
     c=M['calibres'].get(calibre)
     if not c: raise HTTPException(422,'Calibre inconnu.')
     l=[b for b in balles_membres()+([] if c.get('poing') else list(BALLES.values())) if va(b,c)]      # le catalogue ne contient que des balles de carabine
     return dict(balles=[b for b in l if .85*c['gmin']<=b['gr']<=1.15*c['gmax']],hors=sum(not .85*c['gmin']<=b['gr']<=1.15*c['gmax'] for b in l))
+def etui_valide(a,sauf=None):
+    c=M['calibres'].get(a.calibre)
+    if not c: raise HTTPException(422,'Calibre inconnu.')
+    if a.etui_mm and abs(a.etui_mm-c['L3'])>2: raise HTTPException(422,nz(c,f"Longueur d'étui trop éloignée du maximum C.I.P. ({c['L3']} mm)."))
+    if a.partage:
+        if role_() not in PARTAGE: raise HTTPException(403,'Seuls les contributeurs certifiés peuvent ajouter un étui à la base commune.')
+        if not a.etui_mm: raise HTTPException(422,"Base commune : indique aussi la longueur de l'étui mesuré.")
+    n=lambda t:t.casefold().split()
+    for e,i,_,mien,com in des_membres('etuis'):
+        if i!=sauf and (mien or a.partage) and e['calibre']==a.calibre and n(e['nom'])==n(a.nom) and abs(e['etui_gr']-a.etui_gr)<.05: raise HTTPException(409,'Cet étui est déjà dans ta base.' if mien else 'Cet étui est déjà dans la base commune.')
 @app.get('/api/etuis')
 def etuis(calibre:str):
     c=M['calibres'].get(calibre)
     if not c: raise HTTPException(422,'Calibre inconnu.')
-    return dict(miens=[e for e in liste('etuis') if e['calibre']==calibre],catalogue=[e for e in ETUIS if e['cal']==calibre],ref=dict(gr=c['etui_gr'],src=c['etui_src'],mm=c['L3']))
+    L=[(e,n,par,mien,com) for e,n,par,mien,com in des_membres('etuis') if e['calibre']==calibre]; adm=role_() in('admin','superadmin')
+    return dict(miens=[dict(e,id=n,commun=com) for e,n,_,mien,com in L if mien],communs=[dict({k:e.get(k) for k in('nom','etui_gr','etui_mm','etui_masse_g')},id=n,par=par,retirable=adm) for e,n,par,mien,_ in L if not mien],catalogue=[e for e in ETUIS if e['cal']==calibre],ref=dict(gr=c['etui_gr'],src=c['etui_src'],mm=c['L3']))
 @app.post('/api/etuis')
-def etui_plus(a:Etui): return ajoute('etuis',a)
+def etui_plus(a:Etui): etui_valide(a); return ajoute('etuis',a)
+@app.put('/api/etuis/{i}')
+def etui_mod(i:int,a:Etui): etui_valide(a,i); return modifie('etuis',i,a)
 @app.delete('/api/etuis/{i}')
-def etui_moins(i:int): return supprime('etuis',i)
+def etui_moins(i:int): return retire_membre('etuis',i)
 def plausible(a):
     '''Refuse d'enregistrer une charge physiquement invraisemblable (faute d'unite ou de virgule).'''
     c=M['calibres'].get(a.calibre)

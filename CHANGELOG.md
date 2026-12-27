@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.6.1 (27/12/2026)
+
+- Étuis : les contributeurs certifiés peuvent aussi les ajouter à la base commune
+- Étuis : un étui de ta base peut être mis à jour
+
 ## 0.6.0 (27/12/2026)
 
 - Balles : garde une balle absente de la liste dans ta base, avec la géométrie de son culot
