@@ -27,4 +27,6 @@ __pycache__/
 *.jeton
 *.txt
 !/app/requirements.txt
+# Seul catalogue publiable : il vient deja d'un projet libre (bal_calc, GPL 3.0)
+!/app/lunettes.json
 !/app/static/police/OFL.txt

@@ -8,3 +8,5 @@ ko=0; for p in $a $b $c; do wait $p || ko=1; done; tail -qn1 "$T/l" "$T/c" "$T/o
 git add -A; { echo "Version $V"; echo; python3 outils/version.py notes; [ -z "$SIGNATURE" ] || printf '\n%s\n' "$SIGNATURE"; } | git commit -q -F -
 git tag -a "v$V" -m "Version $V"; git push -q origin main "v$V"; python3 outils/version.py notes | gh release create "v$V" --verify-tag --prerelease --title "V$V beta" --notes-file -
 deploiement/deployer.sh
+[ ! -s discord-webhook.txt ] || python3 outils/discord.py annonce "**Balistique libre V$V beta est en ligne**
+$(python3 outils/version.py notes)" || echo 'Annonce Discord non envoyee : le site est bien en ligne'

@@ -16,7 +16,7 @@ import demo,retours
 from vol import vol,air,trajectoire
 import carnet,amorces,langue,conseil
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL
-ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; DB=os.environ.get('FABRICANTS_DB')
+ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']; DB=os.environ.get('FABRICANTS_DB')
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
 async def entetes(req,suite):
@@ -203,6 +203,45 @@ def etui_plus(a:Etui): etui_valide(a); return ajoute('etuis',a)
 def etui_mod(i:int,a:Etui): etui_valide(a,i); return modifie('etuis',i,a)
 @app.delete('/api/etuis/{i}')
 def etui_moins(i:int): return retire_membre('etuis',i)
+class Lunette(BaseModel):
+    """Lunette ajoutee par un membre. gref : grossissement ou les graduations sont justes (second plan focal seulement)."""
+    marque:str=Field('',max_length=40); nom:str=Field(min_length=1,max_length=80); gmin:float=Field(ge=1,le=100); gmax:float=Field(ge=1,le=100); plan:Literal['ffp','sfp']; gref:float|None=Field(None,ge=1,le=100)
+    unite:Literal['mrad','moa']; clic:float=Field(ge=.01,le=2); ret_nom:str=Field('',max_length=60); ret_unite:Literal['mrad','moa']='mrad'; ret_forme:Literal['croix','sapin','grille','points','simple']='croix'
+    ret_pas:float=Field(.5,ge=.1,le=10); ret_bas:float=Field(10,ge=1,le=120); partage:bool=False
+def lunette_valide(a,sauf=None):
+    a.nom=a.nom.strip(); a.marque=a.marque.strip(); a.ret_nom=a.ret_nom.strip()
+    if not a.nom: raise HTTPException(422,'Il manque un nom.')
+    if a.gmax<a.gmin: raise HTTPException(422,'Le grossissement maximal est plus petit que le minimal.')
+    if a.plan=='ffp': a.gref=None
+    elif a.gref and not a.gmin<=a.gref<=a.gmax: raise HTTPException(422,'Le grossissement où le réticule est juste doit être dans la plage de la lunette.')
+    if a.ret_bas<a.ret_pas or a.ret_bas/a.ret_pas>200: raise HTTPException(422,'Réticule : le pas ne va pas avec la hauteur graduée.')
+    if a.partage:
+        if role_() not in PARTAGE: raise HTTPException(403,'Seuls les contributeurs certifiés peuvent ajouter une lunette à la base commune.')
+        if not a.marque: raise HTTPException(422,'Base commune : indique la marque de la lunette.')
+        if not a.ret_nom: raise HTTPException(422,'Base commune : indique le nom du réticule.')
+        if a.plan=='sfp' and not a.gref: raise HTTPException(422,'Base commune : indique à quel grossissement le réticule est juste.')
+    n=lambda e:(e['marque']+' '+e['nom']+' '+e['ret_nom']).casefold().split()
+    for e,i,_,mien,_ in des_membres('lunettes'):
+        if i!=sauf and (mien or a.partage) and n(e)==n(a.model_dump()) and (e['unite'],e['clic'])==(a.unite,a.clic): raise HTTPException(409,'Cette lunette est déjà dans ta base.' if mien else 'Cette lunette est déjà dans la base commune.')
+    return a.model_dump_json()
+@app.get('/api/lunettes')
+def lunettes():
+    adm=not demo.en_demo.get() and role_() in('admin','superadmin')
+    return dict(membres=[dict(e,id=f'membre:{n}',num=n,mien=mien,commun=com,par=par if adm else '',retirable=mien or adm) for e,n,par,mien,com in des_membres('lunettes')],catalogue=LUNETTES)
+@app.post('/api/lunettes')
+def lunette_plus(a:Lunette):
+    d=lunette_valide(a)
+    with base() as c:
+        if c.execute('select count(*) from lunettes where proprietaire=?',(proprietaire(),)).fetchone()[0]>=200: raise HTTPException(422,"Trop d'enregistrements.")
+        return dict(id=f"membre:{c.execute('insert into lunettes(donnees,proprietaire) values(?,?)',(d,proprietaire())).lastrowid}")
+@app.put('/api/lunettes/{i}')
+def lunette_mod(i:int,a:Lunette):
+    d=lunette_valide(a,i)
+    with base() as c:
+        if not c.execute('update lunettes set donnees=? where id=? and proprietaire=?',(d,i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
+    return dict(id=f'membre:{i}')
+@app.delete('/api/lunettes/{i}')
+def lunette_moins(i:int): return retire_membre('lunettes',i)
 def plausible(a):
     '''Refuse d'enregistrer une charge physiquement invraisemblable (faute d'unite ou de virgule).'''
     c=M['calibres'].get(a.calibre)
@@ -553,6 +592,7 @@ class Correction(BaseModel):
     bc:float|None=Field(None,ge=.03,le=1.5); loi:Literal['G1','G7']='G1'; calibre:str=Field('',max_length=30); balle_gr:float|None=Field(None,gt=10,lt=1000); culot:Literal['','fuyant','gradin','plat','creux']=''
     zero:float=Field(100,ge=10,le=600); dist:float=Field(ge=10,le=1500); hauteur_mm:float=Field(45,ge=0,le=200); temp:float=Field(15,ge=-40,le=55); alt:float=Field(0,ge=-400,le=5000)
     vent_ms:float=Field(0,ge=-30,le=30); pas:Literal[10,25,50,100]=50
+    dists:list[Annotated[float,Field(ge=10,le=1500)]]=Field(default_factory=list,max_length=12); tourelle:float|None=Field(None,ge=10,le=1500)      # contre-visees : distances a montrer, distance pour laquelle les tourelles sont reglees
 @app.post('/api/correction')
 def correction(r:Correction):
     '''Corrections de lunette. Site positif : monter. Derive positive : corriger vers la droite (vent venant de la droite).'''
@@ -561,7 +601,7 @@ def correction(r:Correction):
     if estime and not(c and r.balle_gr): raise HTTPException(422,'Indique le coefficient balistique de la balle, ou choisis une cartouche.')
     bc,loi=(bc_de(dict(balle_gr=r.balle_gr,culot=r.culot),c)) if estime else (r.bc,r.loi)
     g=lambda v,d:trajectoire(v,bc,loi,d,r.zero,r.hauteur_mm/1000,r.temp,r.alt,r.vent_ms)
-    D=max(r.dist,r.pas); x,y,z,v,t=g(r.v,math.ceil(D)); a,_=air(r.temp,r.alt)
+    D=max(r.dist,r.pas); x,y,z,v,t=g(r.v,math.ceil(max([D,*r.dists,r.tourelle or 0]))); a,_=air(r.temp,r.alt)
     if x[-1]<r.dist: raise HTTPException(422,"La balle n'atteint pas cette distance de façon exploitable.")
     def point(d,X=x,Y=y):
         i=lambda q:float(np.interp(d,x,q)); h,w,s=i(y),i(z),i(v); m=lambda q:-math.atan(q/d)
@@ -576,6 +616,7 @@ def correction(r:Correction):
     al=[]; m0,m1=r.v/a,p['mach']
     if m0>=1.2>m1: al.append(dict(niveau='attention',texte=f"La balle passe en zone transsonique avant {r.dist:g} m : au-delà, la correction réelle peut s'écarter du calcul."))
     if r.dist>500: al.append(dict(niveau='attention',texte="Au-delà de 500 m, le calcul n'a pas été comparé à des données publiées. La dérive gyroscopique n'est pas comptée."))
-    return dict(bc=round(bc,3),loi=loi,estime=estime,point=p,marge=b,alertes=al,table=[point(d) for d in range(r.pas,int(D)+1,r.pas)])
+    return dict(bc=round(bc,3),loi=loi,estime=estime,point=p,marge=b,alertes=al,table=[point(d) for d in range(r.pas,int(D)+1,r.pas)],
+      contre=[dict(point(d),x=d) if d<=x[-1] else dict(x=d,hors=True) for d in sorted(set(r.dists))],tourelle=(dict(point(r.tourelle),x=r.tourelle) if r.tourelle<=x[-1] else dict(x=r.tourelle,hors=True)) if r.tourelle else None)
 import mimetypes; mimetypes.add_type('font/woff2','.woff2'); mimetypes.add_type('application/manifest+json','.webmanifest')      # absent de l'image Docker allegee
 app.mount('/',StaticFiles(directory=ICI/'static',html=True))

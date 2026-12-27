@@ -2,6 +2,14 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.9.0 (27/12/2026)
+
+- Correcteur : les contre-visées s'affichent sur un réticule, distance par distance, vent compris
+- Choix de la lunette parmi 49 modèles : clic, plan focal et grossissement se remplissent tout seuls. Les lunettes absentes se gardent dans ta base, ou s'ajoutent à la base commune pour les contributeurs certifiés
+- Lunettes à second plan focal : contre-visée corrigée selon le grossissement
+- Tourelle réglée pour une distance : le réticule montre les écarts aux autres distances
+- Fiche de contre-visée à imprimer
+
 ## 0.8.1 (27/12/2026)
 
 - Lien vers le Discord des membres au bas des pages, pour les membres connectés

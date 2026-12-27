@@ -31,7 +31,7 @@ create table if not exists relances(jeton text primary key,user integer not null
     for k in INVIT: c.execute('insert or ignore into invitations(code,utilise) values(?,(select nom from users where invitation=?))',(_h(k),_h(k)))   # codes d'avant l'administration
     if 'verifie' not in [r[1] for r in c.execute('pragma table_info(users)')]: c.execute('alter table users add column verifie integer not null default 0')
     if 'averti' not in [r[1] for r in c.execute('pragma table_info(users)')]: c.execute('alter table users add column averti text')      # date d'acceptation de l'avertissement
-    for t in('armes','cartouches','etuis','tirs','simulations','plans','balles'):
+    for t in('armes','cartouches','etuis','tirs','simulations','plans','balles','lunettes'):
         c.execute(f'create table if not exists {t}(id integer primary key autoincrement,cree text default current_timestamp,donnees text not null)')
         if 'proprietaire' not in [r[1] for r in c.execute(f'pragma table_info({t})')]: c.execute(f'alter table {t} add column proprietaire integer not null default 0')
 @contextmanager
@@ -148,7 +148,7 @@ def installe(app):
         if not verifie_mdp(actuel,u['mdp']): raise HTTPException(403,'Mot de passe actuel incorrect.')
         return u
     def efface(c,i):
-        for t in('armes','cartouches','etuis','tirs','simulations','plans','balles'): c.execute(f'delete from {t} where proprietaire=?',(i,))
+        for t in('armes','cartouches','etuis','tirs','simulations','plans','balles','lunettes'): c.execute(f'delete from {t} where proprietaire=?',(i,))
         c.execute('delete from invitations where par=? and utilise is null',(i,)); c.execute('delete from users where id=?',(i,))
     def admin(super_=False):
         '''Le role est relu dans la base a chaque requete : un changement agit tout de suite.'''
@@ -225,7 +225,7 @@ def installe(app):
             u=c.execute('insert into users(nom,mail,mdp,invitation,role,averti) values(?,?,?,?,?,current_timestamp)',(d.nom,d.mail,h,k,i['role'])).lastrowid
             c.execute('update invitations set utilise=? where id=?',(d.nom,i['id']))      # definitif : un compte vire ne peut pas revenir avec son code
             if INVIT and k==_h(INVIT[0]):
-                for t in('armes','cartouches','etuis','tirs','simulations','plans','balles'): c.execute(f'update {t} set proprietaire=? where proprietaire=0',(u,))
+                for t in('armes','cartouches','etuis','tirs','simulations','plans','balles','lunettes'): c.execute(f'update {t} set proprietaire=? where proprietaire=0',(u,))
         if COURRIEL: fond.add_task(envoie_confirme,u,d.mail,d.nom,True)
         pose(rep,u); return dict(ok=True)
     @app.post('/api/compte/connexion')

@@ -4,7 +4,7 @@ import asyncio,ipaddress,os,time
 from contextvars import ContextVar
 ACTIVE=os.environ.get('DEMO','1')=='1'; COOKIE='__Host-demo'; PERSONNE=-1      # proprietaire fictif : ne possede jamais rien
 CALIBRES=('223rem','65creedmoor','308win','300blk')      # peu de calibres : les cotes C.I.P. ne sont pas republiees en masse
-ACTIONS={('GET','/api/options'),('GET','/api/armes'),('GET','/api/cartouches'),('POST','/api/simuler'),('POST','/api/vol'),('POST','/api/correction')}
+ACTIONS={('GET','/api/options'),('GET','/api/armes'),('GET','/api/cartouches'),('GET','/api/lunettes'),('POST','/api/simuler'),('POST','/api/vol'),('POST','/api/correction')}
 PAR_IP={'/api/simuler':int(os.environ.get('DEMO_SIMULATIONS','20')),'':int(os.environ.get('DEMO_AUTRES','200'))}      # par jour
 TOTAL={'/api/simuler':int(os.environ.get('DEMO_TOTAL','500')),'':5000}; VISITEURS=3000
 en_demo=ContextVar('en_demo',default=False); _jour=None; _ip={}; _tot={}; _places=None

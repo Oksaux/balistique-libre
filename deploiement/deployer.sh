@@ -6,7 +6,7 @@ ssh -o BatchMode=yes $H 'bash -s' <<'F'
 set -e; cd ~/balistique; mkdir -p -m 700 sauvegardes
 emp(){ docker compose exec -T balistique python -c "
 import sqlite3,hashlib;c=sqlite3.connect('file:/donnees/utilisateur.db?mode=ro',uri=True)
-for t in('armes','cartouches','etuis','tirs','simulations','plans','retours'):
+for t in('armes','cartouches','etuis','tirs','simulations','plans','retours','balles','lunettes'):
     r=c.execute(f'select * from {t} order by id').fetchall() if c.execute('select 1 from sqlite_master where name=?',(t,)).fetchone() else [];print(t,len(r),hashlib.sha256(repr(r).encode()).hexdigest()[:12])" </dev/null; }
 A=$(emp); f=sauvegardes/utilisateur-$(date +%Y%m%d%H%M%S).db; docker compose cp balistique:/donnees/utilisateur.db $f </dev/null >/dev/null 2>&1; test -s $f; chmod 600 $f; echo "sauvegarde faite"
 # essai de demarrage dans une image a part : si elle ne marche pas, le site en place n'est pas touche

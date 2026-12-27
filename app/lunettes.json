@@ -1,0 +1,1298 @@
+{
+ "origine": "bal_calc, https://github.com/vetalguru/bal_calc",
+ "licence": "GPL-3.0",
+ "lunettes": [
+  {
+   "id": "athlon-ares-btr-gen3-hd-4-5-27x50-ffp-moa-0-25",
+   "marque": "Athlon",
+   "nom": "Ares BTR Gen3 HD 4.5-27x50",
+   "gmin": 4.5,
+   "gmax": 27.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "APLR13 (MOA)"
+   ],
+   "src": "https://athlonoptics.com/product/ares-btr-gen3-hd-4-5-27x50-aprs13-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-ares-etr-gen2-uhd-4-5-30x56-ffp-moa-0-25",
+   "marque": "Athlon",
+   "nom": "Ares ETR Gen2 UHD 4.5-30x56",
+   "gmin": 4.5,
+   "gmax": 30.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "APLR12 (MOA)"
+   ],
+   "src": "https://athlonoptics.com/product/ares-etr-gen2-uhd-4-5-30x56-aprs12-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-argos-btr-gen3-6-24x50-ffp-mrad-0-1",
+   "marque": "Athlon",
+   "nom": "Argos BTR Gen3 6-24x50",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "APRS11 (MIL)"
+   ],
+   "src": "https://athlonoptics.com/product/argos-btr-gen3-6-24x50-aprs11-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-argos-btr-gen3-6-24x50-ffp-moa-0-25",
+   "marque": "Athlon",
+   "nom": "Argos BTR Gen3 6-24x50",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "APLR11 (MOA)"
+   ],
+   "src": "https://athlonoptics.com/product/argos-btr-gen3-6-24x50-aprs11-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-cronus-btr-gen2-uhd-4-5-29x56-ffp-mrad-0-1",
+   "marque": "Athlon",
+   "nom": "Cronus BTR Gen2 UHD 4.5-29x56",
+   "gmin": 4.5,
+   "gmax": 29.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "APRS1 (MIL)"
+   ],
+   "src": "https://athlonoptics.com/product/cronus-btr-gen2-uhd-4-5-29x56-aprs1-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-cronus-btr-gen2-uhd-4-5-29x56-ffp-moa-0-25",
+   "marque": "Athlon",
+   "nom": "Cronus BTR Gen2 UHD 4.5-29x56",
+   "gmin": 4.5,
+   "gmax": 29.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "APLR5 (MOA)"
+   ],
+   "src": "https://athlonoptics.com/product/cronus-btr-gen2-uhd-4-5-29x56-aprs1-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-helos-btr-gen2-6-24x56-ffp-mrad-0-1",
+   "marque": "Athlon",
+   "nom": "Helos BTR Gen2 6-24x56",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "APRS6 (MIL)"
+   ],
+   "src": "https://athlonoptics.com/product/helos-btr-gen2-6-24x50-aprs6-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-helos-btr-gen2-6-24x56-ffp-moa-0-25",
+   "marque": "Athlon",
+   "nom": "Helos BTR Gen2 6-24x56",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "APLR6 (MOA)"
+   ],
+   "src": "https://athlonoptics.com/product/helos-btr-gen2-6-24x50-aprs6-ffp-ir-mil/"
+  },
+  {
+   "id": "athlon-midas-tac-gen2-hd-6-24x50-ffp-mrad-0-1",
+   "marque": "Athlon",
+   "nom": "Midas TAC Gen2 HD 6-24x50",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "APRS15 (MIL)",
+    "APRS14 (MIL)"
+   ],
+   "src": "https://athlonoptics.com/product/midas-tac-gen2-hd-6-24x50-aprs15-ffp-mil/"
+  },
+  {
+   "id": "athlon-midas-tac-gen2-hd-6-24x50-ffp-moa-0-25",
+   "marque": "Athlon",
+   "nom": "Midas TAC Gen2 HD 6-24x50",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "APLR15 (MOA)"
+   ],
+   "src": "https://athlonoptics.com/product/midas-tac-gen2-hd-6-24x50-aprs15-ffp-mil/"
+  },
+  {
+   "id": "kahles-k18i-2-1-8x24i-mrad-0-1",
+   "marque": "Kahles",
+   "nom": "K18i-2 1-8x24i",
+   "gmin": 1.0,
+   "gmax": 8.0,
+   "plan": "sfp",
+   "gref": 8,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "3GR"
+   ],
+   "src": "https://www.kahles.at/de/sport/zielfernrohre/k18i-2_1-8x24i"
+  },
+  {
+   "id": "kahles-k318i-3-5-18x50i-mrad-0-1",
+   "marque": "Kahles",
+   "nom": "K318i 3.5-18x50i",
+   "gmin": 3.5,
+   "gmax": 18.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "SKMR4",
+    "MSR2/Ki"
+   ],
+   "src": "https://www.kahles.at/en-de/products/riflescopes/k318i"
+  },
+  {
+   "id": "kahles-k328i-3-5-28x50i-mrad-0-1",
+   "marque": "Kahles",
+   "nom": "K328i 3.5-28x50i",
+   "gmin": 3.5,
+   "gmax": 28.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "SKMR4+",
+    "SKMR+",
+    "MSR2/Ki"
+   ],
+   "src": "https://www.kahles.at/en-de/products/riflescopes/k328i"
+  },
+  {
+   "id": "kahles-k525i-5-25x56i-mrad-0-1",
+   "marque": "Kahles",
+   "nom": "K525i 5-25x56i",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "AMR",
+    "MSR2/Ki",
+    "SKMR",
+    "SKMR4",
+    "TREMOR 3"
+   ],
+   "src": "https://www.kahles.at/de/sport/zielfernrohre/k525i-5-25x56i-rsw"
+  },
+  {
+   "id": "kahles-k525i-5-25x56i-moa-0-25",
+   "marque": "Kahles",
+   "nom": "K525i 5-25x56i",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "AMR",
+    "MOAK",
+    "MSR2/Ki",
+    "SKMR",
+    "SKMR4"
+   ],
+   "src": "https://www.kahles.at/de/sport/zielfernrohre/k525i-5-25x56i-rsw"
+  },
+  {
+   "id": "kahles-k540i-5-40x56i-mrad-0-1",
+   "marque": "Kahles",
+   "nom": "K540i 5-40x56i",
+   "gmin": 5.0,
+   "gmax": 40.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "SKMR4+",
+    "SKMR+",
+    "MSR2/Ki"
+   ],
+   "src": "https://www.kahles.at/de/sport/zielfernrohre/k540i-refined"
+  },
+  {
+   "id": "kahles-k864-8-64x56-moa-0-125",
+   "marque": "Kahles",
+   "nom": "K864 8-64x56",
+   "gmin": 8.0,
+   "gmax": 64.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.125,
+   "reticules": [
+    "MOAK+"
+   ],
+   "src": "https://www.kahles.at/en-de/products/riflescopes/k864"
+  },
+  {
+   "id": "leupold-mark-4hd-6-24x52-mrad-0-1",
+   "marque": "Leupold",
+   "nom": "Mark 4HD 6-24x52",
+   "gmin": 6.0,
+   "gmax": 24.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "PR2-MIL",
+    "PR3-MIL"
+   ],
+   "src": "https://www.leupold.com/mark-4hd-6-24x52-m5c3-side-focus-ffp-pr2-mil"
+  },
+  {
+   "id": "leupold-mark-4hd-8-32x56-mrad-0-1",
+   "marque": "Leupold",
+   "nom": "Mark 4HD 8-32x56",
+   "gmin": 8.0,
+   "gmax": 32.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "PR2-MIL",
+    "PR3-MIL"
+   ],
+   "src": "https://www.leupold.com/mark-4hd-8-32x56-m5c3-side-focus-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-4hd-8-32x56-moa-0-25",
+   "marque": "Leupold",
+   "nom": "Mark 4HD 8-32x56",
+   "gmin": 8.0,
+   "gmax": 32.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "PR2-MOA"
+   ],
+   "src": "https://www.leupold.com/mark-4hd-8-32x56-m5c3-side-focus-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-2-10x30-mrad-0-1",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 2-10x30",
+   "gmin": 2.0,
+   "gmax": 10.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "TMR",
+    "CMR-Mil"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-2-10x30-m5c3-ffp-tmr-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-2-10x30-moa-0-25",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 2-10x30",
+   "gmin": 2.0,
+   "gmax": 10.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "TMR",
+    "PR1-MOA"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-2-10x30-m5c3-ffp-tmr-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-3-6-18x44-mrad-0-1",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 3.6-18x44",
+   "gmin": 3.6,
+   "gmax": 18.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "PR1-MIL",
+    "PR2-MIL",
+    "TMR",
+    "H59",
+    "Tremor 3"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-3-6-18x44-m5c3-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-3-6-18x44-moa-0-25",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 3.6-18x44",
+   "gmin": 3.6,
+   "gmax": 18.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "TMR",
+    "H59",
+    "PR1-MOA",
+    "PR2-MOA"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-3-6-18x44-m5c3-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-5-25x56-mrad-0-1",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 5-25x56",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "PR1-MIL",
+    "PR2-MIL",
+    "TMR",
+    "Tremor 3"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-5-25x56-m5c3-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-5-25x56-moa-0-25",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 5-25x56",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "TMR",
+    "PR1-MOA",
+    "PR2-MOA"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-5-25x56-m5c3-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-7-35x56-mrad-0-1",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 7-35x56",
+   "gmin": 7.0,
+   "gmax": 35.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "PR2-MIL",
+    "TMR",
+    "Tremor 3"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-7-35x56-m5c3-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "leupold-mark-5hd-7-35x56-moa-0-25",
+   "marque": "Leupold",
+   "nom": "Mark 5HD 7-35x56",
+   "gmin": 7.0,
+   "gmax": 35.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "TMR",
+    "PR2-MOA",
+    "Impact 60 MOA"
+   ],
+   "src": "https://www.leupold.com/mark-5hd-7-35x56-m5c3-ffp-pr2-mil-riflescope"
+  },
+  {
+   "id": "nightforce-atacr-1-8x24-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 1-8x24 F1",
+   "gmin": 1.0,
+   "gmax": 8.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "FC-DMx (MOA)"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-1-8x24-f1"
+  },
+  {
+   "id": "nightforce-atacr-1-8x24-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 1-8x24 F1",
+   "gmin": 1.0,
+   "gmax": 8.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "FC-DMx"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-1-8x24-f1"
+  },
+  {
+   "id": "nightforce-atacr-4-16x42-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 4-16x42 F1",
+   "gmin": 4.0,
+   "gmax": 16.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR F1",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-4-16x42-f1"
+  },
+  {
+   "id": "nightforce-atacr-4-16x42-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 4-16x42 F1",
+   "gmin": 4.0,
+   "gmax": 16.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-R F1",
+    "MIL-C F1",
+    "MIL-XT",
+    "Horus TREMOR3"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-4-16x42-f1"
+  },
+  {
+   "id": "nightforce-atacr-4-16x50-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 4-16x50",
+   "gmin": 4.0,
+   "gmax": 16.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-4-16x50-f2"
+  },
+  {
+   "id": "nightforce-atacr-4-16x50-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 4-16x50",
+   "gmin": 4.0,
+   "gmax": 16.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-R"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-4-16x50-f2"
+  },
+  {
+   "id": "nightforce-atacr-4-20x50-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 4-20x50 F1",
+   "gmin": 4.0,
+   "gmax": 20.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR F1",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-4-20x50-f1"
+  },
+  {
+   "id": "nightforce-atacr-4-20x50-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 4-20x50 F1",
+   "gmin": 4.0,
+   "gmax": 20.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C F1",
+    "MIL-XT",
+    "Horus TREMOR3"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-4-20x50-f1"
+  },
+  {
+   "id": "nightforce-atacr-5-25x56-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 5-25x56",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR",
+    "MOAR-T"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-5-25x56-f2"
+  },
+  {
+   "id": "nightforce-atacr-5-25x56-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 5-25x56",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-R"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-5-25x56-f2"
+  },
+  {
+   "id": "nightforce-atacr-5-25x56-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 5-25x56 F1",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR F1",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-5-25x56-f1"
+  },
+  {
+   "id": "nightforce-atacr-5-25x56-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 5-25x56 F1",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-R F1",
+    "MIL-C F1",
+    "MIL-XT",
+    "Horus TREMOR3"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-5-25x56-f1"
+  },
+  {
+   "id": "nightforce-atacr-7-35x56-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 7-35x56",
+   "gmin": 7.0,
+   "gmax": 35.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR-T Dualscale"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-7-35x56-f2"
+  },
+  {
+   "id": "nightforce-atacr-7-35x56-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 7-35x56",
+   "gmin": 7.0,
+   "gmax": 35.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C F2 Dualscale"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-7-35x56-f2"
+  },
+  {
+   "id": "nightforce-atacr-7-35x56-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "ATACR 7-35x56 F1",
+   "gmin": 7.0,
+   "gmax": 35.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR F1",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-7-35x56-f1"
+  },
+  {
+   "id": "nightforce-atacr-7-35x56-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "ATACR 7-35x56 F1",
+   "gmin": 7.0,
+   "gmax": 35.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-R F1",
+    "MIL-C F1",
+    "MIL-XT",
+    "Horus TREMOR3",
+    "Horus TREMOR5"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-7-35x56-f1"
+  },
+  {
+   "id": "nightforce-competition-15-55x52-moa-0-125",
+   "marque": "Nightforce",
+   "nom": "Competition 15-55x52",
+   "gmin": 15.0,
+   "gmax": 55.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.125,
+   "reticules": [
+    "CTR-2",
+    "CTR-3",
+    "DDR-2",
+    "FCR-1"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/competition-and-benchrest/competition-15-55x52"
+  },
+  {
+   "id": "nightforce-nf-8-32x56-benchrest-moa-0-125",
+   "marque": "Nightforce",
+   "nom": "NF 8-32x56 Benchrest",
+   "gmin": 8.0,
+   "gmax": 32.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.125,
+   "reticules": [
+    "NP-R2",
+    "MOAR-T"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/competition-and-benchrest/precision-benchrest-8-32x56"
+  },
+  {
+   "id": "nightforce-nx6-2-12x42-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 2-12x42",
+   "gmin": 2.0,
+   "gmax": 12.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR",
+    "4A-i"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-2-12x42mm/"
+  },
+  {
+   "id": "nightforce-nx6-2-12x42-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 2-12x42 F1",
+   "gmin": 2.0,
+   "gmax": 12.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "FC-MRx (MOA)"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-2-12x42mm-f1/"
+  },
+  {
+   "id": "nightforce-nx6-2-12x42-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX6 2-12x42 F1",
+   "gmin": 2.0,
+   "gmax": 12.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "FC-MRx"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-2-12x42mm-f1/"
+  },
+  {
+   "id": "nightforce-nx6-3-18x50-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 3-18x50",
+   "gmin": 3.0,
+   "gmax": 18.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR",
+    "4A-i"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-3-18x50mm/"
+  },
+  {
+   "id": "nightforce-nx6-3-18x50-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 3-18x50 F1",
+   "gmin": 3.0,
+   "gmax": 18.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOA-C",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-3-18x50mm-F1/"
+  },
+  {
+   "id": "nightforce-nx6-3-18x50-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX6 3-18x50 F1",
+   "gmin": 3.0,
+   "gmax": 18.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C",
+    "MIL-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-3-18x50mm-F1/"
+  },
+  {
+   "id": "nightforce-nx6-4-24x50-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 4-24x50",
+   "gmin": 4.0,
+   "gmax": 24.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR",
+    "4A-i"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-4-24x50mm/"
+  },
+  {
+   "id": "nightforce-nx6-5-30x56-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 5-30x56 F1",
+   "gmin": 5.0,
+   "gmax": 30.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOA-C",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-5-30x56mm-f1/"
+  },
+  {
+   "id": "nightforce-nx6-5-30x56-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX6 5-30x56 F1",
+   "gmin": 5.0,
+   "gmax": 30.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C",
+    "MIL-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-5-30x56mm-f1/"
+  },
+  {
+   "id": "nightforce-nx6-6-36x56-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 6-36x56",
+   "gmin": 6.0,
+   "gmax": 36.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "FVR-1"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-6-36x56mm/"
+  },
+  {
+   "id": "nightforce-nx6-6-36x56-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX6 6-36x56 F1",
+   "gmin": 6.0,
+   "gmax": 36.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOA-C",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-6-36x56mm-f1/"
+  },
+  {
+   "id": "nightforce-nx6-6-36x56-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX6 6-36x56 F1",
+   "gmin": 6.0,
+   "gmax": 36.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C",
+    "MIL-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/products/nx6/nx6-6-36x56mm-f1/"
+  },
+  {
+   "id": "nightforce-nx8-1-8x24-f1-moa-0-5",
+   "marque": "Nightforce",
+   "nom": "NX8 1-8x24 F1",
+   "gmin": 1.0,
+   "gmax": 8.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.5,
+   "reticules": [
+    "FC-MOA"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-1-8x24-f1"
+  },
+  {
+   "id": "nightforce-nx8-1-8x24-f1-mrad-0-2",
+   "marque": "Nightforce",
+   "nom": "NX8 1-8x24 F1",
+   "gmin": 1.0,
+   "gmax": 8.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.2,
+   "reticules": [
+    "FC-MIL"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-1-8x24-f1"
+  },
+  {
+   "id": "nightforce-nx8-2-5-20x50-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX8 2.5-20x50",
+   "gmin": 2.5,
+   "gmax": 20.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR-CF2"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-25-20x50-f2"
+  },
+  {
+   "id": "nightforce-nx8-2-5-20x50-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX8 2.5-20x50",
+   "gmin": 2.5,
+   "gmax": 20.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "Mil-CF2"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-25-20x50-f2"
+  },
+  {
+   "id": "nightforce-nx8-2-5-20x50-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX8 2.5-20x50 F1",
+   "gmin": 2.5,
+   "gmax": 20.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR F1",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-25-20x50-f1"
+  },
+  {
+   "id": "nightforce-nx8-2-5-20x50-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX8 2.5-20x50 F1",
+   "gmin": 2.5,
+   "gmax": 20.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C F1",
+    "MIL-XT",
+    "Horus TREMOR3"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-25-20x50-f1"
+  },
+  {
+   "id": "nightforce-nx8-4-32x50-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX8 4-32x50",
+   "gmin": 4.0,
+   "gmax": 32.0,
+   "plan": "sfp",
+   "gref": 32.0,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR-CF2D"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-4-32x50-f2"
+  },
+  {
+   "id": "nightforce-nx8-4-32x50-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX8 4-32x50",
+   "gmin": 4.0,
+   "gmax": 32.0,
+   "plan": "sfp",
+   "gref": 32.0,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "Mil-CF2D"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-4-32x50-f2"
+  },
+  {
+   "id": "nightforce-nx8-4-32x50-f1-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NX8 4-32x50 F1",
+   "gmin": 4.0,
+   "gmax": 32.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR F1",
+    "MOA-XT"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-4-32x50-f1"
+  },
+  {
+   "id": "nightforce-nx8-4-32x50-f1-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NX8 4-32x50 F1",
+   "gmin": 4.0,
+   "gmax": 32.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-C F1",
+    "MIL-XT",
+    "Horus TREMOR3",
+    "Horus TREMOR5"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-4-32x50-f1"
+  },
+  {
+   "id": "nightforce-nxs-2-5-10x42-moa-0-25",
+   "marque": "Nightforce",
+   "nom": "NXS 2.5-10x42",
+   "gmin": 2.5,
+   "gmax": 10.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "MOAR"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nxs/nxs-25-10x42-compact"
+  },
+  {
+   "id": "nightforce-nxs-2-5-10x42-mrad-0-1",
+   "marque": "Nightforce",
+   "nom": "NXS 2.5-10x42",
+   "gmin": 2.5,
+   "gmax": 10.0,
+   "plan": "sfp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MIL-R"
+   ],
+   "src": "https://www.nightforceoptics.com/riflescopes/nxs/nxs-25-10x42-compact"
+  },
+  {
+   "id": "schmidt-bender-pm-ii-3-27x56-high-power-mrad-0-1",
+   "marque": "Schmidt & Bender",
+   "nom": "PM II 3-27x56 High Power",
+   "gmin": 3.0,
+   "gmax": 27.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MSR2",
+    "P4FL",
+    "TREMOR3"
+   ],
+   "src": "https://www.schmidtundbender.de/en/3-27x56-PM-II-High-Power-LP-MSR2-0.5cm-ccw-MT-II-MTC-LT-DT-II-ZC-LT/669-911-842-I5-H5"
+  },
+  {
+   "id": "schmidt-bender-pm-ii-3-27x56-high-power-mrad-0-05",
+   "marque": "Schmidt & Bender",
+   "nom": "PM II 3-27x56 High Power",
+   "gmin": 3.0,
+   "gmax": 27.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.05,
+   "reticules": [
+    "MSR2",
+    "P4FL",
+    "TREMOR3"
+   ],
+   "src": "https://www.schmidtundbender.de/en/3-27x56-PM-II-High-Power-LP-MSR2-0.5cm-ccw-MT-II-MTC-LT-DT-II-ZC-LT/669-911-842-I5-H5"
+  },
+  {
+   "id": "schmidt-bender-pm-ii-5-25x56-mrad-0-1",
+   "marque": "Schmidt & Bender",
+   "nom": "PM II 5-25x56",
+   "gmin": 5.0,
+   "gmax": 25.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MSR2",
+    "P4FL",
+    "P5FL",
+    "TREMOR3"
+   ],
+   "src": "https://www.schmidtundbender.de/en/5-25x56-PM-II/689-xxx-xxx-xx-xx"
+  },
+  {
+   "id": "schmidt-bender-pm-ii-5-45x56-high-power-mrad-0-1",
+   "marque": "Schmidt & Bender",
+   "nom": "PM II 5-45x56 High Power",
+   "gmin": 5.0,
+   "gmax": 45.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "LRR-MIL",
+    "MSR2",
+    "P4FL",
+    "TREMOR3"
+   ],
+   "src": "https://www.schmidtundbender.de/en/5-45x56-PM-II-High-Power-LP-MSR2-1cm-cw-DT27-MTC-LT-ST-ZC-CT/666-911-842-G9-E9"
+  },
+  {
+   "id": "schmidt-bender-pm-ii-5-45x56-high-power-mrad-0-05",
+   "marque": "Schmidt & Bender",
+   "nom": "PM II 5-45x56 High Power",
+   "gmin": 5.0,
+   "gmax": 45.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.05,
+   "reticules": [
+    "LRR-MIL",
+    "MSR2",
+    "P4FL",
+    "TREMOR3"
+   ],
+   "src": "https://www.schmidtundbender.de/en/5-45x56-PM-II-High-Power-LP-MSR2-1cm-cw-DT27-MTC-LT-ST-ZC-CT/666-911-842-G9-E9"
+  },
+  {
+   "id": "schmidt-bender-pm-ii-6-36x56-high-performance-mrad-0-1",
+   "marque": "Schmidt & Bender",
+   "nom": "PM II 6-36x56 High Performance",
+   "gmin": 6.0,
+   "gmax": 36.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "M1FL",
+    "MSR2",
+    "P5FL",
+    "TREMOR3",
+    "TREMOR5",
+    "GR2ID",
+    "TR2ID"
+   ],
+   "src": "https://www.schmidtundbender.de/en/6-36x56-PM-II-High-Performance-LPI-P5FL-1cm-ccw-DT35-MTC-LT-ST-ZC-CT"
+  },
+  {
+   "id": "steiner-t6xi-2-5-15x50-mrad-0-1",
+   "marque": "Steiner",
+   "nom": "T6Xi 2.5-15x50",
+   "gmin": 2.5,
+   "gmax": 15.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "SCR MIL"
+   ],
+   "src": "https://www.steiner-optics.com/products/t6xi-25-15x50"
+  },
+  {
+   "id": "steiner-t6xi-2-5-15x50-moa-0-25",
+   "marque": "Steiner",
+   "nom": "T6Xi 2.5-15x50",
+   "gmin": 2.5,
+   "gmax": 15.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "moa",
+   "clic": 0.25,
+   "reticules": [
+    "SCR MOA"
+   ],
+   "src": "https://www.steiner-optics.com/products/t6xi-25-15x50"
+  },
+  {
+   "id": "steiner-t6xi-3-18x56-mrad-0-1",
+   "marque": "Steiner",
+   "nom": "T6Xi 3-18x56",
+   "gmin": 3.0,
+   "gmax": 18.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MSR2-MIL",
+    "SCR 2"
+   ],
+   "src": "https://www.steiner-optics.com/products/t6xi-3-18x56"
+  },
+  {
+   "id": "steiner-t6xi-5-30x56-mrad-0-1",
+   "marque": "Steiner",
+   "nom": "T6Xi 5-30x56",
+   "gmin": 5.0,
+   "gmax": 30.0,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "reticules": [
+    "MSR2-MIL",
+    "SCR 2"
+   ],
+   "src": "https://www.steiner-optics.com/products/t6xi-5-30x56"
+  }
+ ]
+}

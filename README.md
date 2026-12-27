@@ -1,6 +1,6 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.8.1 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.9.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 
@@ -14,7 +14,7 @@ Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : htt
 - Fiches d'armes et de cartouches, schéma coté, avertissement si la balle est trop près des rayures
 - Carnet de tir : tes mesures au chronographe corrigent la vitesse calculée. Elles ne font jamais baisser la pression affichée
 - Développement de charge : balles et poudres classées selon l'arme, la distance et l'usage, charge indicative, paliers tirés de la table du fabricant
-- Correcteur de lunette (mrad, MOA, clics), plans de mesure en PDF
+- Correcteur de lunette (mrad, MOA, clics), contre-visées dessinées sur un réticule générique, plans de mesure en PDF
 - Armes de poing : fiches et carnet seulement, aucun calcul de pression
 
 ## Ce que contient ce dépôt
@@ -44,4 +44,4 @@ Voir https://balistique-libre.fr/sources.html. Le moteur ne contient ni code, ni
 
 ## Licence
 
-Code sous [GNU AGPL 3.0](LICENSE) : si tu proposes une version modifiée en ligne, tu dois aussi en partager le code. Police Saira sous licence SIL Open Font (`app/static/police/OFL.txt`).
+Code sous [GNU AGPL 3.0](LICENSE) : si tu proposes une version modifiée en ligne, tu dois aussi en partager le code. `app/lunettes.json` vient de [bal_calc](https://github.com/vetalguru/bal_calc), sous GNU GPL 3.0. Police Saira sous licence SIL Open Font (`app/static/police/OFL.txt`).
