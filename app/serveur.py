@@ -284,7 +284,7 @@ def tir_valide(a,ancien=None):
     if a.date>datetime.date.today()+datetime.timedelta(days=1): raise HTTPException(422,'La date est dans le futur.')
     if ancien: a.plan_id,a.serie=ancien.get('plan_id'),ancien.get('serie')
     prevu=serie_prevue(a) if a.plan_id is not None and not ancien else None
-    g=prevu['fige'] if prevu else ancien['fige'] if ancien and not a.reprendre and (ancien['arme_id'],ancien['cartouche_id'])==(a.arme_id,a.cartouche_id) else fige(a)
+    g=prevu['fige'] if prevu else ancien['fige'] if ancien and (not a.reprendre or ancien['fige'].get('palier')) and (ancien['arme_id'],ancien['cartouche_id'])==(a.arme_id,a.cartouche_id) else fige(a)
     return json.dumps(dict(a.model_dump(mode='json',exclude={'reprendre'}),fige=g),ensure_ascii=False)
 @lru_cache(20000)
 def mesure(donnees):
@@ -389,9 +389,25 @@ def conseil_paliers(d:Paliers):
         s=simulation_plus(Simulation(nom=nom,**r,charge_g=q,arme_id=d.arme_id,cartouche_id=k,pas_mm=a['pas_mm'],mag_mm=a.get('mag_mm'),pas_requis_mm=b['pas'])); o.append(dict(charge_g=q,cartouche_id=k,simulation_id=s['id']))
     return dict(paliers=o,coupe=len(L)-len(N))
 class SeriePlan(BaseModel): simulation_id:int; tirs:int=Field(5,ge=1,le=30)
+class Escalier(BaseModel): depart_g:float=Field(gt=.05,lt=20); max_g:float=Field(gt=.05,lt=20); source:str=Field(min_length=3,max_length=150); n:int=Field(6,ge=3,le=8)
 class Plan(BaseModel):
     nom:str=Field(min_length=1,max_length=80); date:datetime.date; lieu:str=Field('',max_length=80); chrono:Literal['radar','magnetique','optique','autre']='radar'; distance_m:float=Field(0,ge=0,le=50)
-    cible_m:float|None=Field(None,ge=10,le=1500); zero_m:float|None=Field(None,ge=10,le=600); hauteur_mm:float=Field(45,ge=0,le=200); notes:str=Field('',max_length=300); series:list[SeriePlan]=Field(min_length=1,max_length=20)
+    cible_m:float|None=Field(None,ge=10,le=1500); zero_m:float|None=Field(None,ge=10,le=600); hauteur_mm:float=Field(45,ge=0,le=200); notes:str=Field('',max_length=300); series:list[SeriePlan]=Field(min_length=1,max_length=20); escalier:Escalier|None=None
+def marches(x,e):
+    '''Une simulation gardee, declinee du depart de la table jusqu'a sa charge. Jamais hors de la table ; arret avant la pression maximale calculee.'''
+    f=x['fige']; vise=f['recette']['charge_g']; c=M['calibres'][f['recette']['calibre']]
+    if not e.source.strip(): raise HTTPException(422,'Indique la table utilisée.')
+    if not .45<=e.depart_g/e.max_g<1: raise HTTPException(422,'La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).')
+    if vise<=e.depart_g: raise HTTPException(422,f"La charge simulée ({vise:g} g) ne dépasse pas la charge de départ de la table ({e.depart_g:g} g) : il n'y a pas d'escalier à faire.")
+    L=conseil.escalier(e.depart_g,min(vise,e.max_g),e.n); o=[]
+    if len(L)<3: raise HTTPException(422,"La charge simulée est trop proche de la charge de départ pour faire un escalier.")
+    for q in L:
+        z=simuler(Recette(**{**x['recette'],**f['recette'],'charge_g':q,'arme_id':None,'cartouche_id':None}))
+        if c['pmax'] and max(z['pression'],(z['mesures'] or {}).get('p',0))>c['pmax']: break
+        o.append((q,z))
+    if len(o)<2: raise HTTPException(422,"Dès les premières charges, le calcul dépasse la pression maximale : vérifie la table, la balle, la longueur et l'unité. Aucun plan n'est créé.")
+    k=('vitesse','v_min','v_max','pression','p_min','p_max','energie','fiabilite'); n=len(o)
+    return [dict(x,fige=dict(f,recette=dict(f['recette'],charge_g=q),cartouche_base=f['cartouche_nom'],palier=i,cartouche_nom=f"{f['cartouche_nom']}, palier {i} sur {n}"),resume=dict({a:z[a] for a in k},mesures=z['mesures'],alertes=z['alertes'])) for i,(q,z) in enumerate(o,1)],dict(depart_g=e.depart_g,max_g=e.max_g,source=e.source.strip(),vise_g=vise,charges=[q for q,_ in o],table=vise>e.max_g,coupe=len(L)-n)
 @app.get('/api/plans')
 def plans():
     faits={(t.get('plan_id'),t.get('serie')):t for t in liste('tirs') if t.get('plan_id') is not None}; o=liste('plans')[::-1]
@@ -402,7 +418,11 @@ def plans():
 @app.post('/api/plans')
 def plan_plus(p:Plan):
     if not p.nom.strip(): raise HTTPException(422,'Il manque un nom.')
-    S={x['id']:x for x in liste('simulations')}; o=[]
+    S={x['id']:x for x in liste('simulations')}; o=[]; E=None
+    if p.escalier:
+        if len(p.series)>1: raise HTTPException(422,"Un escalier de charge part d'une seule simulation : n'en coche qu'une.")
+        x=S.get(p.series[0].simulation_id)
+        if x and x['fige']: L,E=marches(x,p.escalier); S={i:y for i,y in enumerate(L)}; p.series=[SeriePlan(simulation_id=i,tirs=p.series[0].tirs) for i in S]
     for q in p.series:
         x=S.get(q.simulation_id)
         if not x: raise HTTPException(404,'Simulation introuvable : recharge la page.')
@@ -413,7 +433,7 @@ def plan_plus(p:Plan):
             c=correction(Correction(v=v,bc=min(1.5,max(.03,bc)),loi=loi,zero=p.zero_m,dist=p.cible_m,hauteur_mm=p.hauteur_mm))['point']; h=dict(mrad=c['mrad'],moa=c['moa'])
         o.append(dict(arme_id=x['arme_id'],cartouche_id=x['cartouche_id'],fige=f,resume=z,tirs=q.tirs,hausse=h))
     ordre={}; [ordre.setdefault(s['arme_id'],len(ordre)) for s in o]; o.sort(key=lambda s:(ordre[s['arme_id']],s['resume']['pression']))      # par arme, puis pression croissante
-    return insere('plans',dict(p.model_dump(mode='json',exclude={'series'}),nom=p.nom.strip(),series=o))
+    return insere('plans',dict(p.model_dump(mode='json',exclude={'series','escalier'}),nom=p.nom.strip(),series=o,escalier=E))|dict(escalier=E)
 @app.delete('/api/plans/{i}')
 def plan_moins(i:int): return supprime('plans',i)
 @app.get('/api/plans/{i}/pdf')

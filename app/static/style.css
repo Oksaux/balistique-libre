@@ -56,3 +56,4 @@ h4{font-size:1rem;font-weight:600;margin:0 0 4px}#amo+h3{margin-top:20px}
 #kcv{display:grid;gap:10px}#kcv p,#kcv dl{margin:0}#kcv:empty{display:none}
 .ori,.ba2 .ori{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--ink2)}.ori::before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}.ori.moi,.ba2 .ori.moi{color:var(--s1)}.ori.com,.ba2 .ori.com{color:var(--s2)}#kor,#keo{margin:0}#keo:empty{display:none}
 .lic{margin:8px 0 0;font-size:.9rem}
+.grille2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}.grille2[hidden]{display:none}.grille2>.tt{grid-column:1/-1;margin:0}

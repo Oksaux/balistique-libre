@@ -22,10 +22,11 @@ def fiche(d,t,n,lettre,f,cal,series):
     mm=lambda x:f'{x:.2f}'.replace('.',dec(',')); r=f['recette']; v={**r,**(f.get('dessin') or {})}; Cm=cal['cotes']; me={k:x for k,x in(v.get('cotes') or {}).items() if x is not None}; C={**Cm,**me}; D=me.get('G1',cal['d']); L3=r.get('etui_mm') or cal['L3']; col=r['col_mm']; rs=SimpleNamespace(**r); geo=remp=None
     try: q=prepare(rs); geo,remp=q['geo'],q['remp']
     except Refus: pass
+    ch=n(r['charge_g'],3) if not f.get('charges') else f"{n(f['charges'][0],3)} - {n(f['charges'][1],3)}"
     l=r.get('balle_mm') or (geo or {}).get('balle_mm'); est=not r.get('balle_mm'); x0=col-l if l else None
     d.add_page(); d.set_fill_color(232); d.set_font('helvetica','B',12); d.cell(0,8,t(f"Schéma {lettre} - {f['cartouche_nom']} - {cal['nom']}")[:85],fill=True,new_x='LMARGIN',new_y='NEXT'); d.ln(1)
     def texte(s,g='',c=9,h=4.6): d.set_font('helvetica',g,c); d.multi_cell(0,h,t(s),align='L',new_x='LMARGIN',new_y='NEXT')
-    texte(f"Série{'s' if len(series)>1 else ''} {', '.join(map(str,series))} · {r['poudre']} {n(r['charge_g'],3)} g · balle {f['balle_nom']} {n(r['balle_gr'])} gr"+(f" · étui {f['etui']}" if f.get('etui') else '')+(f" · amorce {f['amorce']}" if f.get('amorce') else '')+(f" · {f['serti']}" if f.get('serti') else ''))
+    texte(f"Série{'s' if len(series)>1 else ''} {', '.join(map(str,series))} · {r['poudre']} {ch} g · balle {f['balle_nom']} {n(r['balle_gr'])} gr"+(f" · étui {f['etui']}" if f.get('etui') else '')+(f" · amorce {f['amorce']}" if f.get('amorce') else '')+(f" · {f['serti']}" if f.get('serti') else ''))
     texte("Coupe à l'échelle, dessinée avec les cotes C.I.P. et tes choix. Cotes en mm."+(" Longueur de balle non saisie : balle et siégeage sont estimés, mesure-les." if est and l else '')+('' if v.get('nez') else " Forme du nez non précisée : dessin indicatif."),'',8,4)
     # --- dessin
     long=max(C['L6'],col); s=min(4.,(d.epw-12)/long); gx=d.l_margin+(d.epw-long*s)/2; ray=max(C['R1'],C['P1'])/2; haut=d.get_y()+13; y0=haut+ray*s; X=lambda x:gx+x*s
@@ -83,7 +84,7 @@ def fiche(d,t,n,lettre,f,cal,series):
         d.set_text_color(0); d.ln(h)
     rang(('Rep.','Cote (mm)','Prévu','C.I.P. maxi','Mesuré'),True,True)
     for k,nom,a,m in T: trop=a is not None and m is not None and a>m+.001; rang((k,nom,'-' if a is None else mm(a)+(' DÉPASSE' if trop else ''),'-' if m is None else mm(m),''),rouge=trop)
-    rang(('','Charge de poudre (g)',n(r['charge_g'],3),'-','')); rang(('','Masse de balle (gr)',n(r['balle_gr'],1),'-',''))
+    rang(('','Charge de poudre (g)',ch,'-','')); rang(('','Masse de balle (gr)',n(r['balle_gr'],1),'-',''))
     if geo: rang(('',"Volume d'étui (gr d'eau)"+('' if r.get('etui_gr') else ' (référence)'),n(geo['etui_gr'],1),'-',''))
     d.ln(1.5)
     if geo: texte(f"Volume libre calculé sous la balle : {n(geo['libre_gr'])} gr d'eau"+(f", rempli à {n(remp,0)} %." if remp else '.'),'',8.5,4.2)
@@ -92,5 +93,8 @@ def groupes(series):
     '''Une fiche par cartouche differente : [(fige, numeros de serie)] et la lettre de chaque serie.'''
     import json; G={}; L=[]
     for i,s in enumerate(series,1):
-        f=s['fige']; k=json.dumps([cle({**f['recette'],'canon_mm':0}),f['cartouche_nom'],f['balle_nom'],f.get('dessin')]); G.setdefault(k,(f,[]))[1].append(i); L.append(list(G).index(k))
+        f=s['fige']; q=f['recette']['charge_g']
+        if f.get('palier'):      # un escalier : une seule fiche, dessinee avec la charge la plus forte
+            k='escalier'; L.append(0); a=G.get(k); G[k]=(dict(f if not a or q>a[0]['charges'][1] else a[0],cartouche_nom=f['cartouche_base'],charges=(min(q,a[0]['charges'][0]),max(q,a[0]['charges'][1])) if a else (q,q)),(a[1] if a else [])+[i]); continue
+        k=json.dumps([cle({**f['recette'],'canon_mm':0}),f['cartouche_nom'],f['balle_nom'],f.get('dessin')]); G.setdefault(k,(f,[]))[1].append(i); L.append(list(G).index(k))
     return list(G.values()),[chr(65+i) for i in L]

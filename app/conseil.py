@@ -103,6 +103,9 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         o.append(dict(balle=dict(id=b['id'],fab=b['fab'],nom=b['nom'],gr=b['gr'],estimee=not b['l'],bc_estime=not(b['g1'] or b['g7'])),poudre=p,col_mm=q['col_mm'],charge_g=ch,v=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),p=round(P,-1),p_max=round(P*(1+ep),-1),pmax=c['pmax'],norme=c['cip'].get('norme','C.I.P.'),remplissage=re__ and round(re__),brulee=round(100*zb),sg=round(b['sg'],2),dist=dist,vd=round(vd),mach=round(ma,2),e=round(e(vd)),derive=round(dr,1),alertes=al))
     if not o: raise Refus('Aucune combinaison ne convient avec ces choix.')
     return o
+def escalier(depart,fin,n):
+    '''n charges du depart de la table jusqu'a la charge visee, atteinte exactement ; au centigramme entre les deux.'''
+    L=paliers(depart,fin,n); return [q for q in L[:-1] if q<fin-.004]+[round(fin,3)] if L else [round(fin,3)]
 def paliers(depart,maxi,n): 
     '''Charges de n paliers, au centigramme, jamais hors de [depart, maxi].'''
     a,b=math.ceil(round(depart*100,6)),math.floor(round(maxi*100,6)); return [x/100 for x in sorted({round(a+(b-a)*i/(n-1)) for i in range(n)})] if b>=a else []
