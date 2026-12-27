@@ -4,7 +4,8 @@ Jeton dans ouvrier.jeton. Service : systemctl --user status balistique-ouvrier""
 import http.client,json,multiprocessing,os,ssl,sys,time; from pathlib import Path; from urllib.parse import urlsplit
 R=Path(__file__).resolve().parent.parent; sys.path.insert(0,str(R/'app')); sys.dont_write_bytecode=True
 import calcul
-U=urlsplit(os.environ.get('OUVRIER_URL','https://balistique-libre.fr')); JETON=(R/'ouvrier.jeton').read_text().strip() if not os.environ.get('OUVRIER_JETON') else os.environ['OUVRIER_JETON']
+if not os.environ.get('OUVRIER_URL'): sys.exit("OUVRIER_URL manque : indique l'adresse de ton propre site (et son jeton).")
+U=urlsplit(os.environ['OUVRIER_URL']); JETON=(R/'ouvrier.jeton').read_text().strip() if not os.environ.get('OUVRIER_JETON') else os.environ['OUVRIER_JETON']
 def travaille(n):
     c=None; fait={}; pause=1
     while True:

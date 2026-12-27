@@ -15,4 +15,4 @@ B=$(emp); echo "$B"; [ "$A" = "$B" ] && echo "bibliotheques conservees" || { ech
 echo "deploiement termine"
 F
 curl -s -o /dev/null -w 'sans compte : %{http_code} (401 attendu)\n' "$U/api/armes"
-systemctl --user restart balistique-ouvrier 2>/dev/null && echo 'ouvrier de ce PC relance' || true
+systemctl --user is-enabled -q balistique-ouvrier 2>/dev/null && systemctl --user restart balistique-ouvrier && echo "ouvrier de ce PC relance" || true      # seulement si le PC participe aux calculs
