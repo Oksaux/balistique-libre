@@ -2,7 +2,7 @@
 L'ouvrier appelle POST /api/ouvrier en HTTPS avec un jeton : aucun port a ouvrir chez lui. Il ne recoit que des recettes, jamais d'identite."""
 import asyncio,hmac,json,math,multiprocessing,os,threading,time
 from collections import OrderedDict,deque
-from concurrent.futures import Future,ProcessPoolExecutor,TimeoutError as Trop
+from concurrent.futures import Future,ProcessPoolExecutor,ThreadPoolExecutor,TimeoutError as Trop
 from concurrent.futures.process import BrokenProcessPool
 import calcul
 from calcul import Refus,VERSION,cle
@@ -58,11 +58,20 @@ def complet(r):
     if 'refus' in d: raise Refus(d['refus'])
     return d['r']
 def conseil(L,vmax=None):
-    o=[]
-    for i in range(0,len(L),LOT):
-        d=execute(dict(t='conseil',l=L[i:i+LOT],vmax=vmax))
+    '''Lots calcules en parallele, gardes en memoire.'''
+    if not L: return []
+    k='conseil'+json.dumps([L,vmax],sort_keys=True)
+    with _v: o=_mem.get(k)
+    if o: stats['memoire']+=1; return o
+    n=max(1,min(max(PROCESSUS,4 if present() else 1),math.ceil(len(L)/12))); J=[dict(t='conseil',l=L[i::n],vmax=vmax) for i in range(n)]
+    with ThreadPoolExecutor(n) as x: R=list(x.map(execute,J))
+    o=[None]*len(L)
+    for i,d in enumerate(R):
         if 'refus' in d: raise Refus(d['refus'])
-        o+=d['r']
+        o[i::n]=d['r']
+    with _v:
+        _mem[k]=o
+        if len(_mem)>500: _mem.popitem(last=False)
     return o
 _connus={}
 def attendus(L):
