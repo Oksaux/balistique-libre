@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.2.3 (27/12/2026)
+
+- Développement de charge : le calcul passe aussi par l'ouvrier distant
+
 ## 0.2.2 (27/12/2026)
 
 - Développement de charge : recherche beaucoup plus rapide

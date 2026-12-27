@@ -23,6 +23,7 @@ if __name__=='__main__':
     v('24 calculs simultanes',all(a for a,_ in L) and P.stats['reprises']==0,f'le plus lent {max(b for _,b in L):.2f} s')
     v('refus transmis',q('simuler',dict(calibre='300blk',poudre='Vihtavuori N110',balle_gr=220,charge_g=1.9,canon_mm=266.7,col_mm=55))==(422,{'detail':"Cette charge ne tient pas dans l'étui selon le modèle."}))
     a=dict(calibre='300blk',poudre='Vihtavuori N110',balle_gr=220,charge_g=.5,canon_mm=266.7,col_mm=55); v('distant = local, au bit pres',P.execute(dict(t='complet',r=a))==json.loads(json.dumps(calcul.execute(dict(t='complet',r=a)))))
+    l=[dict(calibre='308win',poudre='Vihtavuori N140',balle_gr=g,canon_mm=600,col_mm=71) for g in range(150,180)]; n,m,k=P.stats['locaux'],P.stats['distants'],P.stats['reprises']; t=time.time(); w=P.conseil(l); v('developpement : calcul distant, meme resultat',P.stats['locaux']==n and P.stats['reprises']==k and P.stats['distants']>m and w==json.loads(json.dumps(calcul.conseil(dict(l=l,vmax=None)))),f'{time.time()-t:.1f} s')
     os.killpg(o.pid,signal.SIGSTOP); n=P.stats['locaux']; r,t=sim(); v('ouvrier endormi : le serveur reprend',r and P.stats['locaux']==n+1 and t<8,f'{t:.1f} s'); r,t=sim(); v('puis il ne l attend plus',r and t<2,f'{t:.2f} s')
     os.killpg(o.pid,signal.SIGCONT); os.killpg(o.pid,signal.SIGTERM); o.wait(); P._panne=0; P._vu=0
     def menteur(rep):

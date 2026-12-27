@@ -17,7 +17,7 @@ def travaille(n):
             d=json.loads(t); pause=1
             if 'j' in d:
                 j=d['j']
-                if j.get('t') not in('complet','attendus'): continue
+                if j.get('t') not in('complet','attendus','conseil'): continue
                 fait=dict(id=d['id'],d=calcul.execute(j))
         except (OSError,http.client.HTTPException,ValueError) as e:
             if n==0: print('coupure :',type(e).__name__,e,flush=True)
