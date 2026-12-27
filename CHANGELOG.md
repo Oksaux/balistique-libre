@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.11.0 (27/12/2026)
+
+- Catalogue : 141 lunettes Vector Optics de plus. Pour 32 d'entre elles, le pas du réticule est déjà rempli d'après le fabricant
+- Correcteur : recherche d'une lunette par nom, référence, grossissement ou réticule
+
 ## 0.10.1 (27/12/2026)
 
 - Catalogue de lunettes : deux Vector Optics Constantine 1-8x24 FFP. Pour la SCFF-32, le réticule VOF-EHT est déjà rempli d'après la notice du fabricant

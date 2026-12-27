@@ -1,6 +1,6 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.10.1 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.11.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 
@@ -26,7 +26,7 @@ Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : htt
 | `outils/` | lecture des sources, tests, calcul réparti |
 | `deploiement/` | image Docker et mise en ligne |
 
-**Les données n'y sont pas, donc le site ne démarre pas tel quel.** Les cotes de la C.I.P., les catalogues de balles et d'étuis, les tables des fabricants et les réglages qui en sont tirés ne peuvent pas être redistribués ici sans accord. Il manque `app/modele.json`, `poing.json`, `balles.json` et `etuis.json`. Les scripts d'`outils/` et `app/construire_modele.py` montrent comment ils sont construits à partir des documents d'origine. Respecte les conditions de chaque source.
+**Les données n'y sont pas, donc le site ne démarre pas tel quel.** Les cotes de la C.I.P., les catalogues de balles et d'étuis, les tables des fabricants et les réglages qui en sont tirés ne peuvent pas être redistribués ici sans accord. Il manque `app/modele.json`, `poing.json`, `balles.json` et `etuis.json` (`lunettes_vector.json` est facultatif). Les scripts d'`outils/` et `app/construire_modele.py` montrent comment ils sont construits à partir des documents d'origine. Respecte les conditions de chaque source.
 
 ## Installation (avec les données)
 

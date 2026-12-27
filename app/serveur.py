@@ -16,7 +16,7 @@ import demo,retours
 from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL
-ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']; DB=os.environ.get('FABRICANTS_DB')
+ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); DB=os.environ.get('FABRICANTS_DB')
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
 async def entetes(req,suite):
