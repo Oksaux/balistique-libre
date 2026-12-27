@@ -1,6 +1,6 @@
 // Francais (reference) ou anglais. Charge avant tout le reste. Une phrase absente de en.js reste en francais.
 const LANGUE=/(?:^|; )langue=en(?:;|$)/.test(document.cookie)?'en':'fr',LOC=LANGUE=='en'?'en-GB':'fr-FR',DEC=LANGUE=='en'?'.':',',MANQUE=new Set();
-let TR=x=>x;
+let TR=x=>x;const nz=(c,s)=>c?.cip?.norme?s.replaceAll('C.I.P.',c.cip.norme):s;
 if(LANGUE=='en'){document.documentElement.lang='en';document.write('<script src="en.js"><\/script>');
 const net=s=>s.replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim(),X=new Map(),P=[],vus=new Map();let pret=false;
 // « # » : un nombre, recopie tel quel (deja ecrit dans la langue choisie : ne jamais toucher a ses virgules) ; « {} » : n'importe quel texte, traduit a son tour ; $1, $2 dans l'anglais pour changer l'ordre

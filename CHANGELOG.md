@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.4.0 (27/12/2026)
+
+- Nouveau calibre : 8.6 Blackout, supersonique et subsonique (cotes SAAMI)
+- Pas de rayure très rapides acceptés (1:3) et avertissement quand la rotation est très élevée
+- Développement de charge : davantage de poudres proposées par balle
+
 ## 0.3.0 (27/12/2026)
 
 - Développement de charge : subsonique ouvert à d'autres calibres (.308 Win., .30-30, .223 Rem., .444 Marlin, .45-70), là où des tables publiées confirment le calcul

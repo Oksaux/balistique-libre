@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 ICI=Path(__file__).resolve().parent
 for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
-from calcul import M,GR,POING,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
+from calcul import M,GR,POING,nz,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
 import repartition as R_
 import demo,retours
 from vol import vol,air,trajectoire
@@ -33,13 +33,13 @@ class Recette(Geometrie):
     calibre:str=Field(max_length=30); poudre:str=Field(max_length=60)
     balle_gr:float=Field(gt=10,lt=1000); charge_g:float=Field(gt=.05,lt=20); canon_mm:float=Field(ge=40,le=900)
     col_mm:float=Field(gt=20,lt=160)
-    pas_mm:float|None=Field(None,ge=100,le=1200); balle_mm:float|None=Field(None,gt=5,lt=90); mag_mm:float|None=Field(None,gt=20,lt=160)
-    pas_requis_mm:float|None=Field(None,ge=100,le=1500); arme_id:int|None=None; cartouche_id:int|None=None
+    pas_mm:float|None=Field(None,ge=70,le=1200); balle_mm:float|None=Field(None,gt=5,lt=90); mag_mm:float|None=Field(None,gt=20,lt=160)
+    pas_requis_mm:float|None=Field(None,ge=70,le=1500); arme_id:int|None=None; cartouche_id:int|None=None
     contact_mm:float|None=Field(None,gt=10,lt=180)      # longueur au contact des rayures : avertissement seulement, jamais le calcul
 class Arme(BaseModel):
     nom:str=Field(min_length=1,max_length=60); calibre:str=Field(max_length=30)
     type:Literal['verrou','semi-auto','revolver','levier','basculant','autre']; canon_mm:float=Field(ge=40,le=900)
-    pas_mm:float=Field(ge=100,le=1200); pas_source:Literal['cip','fabricant','mesure']
+    pas_mm:float=Field(ge=70,le=1200); pas_source:Literal['cip','fabricant','mesure']
     rayures:int|None=Field(None,ge=2,le=16); mag_mm:float|None=Field(None,gt=20,lt=160)
     silencieux:bool=False; notes:str=Field('',max_length=500)
 class Etui(BaseModel):
@@ -53,7 +53,7 @@ class Cartouche(Geometrie):
     nez:Literal['','tangente','secante','hybride','pointue','semi','ronde','plate']=''; pointe:Literal['','creuse','polymere','plomb','blindee','metal']=''
     struct:Literal['','chemisee','mono','plomb']=''; portee_mm:float|None=Field(None,gt=0,lt=80); etui_masse_g:float|None=Field(None,gt=.5,lt=100)
     nom:str=Field(min_length=1,max_length=80); calibre:str=Field(max_length=30)
-    balle_ref:str=Field('',max_length=120); balle_g1:float|None=Field(None,gt=0,lt=2); balle_g7:float|None=Field(None,gt=0,lt=2); balle_pas_mm:float|None=Field(None,ge=100,le=1500)
+    balle_ref:str=Field('',max_length=120); balle_g1:float|None=Field(None,gt=0,lt=2); balle_g7:float|None=Field(None,gt=0,lt=2); balle_pas_mm:float|None=Field(None,ge=70,le=1500)
     balle_nom:str=Field('',max_length=80); balle_gr:float=Field(gt=10,lt=1000); balle_mm:float|None=Field(None,gt=5,lt=90)
     poudre:str=Field(max_length=60); charge_g:float=Field(gt=.05,lt=20); col_mm:float=Field(gt=20,lt=160)
     serti_type:Literal['','aucun','conique','roule','lateral','points']=''; serti_force:Literal['','leger','moyen','fort']=''; serti:str=Field('',max_length=80)      # serti : nom affiche, refait par le serveur
@@ -76,7 +76,7 @@ def verifie(a):
         c=M['calibres'][a.calibre]
         for k,x in(a.cotes.model_dump(exclude_none=True) if a.cotes else {}).items():
             bas,haut=(.15,.1) if k=='G1' else (1.5,1.5) if k[0]=='L' else (.6,.4); m=c['cotes'].get(k)
-            if not m or not m-bas<=x<=m+haut: raise HTTPException(422,f'Cote {k} trop éloignée du plan C.I.P. : vérifie la mesure et le calibre.')
+            if not m or not m-bas<=x<=m+haut: raise HTTPException(422,nz(c,f'Cote {k} trop éloignée du plan C.I.P. : vérifie la mesure et le calibre.'))
         if any(not c['L3']<x<=c['cotes']['L6']+15 for x in a.contacts.values()): raise HTTPException(422,'Longueur au contact des rayures invraisemblable pour ce calibre.')
         domaine(c,a.balle_gr,a.col_mm,a.balle_mm); geometrie(c,a); b=BALLES.get(a.balle_ref)
         if b and not va(b,c): raise HTTPException(422,"Le diamètre de cette balle ne convient pas à ce calibre.")
@@ -361,9 +361,9 @@ def simuler(r:Recette):
     ouvert(r.calibre); association(r.arme_id,r.cartouche_id,r.calibre); n=R_.complet(r.model_dump()); c,p=M['calibres'][r.calibre],M['poudres'][r.poudre]
     k,geo,remp,v,P,hors,ev,ep,niv,culots=(n[x] for x in('k','geo','remp','v','P','hors','ev','ep','niv','culots')); rec=recalage(r,n)
     al=[]
-    if c['pmax'] and P*(1+ep)>c['pmax']: al.append(dict(niveau='critique',texte=f"La pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar."))
+    if c['pmax'] and P*(1+ep)>c['pmax']: al.append(dict(niveau='critique',texte=nz(c,f"La pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar.")))
     if not c['pmax']: al.append(dict(niveau='attention',texte="Pression maximale C.I.P. inconnue de l'outil pour ce calibre : aucun contrôle de dépassement n'est fait."))
-    if rec and c['pmax'] and rec['releve'] and rec['p_max']>c['pmax']>=P*(1+ep): al.append(dict(niveau='critique',texte=f"Les mesures sont plus rapides que le calcul : la pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar."))
+    if rec and c['pmax'] and rec['releve'] and rec['p_max']>c['pmax']>=P*(1+ep): al.append(dict(niveau='critique',texte=nz(c,f"Les mesures sont plus rapides que le calcul : la pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar.")))
     if min(v*(1-ev),rec['v_min'] if rec else 9999)<250: al.append(dict(niveau='critique',texte="Vitesse très faible possible : risque de balle coincée dans le canon. Le modèle ne sait pas prédire ce cas."))
     if remp and remp>105: al.append(dict(niveau='attention',texte=f"Charge comprimée : remplissage estimé à {remp:.0f} %."))
     if hors: al.append(dict(niveau='attention',texte=hors))
@@ -373,9 +373,10 @@ def simuler(r:Recette):
         sg=stabilite(r.balle_gr,c['d'],r.balle_mm,r.pas_mm,v)
         if sg<1: al.append(dict(niveau='critique',texte=f"Balle probablement instable avec ce pas de rayure (Sg {sg:.2f}) : elle peut basculer, voire toucher un silencieux ou un frein de bouche.".replace('.',',',1)))
         elif sg<1.5: al.append(dict(niveau='attention',texte=f"Stabilité de la balle limite avec ce pas de rayure (Sg {sg:.2f}, 1,5 conseillé).".replace('.',',',1)))
+    if r.pas_mm and (tr:=v/r.pas_mm*6e4)>350000: al.append(dict(niveau='attention',texte=f"Rotation très élevée ({round(tr,-3):.0f} tours/min) avec ce pas : une balle chemisée peut se désintégrer en vol. Vérifie que son fabricant l'accepte."))
     if r.pas_mm and r.pas_requis_mm and r.pas_mm>r.pas_requis_mm*1.01: al.append(dict(niveau='critique',texte=f"Pas de rayure trop lent pour cette balle : son fabricant demande un tour en {r.pas_requis_mm:g} mm ou moins, le canon fait un tour en {r.pas_mm:g} mm."))
     L=r.col_mm or c['col']
-    if L and L>c['cip']['col_max']: al.append(dict(niveau='attention',texte=f"Cartouche plus longue que le maximum C.I.P. ({c['cip']['col_max']} mm) : vérifie la distance aux rayures, le contact fait monter la pression."))
+    if L and L>c['cip']['col_max']: al.append(dict(niveau='attention',texte=nz(c,f"Cartouche plus longue que le maximum C.I.P. ({c['cip']['col_max']} mm) : vérifie la distance aux rayures, le contact fait monter la pression.")))
     jeu,q=jeu_rayures(L,r.contact_mm); al+=[q] if q else []
     if L and r.mag_mm and L>r.mag_mm: al.append(dict(niveau='attention',texte=f"Cartouche trop longue pour le chargeur de cette arme ({r.mag_mm:g} mm)."))
     return dict(mesures=rec,geo=geo,jeu=jeu,culots=culots,stabilite=sg and round(sg,2),vitesse=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),pression=round(P,-1),p_min=round(P*(1-ep),-1),p_max=round(P*(1+ep),-1),pmax_cip=c['pmax'],p_bouche=round(n['p_bouche']/1e5),energie=round(.5*r.balle_gr*GR*v*v),brule=round(100*n['z']),remplissage=remp and round(remp),fiabilite=niv,ev=ev,ep=ep,alertes=al,

@@ -16,6 +16,7 @@ __pycache__/
 *.db
 *.csv
 /moteur/cas_300blk.py
+/moteur/cas_86blk.py
 # Exploitation du site : prive
 /outils/essai_en_ligne.py
 /outils/mesurer_charge.py

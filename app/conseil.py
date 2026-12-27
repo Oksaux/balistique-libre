@@ -25,7 +25,7 @@ def balles(cal,catalogue,usage,pas):
         n=b['nom']
         if not c['gmin']<=b['gr']<=c['gmax'] or not -.05<=b['d']-c['d']<=.03 or 'Seconds' in n: continue
         if usage=='chasse' and (MATCH.search(n) or LEGERE.search(n) or b['pointe']=='blindee'): continue
-        if usage=='subsonique' and (b['gr']<185 if cal=='300blk' else not any(.95*x[2]<=b['gr']<=1.05*x[3] for x in SUB[cal].values())): continue
+        if usage=='subsonique' and (b['gr']<LOURDE[cal] if cal in LOURDE else not any(.95*x[2]<=b['gr']<=1.05*x[3] for x in SUB[cal].values())): continue
         l=b['l'] or longueur_ref(c,b['gr']); sg=stab(b['gr'],c['d'],l,pas,300 if usage=='subsonique' else 950 if c['d']<6 else 800)
         if b['pas'] and pas>b['pas']*1.01: continue
         if sg>=(1.3 if b['l'] else 1.5): o.append(dict(b,sg=sg))
@@ -33,7 +33,8 @@ def balles(cal,catalogue,usage,pas):
     if not o: o=sorted(limite,key=lambda b:-b['sg'])[:12]      # rayure lente (.22 Hornet, .222...) : les plus stables, avec avertissement
     if usage=='precision' and sum(bool(MATCH.search(b['nom'])) for b in o)>=3: o=[b for b in o if MATCH.search(b['nom'])]
     return o
-def lent(cal): return cal=='300blk' or cal in SUB
+LOURDE={'300blk':185,'86blk':280}      # subsonique : modele verifie a ces vitesses, balles lourdes
+def lent(cal): return cal in LOURDE or cal in SUB
 def vise(x): return [x[0],x[1],max(SON/(1+x[1]),250/(1-x[1]))]      # rester subsonique, mais d'abord sortir du canon
 def recette(cal,canon,b,p,mag):
     '''Longueur de cartouche : celle de reference, raccourcie pour une balle courte (au moins 0,7 calibre dans l'etui) ou un petit chargeur.'''
@@ -61,7 +62,7 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         vm=max(z[1] for _,z in l); l=[x for x in l if vmax or x[1][1]>=.85*vm]      # pas de charge reduite deguisee
         plein=[1-min(1,abs((z[5] or 75)-95)/40) for _,z in l]; brule=[z[6] for _,z in l]; vit=rang([z[1] for _,z in l]); eco=rang([-z[0] for _,z in l])
         w=dict(precision=(.45,.2,.35,0),chasse=(.25,.2,.55,0),loisir=(.3,.3,0,.4),subsonique=(.4,.6,0,0))[usage]; o=[l[i] for i in sorted(range(len(l)),key=lambda i:-(w[0]*plein[i]+w[1]*brule[i]+w[2]*vit[i]+w[3]*eco[i]))]; vus=set()
-        top[g]=[x for x in o if (f:=marque(x[0])) not in vus and not vus.add(f)][:3]      # une poudre par marque
+        d=[x for x in o if (f:=marque(x[0])) not in vus and not vus.add(f)]; top[g]=(d+[x for x in o if x not in d])[:3]      # d'abord une poudre par marque
     if not top: raise Refus('Aucune poudre ne convient avec ces choix.')
     # 2. balles : vol jusqu'a la distance, avec la vitesse de la masse la plus proche
     C=[]
@@ -90,8 +91,10 @@ def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
         if b['sg']<1.3: al.append(f"Stabilité faible selon la formule (Sg {b['sg']:.2f}) : vérifie sur cible que les trous sont bien ronds, et ne tire pas avec un silencieux.".replace('.',',',1))
         elif b['sg']<1.5: al.append(f"Stabilité limite avec ce pas de rayure (Sg {b['sg']:.2f}, 1,5 conseillé).".replace('.',',',1))
         if not vmax and ma<1.2: al.append(f"Proche de la vitesse du son à {dist} m (Mach {ma:.2f}) : la précision peut s'y dégrader.".replace('.',',',1))
+        if (tr:=v/arme['pas_mm']*6e4)>350000: al.append(f"Rotation très élevée ({round(tr,-3):.0f} tours/min) avec ce pas : une balle chemisée peut se désintégrer en vol. Vérifie que son fabricant l'accepte.")
+        if cal=='86blk': al.append('8.6 Blackout : aucune pression mesurée pour contrôler le calcul. Sois encore plus prudent.')
         if usage=='chasse' and e(arrivee(v,bc,loi,100)[0])<1000: al.append("Moins de 1 000 J à 100 m : vérifie le minimum légal pour ton gibier.")
-        o.append(dict(balle=dict(id=b['id'],fab=b['fab'],nom=b['nom'],gr=b['gr'],estimee=not b['l'],bc_estime=not(b['g1'] or b['g7'])),poudre=p,col_mm=q['col_mm'],charge_g=ch,v=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),p=round(P,-1),p_max=round(P*(1+ep),-1),pmax=c['pmax'],remplissage=re__ and round(re__),brulee=round(100*zb),sg=round(b['sg'],2),dist=dist,vd=round(vd),mach=round(ma,2),e=round(e(vd)),derive=round(dr,1),alertes=al))
+        o.append(dict(balle=dict(id=b['id'],fab=b['fab'],nom=b['nom'],gr=b['gr'],estimee=not b['l'],bc_estime=not(b['g1'] or b['g7'])),poudre=p,col_mm=q['col_mm'],charge_g=ch,v=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),p=round(P,-1),p_max=round(P*(1+ep),-1),pmax=c['pmax'],norme=c['cip'].get('norme','C.I.P.'),remplissage=re__ and round(re__),brulee=round(100*zb),sg=round(b['sg'],2),dist=dist,vd=round(vd),mach=round(ma,2),e=round(e(vd)),derive=round(dr,1),alertes=al))
     if not o: raise Refus('Aucune combinaison ne convient avec ces choix.')
     return o
 def paliers(depart,maxi,n): 

@@ -19,6 +19,7 @@ class Refus(Exception):
     def __init__(self,detail): super().__init__(detail); self.detail=detail
 def epure(r): return {k:r.get(k) if k!='culot' else r.get(k) or '' for k in CHAMPS}
 def cle(r): return json.dumps(epure(r),sort_keys=True)
+def nz(c,s): return s.replace('C.I.P.',(c.get('cip') or {}).get('norme','C.I.P.'))      # calibre sans fiche C.I.P. : norme SAAMI
 def domaine(c,gr,col,lb):
     if c.get('poing'):
         if not .85*c['gmin']<=gr<=1.15*c['gmax']: raise Refus(f"Masse de balle inhabituelle pour ce calibre (de {c['gmin']} à {c['gmax']} gr en général). Vérifie l'unité.")
@@ -48,7 +49,7 @@ def volume(c,gr,col=None,l=None,culot='',cul=None,cul_d=None,etui_gr=None,etui_m
 def geometrie(c,r):
     if not c['col'] or not c['etui_gr']: return 1.,None
     if r.etui_gr and not .7<r.etui_gr/c['etui_gr']<1.3: raise Refus(f"Volume d'étui invraisemblable pour ce calibre (référence : {c['etui_gr']} grains d'eau).")
-    if r.etui_mm and abs(r.etui_mm-c['L3'])>2: raise Refus(f"Longueur d'étui trop éloignée du maximum C.I.P. ({c['L3']} mm).")
+    if r.etui_mm and abs(r.etui_mm-c['L3'])>2: raise Refus(nz(c,f"Longueur d'étui trop éloignée du maximum C.I.P. ({c['L3']} mm)."))
     if r.cul_petit_mm and r.cul_petit_mm>=c['d']: raise Refus('Le petit bout du culot doit être plus fin que la balle.')
     ref,_=volume(c,r.balle_gr); V,enf=volume(c,r.balle_gr,r.col_mm,r.balle_mm,r.culot,r.cul_mm,r.cul_petit_mm,r.etui_gr,r.etui_mm); k=V/ref
     if not .55<k<1.6: raise Refus("Le volume libre calculé est invraisemblable : vérifie les cotes de la balle et de l'étui.")
@@ -69,6 +70,7 @@ def prepare(r):
 def marges(r,c,p,k,v):
     # marges a 90 % mesurees sur les tables de fabricants : moteur/valider_marges.py
     if r.calibre=='300blk': ev,ep,niv,hors=.10 if v>=400 else .12,.35,'moyenne',''
+    elif r.calibre=='86blk': ev,ep,niv,hors=.12,.40,'moyenne','8.6 Blackout : vitesses vérifiées sur 51 mesures publiées, mais aucune pression mesurée n’est disponible pour contrôler le calcul.'      # moteur/cas_86blk.py
     elif v<380: ev,ep,niv,hors=.20,.60,'faible',"Vitesse sous 380 m/s hors .300 BLK : presque aucune donnée pour vérifier le calcul, marge d'erreur supposée."
     else: ev,ep,niv,hors=(.053,.20,'bonne','') if p['direct'] else (.065,.27,'moyenne','')
     if r.poudre=='Reload Swiss RS24': ep=max(ep,.40)

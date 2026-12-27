@@ -15,8 +15,10 @@ def balle(D,l,x0,v):
     c={'ronde':(x1,R),'secante':(xo+.42*n,R*.92),'hybride':(xo+.46*n,R*.97)}.get(nez,(xo+.5*n,R))
     for i in range(25): t=i/24; u=1-t; p.append((u*u*xo+2*u*t*c[0]+t*t*x1,u*u*R+2*u*t*c[1]+t*t*rt))
     return p
+from calcul import nz
 def fiche(d,t,n,lettre,f,cal,series):
     '''Une page : d document fpdf, t nettoie le texte, n met un nombre en forme.'''
+    t0=t; t=lambda x:t0(nz(cal,x))
     mm=lambda x:f'{x:.2f}'.replace('.',dec(',')); r=f['recette']; v={**r,**(f.get('dessin') or {})}; Cm=cal['cotes']; me={k:x for k,x in(v.get('cotes') or {}).items() if x is not None}; C={**Cm,**me}; D=me.get('G1',cal['d']); L3=r.get('etui_mm') or cal['L3']; col=r['col_mm']; rs=SimpleNamespace(**r); geo=remp=None
     try: q=prepare(rs); geo,remp=q['geo'],q['remp']
     except Refus: pass

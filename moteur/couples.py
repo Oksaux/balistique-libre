@@ -8,6 +8,7 @@ A=Path(__file__).resolve().parent.parent/'app'; X=list(lit())
 G=collections.defaultdict(lambda:collections.defaultdict(set))
 for x in X: G[x['calibre']][x['poudre']].add(x['balle_gr'])
 o={c:{p:[min(s),max(s)] for p,s in sorted(d.items())} for c,d in sorted(G.items())}
+o.update({c:x['poudres'] for c,x in json.loads((A.parent/'base/calibres_plus.json').read_text()).items()})
 (A/'couples.json').write_text(json.dumps(o,ensure_ascii=False)); print(len(o),'calibres',sum(map(len,o.values())),'couples')
 L=[x for x in X if x['vt']<=380 and x['calibre']!='300blk']; D=collections.defaultdict(list)      # .300 BLK : modele deja cale sur le subsonique
 for x,z in zip(L,C.attendus(L)):

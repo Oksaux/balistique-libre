@@ -35,6 +35,7 @@ for k,v in cal.items():
         h=geo['cul']*D; b=geo['cul_d']*D; vd=S*h-math.pi*h/12*(D*D+D*b+b*b); l=D*geo['k']*(g/D**3)**geo['n']
         v['etui_gr']=round(((v['a']*g*6.479891e-5+v['b'])*1e9+S*(l+v['L3']-v['col'])-vd)/64.79891,1); v['etui_src']='estimé par le modèle, à ± 5 %'
     else: v['etui_gr']=v['etui_src']=None
+cal.update({k:x['calibre'] for k,x in json.load(open(R/'base/calibres_plus.json')).items()})      # sans fiche C.I.P. : plan SAAMI
 json.dump(ET,open(Path(__file__).parent/'etuis.json','w'),ensure_ascii=False)
 json.dump(dict(G=F['G'],geo=geo,calibres=dict(sorted(cal.items(),key=lambda z:(z[1]['d'],z[1]['nom']))),poudres=dict(sorted(P.items())),vivacite_locale={'300blk|Vihtavuori N110':870.}),open(Path(__file__).parent/'modele.json','w'),ensure_ascii=False,indent=1)
 print('etuis estimes :',[k for k,v in cal.items() if v['etui_src'] and 'estim' in v['etui_src']],'inconnus :',[k for k,v in cal.items() if not v['etui_gr']]); print(len(cal),'calibres',len(P),'poudres ; sans pmax :',[k for k,v in cal.items() if not v['pmax']])
