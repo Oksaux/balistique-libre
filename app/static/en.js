@@ -1456,6 +1456,8 @@ window.EN=[
 ["vent # km/h venant de # h", "wind # km/h from # o’clock"],
 ["Une pression ramenée au niveau de la mer est entre 930 et 1070 hPa : vérifie la valeur, ou choisis « mesurée sur place ».", "A sea-level pressure is between 930 and 1070 hPa: check the value, or choose “measured on site”."],
 ["⚠ Attention : # hPa est trop élevé pour une pression mesurée à # m : c'est sans doute une valeur de météo, ramenée au niveau de la mer.", "⚠ Caution: # hPa is too high for a pressure measured at # m: it is probably a weather report value, reduced to sea level."],
+["Réticule {} : forme et graduations remplies d’après la notice du fabricant.", "Reticle {}: shape and graduations filled in from the manufacturer’s manual."],
+["Caractéristiques de 2 lunettes et graduations de réticule, tirées de ses pages et de ses notices.", "Specifications of 2 scopes and reticle graduations, taken from its pages and manuals."],
 ["Valeur standard SAAMI (non vérifiée)", "SAAMI standard value (not checked)"],
 ["Maximum SAAMI #", "SAAMI maximum #"],
 ["Référence # mm, maximum SAAMI # mm", "Reference # mm, SAAMI maximum # mm"],

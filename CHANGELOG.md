@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.10.1 (27/12/2026)
+
+- Catalogue de lunettes : deux Vector Optics Constantine 1-8x24 FFP. Pour la SCFF-32, le réticule VOF-EHT est déjà rempli d'après la notice du fabricant
+
 ## 0.10.0 (27/12/2026)
 
 - Correcteur : la pression atmosphérique compte, mesurée sur place ou donnée par la météo

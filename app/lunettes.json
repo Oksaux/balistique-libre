@@ -1293,6 +1293,41 @@
     "SCR 2"
    ],
    "src": "https://www.steiner-optics.com/products/t6xi-5-30x56"
+  },
+  {
+   "marque": "Vector Optics",
+   "gmin": 1,
+   "gmax": 8,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "id": "vector-constantine-1-8x24-ffp-scff-32",
+   "nom": "Constantine 1-8x24 FFP CTR (SCFF-32)",
+   "reticules": [
+    "VOF-EHT"
+   ],
+   "ret_nom": "VOF-EHT",
+   "ret_unite": "mrad",
+   "ret_forme": "sapin",
+   "ret_pas": 0.5,
+   "ret_bas": 10,
+   "src": "https://www.vectoroptics.com/rifle-scopes/Constantine-1-8x24-FFP-Riflescope-SCFF-32.html"
+  },
+  {
+   "marque": "Vector Optics",
+   "gmin": 1,
+   "gmax": 8,
+   "plan": "ffp",
+   "gref": null,
+   "unite": "mrad",
+   "clic": 0.1,
+   "id": "vector-constantine-1-8x24-rar-scff-60",
+   "nom": "Constantine 1-8x24 FFP RAR (SCFF-60)",
+   "reticules": [
+    "VCO-1 MIL"
+   ],
+   "src": "https://www.vectoroptics.com/rifle-scopes/Constantine-1-8x24-RAR-Riflescope-SCFF-60.html"
   }
  ]
 }
