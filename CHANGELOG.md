@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.14.0 (28/12/2026)
+
+- Accueil : « Demander un accès », avec une présentation du site. Plus besoin de connaître un administrateur : la demande est lue, puis un code d’invitation arrive par mail
+- Le lien reçu remplit le code tout seul à la création du compte
+- Administration : liste des demandes d’accès, à accepter ou à refuser
+
 ## 0.13.1 (28/12/2026)
 
 - Moins d’erreurs « 502 » : pendant une mise à jour, le site fait patienter au lieu d’afficher une erreur

@@ -66,3 +66,4 @@ h4{font-size:1rem;font-weight:600;margin:0 0 4px}#amo+h3{margin-top:20px}
 @media print{body:has(#lcv) :is(header,footer,#f,#err,#res>:not(#lcv),.nopr,#dmo){display:none!important}body:has(#lcv) .imp{display:block}body:has(#lcv){--page:#fff;--surf:#fff;--ink:#000;--ink2:#333;--bord:#333;--grid:#bbb;--s1:#005a75;--s2:#a5450d;--warn:#6e4500;color-scheme:light;background:#fff}body:has(#lcv) .lcv2{grid-template-columns:1fr}body:has(#lcv) #lsvg{max-width:12.5cm}body:has(#lcv) #lcv{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media screen and (max-width:600px){.rn{font-size:17px}.re{font-size:20px}.re.ici{font-size:23px}}
 .cst{margin:6px 0;padding-left:20px;display:grid;gap:4px}.cst .net{font-weight:600}
+button.lien{display:inline;width:auto;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}.acc form ul{margin:0;padding-left:1.2em}

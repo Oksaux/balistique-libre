@@ -93,17 +93,25 @@ def envoie(mail,nom,l):
     poste(mail,'Balistique libre : nouveau mot de passe',f"Bonjour {nom},\n\nPour choisir un nouveau mot de passe, ouvre ce lien (valable 1 heure, une seule fois) :\n{l}\n\nSi tu n'as rien demandé, ignore ce message : ton mot de passe ne change pas.\n")
 def poste(mail,sujet,texte):
     m=EmailMessage(); m['Subject']=sujet; m['From']=SMTP['EXPEDITEUR'] or 'test@example.org'; m['To']=mail; m['Date']=formatdate(); m['Message-ID']=make_msgid(domain=m['From'].addresses[0].domain); m.set_content(texte)
-    if DOSSIER: (Path(DOSSIER)/f'{time.time_ns()}.txt').write_text(f'{mail}\n{sujet}\n{texte}'); return
+    if DOSSIER: (Path(DOSSIER)/f'{time.time_ns()}.txt').write_text(f'{mail}\n{sujet}\n{texte}'); return True
     try:
         with smtplib.SMTP(SMTP['HOTE'],int(SMTP['PORT']),timeout=20) as s: s.starttls(context=ssl.create_default_context()); s.login(SMTP['UTILISATEUR'],SMTP['MOTDEPASSE']); s.send_message(m)
+        return True
     except Exception as e: print('courriel non envoye :',type(e).__name__,flush=True)
+ip=lambda r:(r.headers.get('x-forwarded-for') or (r.client.host if r.client else '?')).split(',')[-1].strip()
+def mail_valide(v):
+    v=v.strip()
+    if not re.fullmatch(r'[^@\s<>",;:\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+',v): raise ValueError('mail')
+    return v
+def nouveau_code(c,role,note,par):
+    a='abcdefghjkmnpqrstuvwxyz23456789'; k='-'.join(''.join(secrets.choice(a) for _ in range(4)) for _ in range(4))
+    c.execute('insert into invitations(code,role,note,par,expire) values(?,?,?,?,?)',(_h(k),role,note,par,time.time()+30*86400)); return k      # seule l'empreinte est gardee
 def installe(app):
     from fastapi import BackgroundTasks,HTTPException,Request,Response
     from fastapi.responses import JSONResponse
     from typing import Literal
     from pydantic import BaseModel,Field,field_validator
-    LIBRES={'/api/compte/'+x for x in('etat','demo','inscription','connexion','oubli','nouveau','confirmer')}
-    ip=lambda r:(r.headers.get('x-forwarded-for') or (r.client.host if r.client else '?')).split(',')[-1].strip()
+    LIBRES={'/api/compte/'+x for x in('etat','demo','inscription','connexion','oubli','nouveau','confirmer','demande')}
     def trop(): raise HTTPException(429,'Trop de tentatives. Réessaie dans quelques minutes.')
     def compte(req,r,uid):
         '''Statistiques : seulement ce qui a reussi. L'etat du compte est demande par chaque page ouverte.'''
@@ -125,10 +133,7 @@ def installe(app):
         r=await suite(req)
         if not LOCAL: compte(req,r,moi.get())
         return r
-    def _mail(v):
-        v=v.strip()
-        if not re.fullmatch(r'[^@\s<>",;:\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+',v): raise ValueError('mail')
-        return v
+    _mail=mail_valide
     class Inscription(BaseModel):
         nom:str=Field(pattern=r'^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,30}$'); mail:str=Field(max_length=200); mdp:str=Field(min_length=10,max_length=128); invitation:str=Field(max_length=60); averti:Literal[True]
         _m=field_validator('mail')(_mail)
@@ -198,10 +203,10 @@ def installe(app):
         with base() as c: return [dict(id=r['id'],role=r['role'],note=r['note'],par=r['nom'],cree=r['cree'][:10],expire=r['expire'] and time.strftime('%Y-%m-%d',time.localtime(r['expire'])),perime=bool(r['expire'] and r['expire']<time.time()),utilise=r['utilise']) for r in c.execute('select i.*,u.nom from invitations i left join users u on u.id=i.par order by i.id desc')]
     @app.post('/api/admin/invitations')
     def invite(d:Invitation):
-        u=admin(); a='abcdefghjkmnpqrstuvwxyz23456789'; k='-'.join(''.join(secrets.choice(a) for _ in range(4)) for _ in range(4))
+        u=admin()
         with base() as c:
             if c.execute('select count(*) from invitations where utilise is null').fetchone()[0]>=50: raise HTTPException(422,'Trop de codes en attente : annule ceux qui ne servent plus.')
-            c.execute('insert into invitations(code,role,note,par,expire) values(?,?,?,?,?)',(_h(k),d.role,d.note.strip(),u['id'],time.time()+30*86400))
+            k=nouveau_code(c,d.role,d.note.strip(),u['id'])
         return dict(code=k)      # montre une seule fois : seule l'empreinte est gardee
     @app.delete('/api/admin/invitations/{i}')
     def annule(i:int):

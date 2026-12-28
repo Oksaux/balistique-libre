@@ -12,7 +12,7 @@ ICI=Path(__file__).resolve().parent
 for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
 from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
 import repartition as R_
-import demo,retours
+import demandes,demo,retours
 from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil,paliers
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL
@@ -25,7 +25,7 @@ async def entetes(req,suite):
     return r
 @app.exception_handler(Refus)
 async def refus(req,e): return JSONResponse({'detail':e.detail},422)
-installe(app); R_.installe(app); retours.installe(app)
+installe(app); R_.installe(app); retours.installe(app); demandes.installe(app)
 class Geometrie(BaseModel):
     culot:Literal['','fuyant','gradin','plat','creux']=''; cul_mm:float|None=Field(None,gt=0,lt=30); cul_petit_mm:float|None=Field(None,gt=1,lt=14)
     etui_gr:float|None=Field(None,gt=3,lt=400); etui_mm:float|None=Field(None,gt=10,lt=130)
