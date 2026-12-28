@@ -14,7 +14,7 @@ from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde
 import repartition as R_
 import demo,retours
 from vol import vol,air,trajectoire,pression_std
-import carnet,amorces,langue,conseil
+import carnet,amorces,langue,conseil,paliers
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL
 ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); DB=os.environ.get('FABRICANTS_DB')
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
@@ -452,7 +452,8 @@ def plans():
     faits={(t.get('plan_id'),t.get('serie')):t for t in liste('tirs') if t.get('plan_id') is not None}; o=liste('plans')[::-1]
     for p in o:
         for i,s in enumerate(p['series']):
-            t=faits.get((p['id'],i)); s['fait']=t and dict(id=t['id'],n=len(t['vitesses']),moy=round((m:=carnet.stats(t['vitesses']))['moy'],1),et=m['et'] and round(m['et'],1),bas=min(t['vitesses']),haut=max(t['vitesses']),grp_cm2=t.get('grp_cm2'),temp=t['temp'],alt=t['alt'])
+            t=faits.get((p['id'],i)); s['fait']=t and dict(id=t['id'],n=(m:=(w:=mesure(json.dumps(t)))[1])['n'],moy=round(m['moy'],1),v0=round(w[0],1),et=m['et'] and round(m['et'],1),bas=min(t['vitesses']),haut=max(t['vitesses']),grp_cm2=t.get('grp_cm2'),cible_m=t.get('cible_m'),et95=[round(x,1) for x in paliers.intervalle_et(m['et'],m['n'])] if m['et'] and m['n']>2 else None,temp=t['temp'],alt=t['alt'])
+        p['analyses']=paliers.du_plan(p)
     return o
 @app.post('/api/plans')
 def plan_plus(p:Plan):

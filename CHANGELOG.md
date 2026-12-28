@@ -2,6 +2,13 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.12.0 (28/12/2026)
+
+- Séances : analyse des paliers après le tir. Le gain de vitesse a sa marge d'erreur, et l'outil dit si un plateau, une différence de régularité ou de groupement dépasse le simple hasard
+- L'analyse vaut aussi pour les cartouches créées dans l'onglet Développement, dès 3 charges dans un même plan
+- Alerte si un palier va plus vite que prévu : ne pas tirer les paliers plus forts avant d'avoir trouvé pourquoi
+- Les vitesses des plans sont ramenées à la bouche avant d'être comparées au calcul
+
 ## 0.11.0 (27/12/2026)
 
 - Catalogue : 141 lunettes Vector Optics de plus. Pour 32 d'entre elles, le pas du réticule est déjà rempli d'après le fabricant

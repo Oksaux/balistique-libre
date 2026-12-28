@@ -1499,5 +1499,18 @@ window.EN=[
 ["# bar, jusqu’à # (maximum SAAMI #)", "# bar, up to # (SAAMI maximum #)"],
 ["Cotes et pression maximale du 8.6 Blackout, qui n’a pas encore de fiche SAAMI à notre connaissance.", "Dimensions and maximum pressure of the 8.6 Blackout, which has no SAAMI sheet yet to our knowledge."],
 ["Charge dangereuse : même en comptant la marge d’erreur, la pression calculée dépasse nettement le maximum SAAMI (# bar).", "Dangerous charge: even allowing for the margin of error, the calculated pressure is well above the SAAMI maximum (# bar)."],
-["Maximum SAAMI", "SAAMI maximum"]
+["Maximum SAAMI", "SAAMI maximum"],
+["Palier # : la vitesse mesurée dépasse la marge attendue. La pression est peut-être plus haute que le calcul. Ne tire pas les paliers plus forts avant d’avoir trouvé pourquoi.", "Step #: the measured velocity is above the expected margin. The pressure may be higher than calculated. Do not fire the higher steps until you have found out why."],
+["Gain mesuré : # m/s par centigramme de poudre (entre # et #, à 95 %).", "Measured gain: # m/s per centigram of powder (between # and #, at 95%)."],
+["Le palier # s’écarte le plus : # m/s par rapport à la droite des autres paliers. C’est plus que le hasard des tirs. Vérifie ses pesées et refais ce palier pour confirmer.", "Step # is the furthest off: # m/s from the straight line of the other steps. This is more than shot-to-shot chance. Check its weighing and fire this step again to confirm."],
+["Les paliers ne sont pas alignés, plus que le hasard des tirs ne l’explique. Vérifie les pesées et refais les paliers pour confirmer.", "The steps are not in line, more than shot-to-shot chance explains. Check the weighing and fire the steps again to confirm."],
+["Pas de plateau de vitesse démontré : les écarts à la droite (# m/s au plus) peuvent venir du hasard.", "No velocity plateau shown: the deviations from the straight line (# m/s at most) can be chance."],
+["Régularité : les écarts-types diffèrent plus que le hasard ne l’explique. À confirmer par une autre séance.", "Consistency: the SDs differ more than chance explains. Confirm with another session."],
+["Régularité : aucune différence démontrée entre les paliers. Il faut environ 50 tirs par palier pour distinguer deux écarts-types dans un rapport de 1,5.", "Consistency: no difference shown between the steps. It takes about 50 shots per step to tell apart two SDs in a ratio of 1.5."],
+["Groupements : les surfaces diffèrent plus que le hasard ne l’explique. À confirmer par une autre séance.", "Groups: the areas differ more than chance explains. Confirm with another session."],
+["Groupements : aucune différence démontrée entre les paliers. Un seul groupement par palier ne suffit pas pour choisir.", "Groups: no difference shown between the steps. A single group per step is not enough to choose."],
+["Les paliers ont été tirés avec # °C d’écart : la température change aussi la vitesse.", "The steps were fired with # °C of difference: temperature also changes the velocity."],
+["Pas assez de tirs pour séparer l’effet de la charge du hasard : vise au moins 3 paliers de 5 tirs.", "Not enough shots to separate the effect of the charge from chance: aim for at least 3 steps of 5 shots."],
+["Une vitesse plus haute que prévu peut venir d’une pression trop forte : ne tire pas de palier plus fort avant d’avoir trouvé pourquoi.", "A velocity higher than expected can come from excessive pressure: do not fire any higher step until you have found out why."],
+["Écart-type vrai, à 95 %", "True SD, at 95%"]
 ];
