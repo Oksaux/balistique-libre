@@ -2,7 +2,7 @@
 import datetime,pathlib
 from fpdf import FPDF
 from schema_pdf import fiche,groupes
-from langue import T,dec
+from langue import T,dec,langue
 R={'’':"'",'‘':"'",'“':'"','”':'"','–':'-','—':'-','−':'-','œ':'oe','Œ':'OE','…':'...','\u202f':' ','≥':'>=','≤':'<=','↑':'','↓':''}
 def t(x):
     x=T(x)
@@ -41,6 +41,9 @@ def escalier(d,p,ligne):
     for q in Q: d.line(px(q),y0,px(q),y0+H); z=g3(q); d.text(px(q)-d.get_string_width(z)/2,y0+H+3.5,z)
     d.set_draw_color(90); d.set_line_width(.3); d.set_dash_pattern(2,1.2); [d.line(px(Q[i]),py(A[i]['v']),px(Q[i+1]),py(A[i+1]['v'])) for i in range(len(Q)-1)]; d.set_dash_pattern(); d.set_draw_color(0); d.set_line_width(.2); d.rect(x0,y0,W,H)
     d.set_y(y0+H+5); ligne('Vitesse en m/s, charge en g. Pointillé : vitesse attendue. Zone grise : marge attendue.',8,'',4,90); d.add_page()
+def pdf_langue(p,cals,l):
+    '''Pour un processus a part : la langue du visiteur ne s'y transmet pas toute seule.'''
+    langue.set(l); return bytes(pdf(p,cals))
 def pdf(p,cals):
     noms={k:c['nom'] for k,c in cals.items()}; G,lettres=groupes(p['series'])
     d=Doc(format='A4'); d.set_margins(14,12,14); d.set_auto_page_break(True,19); d.set_title(t(p['nom'])); d.set_creator('Balistique libre'); d.add_page(); L=d.epw

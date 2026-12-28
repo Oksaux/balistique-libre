@@ -12,18 +12,20 @@ ATTENTE,PATIENCE=20.,4.      # duree d'un appel en attente de l'ouvrier ; delai 
 LOT=100; _v=threading.Lock(); _un=threading.Lock(); _mem=OrderedDict(); _jobs={}; _n=0; _file=None; _boucle=None; _vu=0.; _panne=0.; _pool=None
 stats=dict(distants=0,locaux=0,memoire=0,reprises=0); durees=dict(distant=deque(maxlen=50),local=deque(maxlen=50))
 def present(): t=time.monotonic(); return bool(JETON) and _boucle is not None and _vu>0 and t-_vu<ATTENTE+5 and t>_panne
-def _ici(j):
+def _ici(j): return a_part(calcul.execute,j)
+def a_part(f,*a):
+    '''Execute f dans un processus de calcul du serveur : le site continue de repondre aux autres pendant ce temps.'''
     global _pool
-    if not PROCESSUS: return calcul.execute(j)
+    if not PROCESSUS: return f(*a)
     for _ in range(2):
         with _v:
             if _pool is None: _pool=ProcessPoolExecutor(PROCESSUS,mp_context=multiprocessing.get_context('spawn'))
             p=_pool
-        try: return p.submit(calcul.execute,j).result(60)
+        try: return p.submit(f,*a).result(60)
         except BrokenProcessPool:
             with _v:
                 if _pool is p: _pool=None
-    return calcul.execute(j)
+    return f(*a)
 def _sain(j,d):
     '''Controle minimal d'un resultat venu d'ailleurs.'''
     if set(d)=={'refus'}: return isinstance(d['refus'],str) and len(d['refus'])<400

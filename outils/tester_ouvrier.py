@@ -33,5 +33,6 @@ if __name__=='__main__':
     for rep in({'r':{'v':99999,'P':1}},{'r':'<script>'},{}):
         P._panne=0; h=threading.Thread(target=menteur,args=(rep,),daemon=True); h.start(); time.sleep(.3); n=P.stats['locaux']; r,t=sim(); v('reponse fausse ecartee',r and 200<r<400 and P.stats['locaux']==n+1)
     P._panne=time.monotonic()+99; L=[dict(a,charge_g=round(.45+i*1e-4,4)) for i in range(250)]; n=P.stats['locaux']; w=P.attendus(L); v('250 series en 3 lots',P.stats['locaux']==n+3 and all(w)); P._connus.clear(); t=time.time(); v('apres redemarrage : relu en base, aucun calcul',P.attendus(L)==w and P.stats['locaux']==n+3,f'{1000*(time.time()-t):.0f} ms')
+    v('PDF et calculs locaux hors du processus du site',P.a_part(os.getpid)!=os.getpid())
     p=list(P._pool._processes.values())[0]; p.kill(); time.sleep(.3); r,t=sim(); v('processus de calcul tue : reprise',bool(r))
     print('echecs :',ko); s.should_exit=True; P._pool and P._pool.shutdown(wait=False,cancel_futures=True); sys.stdout.flush(); os._exit(bool(ko))

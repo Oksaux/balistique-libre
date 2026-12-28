@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.13.1 (28/12/2026)
+
+- Moins d’erreurs « 502 » : pendant une mise à jour, le site fait patienter au lieu d’afficher une erreur
+- Le site reste rapide quand plusieurs personnes l’utilisent : les PDF sont fabriqués à part
+
 ## 0.13.0 (28/12/2026)
 
 - Administration : tableau de statistiques, aujourd’hui et depuis le début : simulations, visiteurs uniques, carnets, séries, armes, cartouches et comptes. Les comptes d’essai sont comptés à part

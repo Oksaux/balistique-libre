@@ -480,8 +480,8 @@ def plan_moins(i:int): return supprime('plans',i)
 def plan_en_pdf(i:int):
     p=next((x for x in liste('plans') if x['id']==i),None)
     if not p: raise HTTPException(404,'Plan introuvable.')
-    from plan_pdf import pdf
-    return Response(pdf(p,M['calibres']),media_type='application/pdf',headers={'Content-Disposition':f'attachment; filename="{"measurement-plan" if langue.langue.get()=="en" else "plan-de-mesure"}-{p["date"]}-{i}.pdf"'})
+    from plan_pdf import pdf_langue
+    return Response(R_.a_part(pdf_langue,p,{k:M['calibres'][k] for k in {s['fige']['recette']['calibre'] for s in p['series']} if k in M['calibres']},langue.langue.get()),media_type='application/pdf',headers={'Content-Disposition':f'attachment; filename="{"measurement-plan" if langue.langue.get()=="en" else "plan-de-mesure"}-{p["date"]}-{i}.pdf"'})
 @app.post('/api/tirs')
 def tir_plus(a:Tir):
     d=tir_valide(a); u=proprietaire()
