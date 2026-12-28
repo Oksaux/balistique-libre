@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.13.0 (28/12/2026)
+
+- Administration : tableau de statistiques, aujourd’hui et depuis le début : simulations, visiteurs uniques, carnets, séries, armes, cartouches et comptes. Les comptes d’essai sont comptés à part
+- Un visiteur compte une fois par jour ; son adresse n’est jamais gardée
+
 ## 0.12.1 (28/12/2026)
 
 - Varget en .223 Remington : la vitesse calculée était trop haute d’environ 6 % face aux tirs publiés par trois tireurs ; elle est abaissée de 5 %. La pression affichée ne change pas

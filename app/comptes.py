@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from email.message import EmailMessage
 from email.utils import formatdate,make_msgid
 from pathlib import Path
-import demo,langue
+import demo,langue,stats
 ICI=Path(__file__).resolve().parent
 ADB=os.environ.get('ARMES_DB',str(ICI.parent/'base/utilisateur.db'))
 LOCAL=os.environ.get('SANS_COMPTE')=='1'      # usage local sur 127.0.0.1 uniquement ; par defaut, un compte est exige
@@ -105,6 +105,11 @@ def installe(app):
     LIBRES={'/api/compte/'+x for x in('etat','demo','inscription','connexion','oubli','nouveau','confirmer')}
     ip=lambda r:(r.headers.get('x-forwarded-for') or (r.client.host if r.client else '?')).split(',')[-1].strip()
     def trop(): raise HTTPException(429,'Trop de tentatives. Réessaie dans quelques minutes.')
+    def compte(req,r,uid):
+        '''Statistiques : seulement ce qui a reussi. L'etat du compte est demande par chaque page ouverte.'''
+        if getattr(r,'status_code',0)!=200: return
+        if req.url.path=='/api/simuler': stats.simulation(uid)
+        elif req.url.path=='/api/compte/etat': stats.visite(ip(req))
     @app.middleware('http')
     async def garde(req,suite):
         if req.url.path.startswith('/api/'):
@@ -114,10 +119,12 @@ def installe(app):
             if not LOCAL:
                 u=utilisateur(req.cookies.get(COOKIE)); moi.set(u)
                 if u is None and demo.ACTIVE and req.cookies.get(demo.COOKIE) and req.url.path not in LIBRES and req.url.path!='/api/ouvrier':
-                    moi.set(demo.PERSONNE); r=await demo.passe(req,suite,ip(req))
+                    moi.set(demo.PERSONNE); r=await demo.passe(req,suite,ip(req)); compte(req,r,demo.PERSONNE)
                     return JSONResponse({'detail':r[0]},r[1]) if isinstance(r,tuple) else r
                 if u is None and req.url.path not in LIBRES and req.url.path!='/api/ouvrier': return JSONResponse({'detail':'Connecte-toi pour continuer.'},401)
-        return await suite(req)
+        r=await suite(req)
+        if not LOCAL: compte(req,r,moi.get())
+        return r
     def _mail(v):
         v=v.strip()
         if not re.fullmatch(r'[^@\s<>",;:\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+',v): raise ValueError('mail')
@@ -182,6 +189,9 @@ def installe(app):
     @app.get('/api/admin/calcul')
     def calcul_():
         admin(); import repartition; return dict(repartition.etat(),demo=demo.etat())
+    @app.get('/api/admin/stats')
+    def stats_():
+        admin(); return stats.etat()
     @app.get('/api/admin/invitations')
     def invitations():
         admin()
