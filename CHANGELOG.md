@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.16.0 (28/12/2026)
+
+- Carnet de tir : importe les vitesses d’un chronographe Garmin Xero, au lieu de les recopier. Le carnet accepte l’export CSV ou Excel de l’application ShotView et le fichier .fit copié par câble USB.
+- Le fichier est lu sur ton appareil, sans être envoyé. Le carnet te prévient si le poids de balle ne correspond pas à la cartouche ou si la série est déjà saisie.
+
 ## 0.15.0 (28/12/2026)
 
 - L’accueil présente le site et la démo en quelques lignes
