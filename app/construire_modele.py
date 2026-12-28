@@ -37,7 +37,7 @@ for k,v in cal.items():
     else: v['etui_gr']=v['etui_src']=None
 cal.update({k:x['calibre'] for k,x in json.load(open(R/'base/calibres_plus.json')).items()})      # sans fiche C.I.P. : plan SAAMI
 json.dump(ET,open(Path(__file__).parent/'etuis.json','w'),ensure_ascii=False)
-json.dump(dict(G=F['G'],geo=geo,calibres=dict(sorted(cal.items(),key=lambda z:(z[1]['d'],z[1]['nom']))),poudres=dict(sorted(P.items())),vivacite_locale={'300blk|Vihtavuori N110':870.}),open(Path(__file__).parent/'modele.json','w'),ensure_ascii=False,indent=1)
+json.dump(dict(G=F['G'],geo=geo,calibres=dict(sorted(cal.items(),key=lambda z:(z[1]['d'],z[1]['nom']))),poudres=dict(sorted(P.items())),vivacite_locale={'300blk|Vihtavuori N110':870.,'7remmag|IMR 4955 (Hodgdon)':379.4},vitesse_locale={'223rem|Varget (Hodgdon)':.95})      # tirs publies, moteur/valider_presse.py et valider_tireurs.py ; la vitesse seule est corrigee quand les pressions des tables sont deja au-dessus du calcul,open(Path(__file__).parent/'modele.json','w'),ensure_ascii=False,indent=1)
 print('etuis estimes :',[k for k,v in cal.items() if v['etui_src'] and 'estim' in v['etui_src']],'inconnus :',[k for k,v in cal.items() if not v['etui_gr']]); print(len(cal),'calibres',len(P),'poudres ; sans pmax :',[k for k,v in cal.items() if not v['pmax']])
 
 B=[b for b in json.load(open(R/'base/balles_catalogue.json')) if any(-.05<=b['d']-v['d']<=.03 for v in cal.values())]

@@ -68,7 +68,7 @@ def saisie_absurde(c,r,unite=''):
     aide="Tu as choisi des grammes : voulais-tu saisir des grains (gr) ?" if unite=='g' and x>haut and ok(x*.06479891) else "Tu as choisi des grains : voulais-tu saisir des grammes (g) ?" if unite=='gr' and x<bas and ok(x/.06479891) else "Vérifie la virgule et l'unité."
     return ("Charge impossible : elle ne tient pas dans l'étui avec cette balle et cette longueur." if x>haut else "Charge beaucoup trop faible pour cet étui : la balle resterait probablement dans le canon."),aide
 def prepare(r,tient=True):
-    '''Verifie la recette et rend les entrees du moteur.'''
+    '''Verifie la recette et rend les entrees du moteur. fv : correction de la vitesse seule (vitesse_locale), jamais de la pression.'''
     c=M['calibres'].get(r.calibre); p=M['poudres'].get(r.poudre)
     if c and c.get('poing'): raise Refus(SANS_CALCUL)
     if not c or not p: raise Refus('Calibre ou poudre inconnu.')
@@ -79,7 +79,7 @@ def prepare(r,tient=True):
     m=r.charge_g*1e-3; V=V0*c['C']; remp=100*r.charge_g/(p['dens']*V0*1e3) if p['dens'] else None
     if tient and (m/1600>.6*V*M['G']['kv'] or (remp and remp>125)): raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
     A=M['vivacite_locale'].get(f'{r.calibre}|{r.poudre}',p['A'])
-    return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
+    return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,fv=M['vitesse_locale'].get(f'{r.calibre}|{r.poudre}',1.),x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
 MASSIVE86='8.6 Blackout à basse vitesse : une balle en cuivre massif ou tournée peut sortir nettement moins vite que calculé, et rester dans le canon. Ne reprends jamais la charge d’une autre balle, même du même poids.'      # moteur/cas_86blk_pression.py
 SUR86={'A-1680 (Hodgdon)','CFE BLK (Hodgdon)','H110 (Hodgdon)','H322 (Hodgdon)','IMR 4227 (Hodgdon)','Lil’Gun (Hodgdon)','Vihtavuori N110'}      # comparees aux mesures publiees
 SUPER86={'CFE BLK (Hodgdon)':450,'H322 (Hodgdon)':450,'IMR 4198 (Hodgdon)':450,'A-5744 (Hodgdon)':500}      # pressions publiees, balles de 210 et 225 gr : moteur/cas_86blk_super.py
@@ -107,7 +107,7 @@ def noyau(r):
     '''Vitesse, pression et marges d'une recette (scripts de verification).'''
     n=prepare(r); s=lance([n['x']])
     if not s['sorti'][0]: raise Refus(COINCE)
-    v,P=float(s['v'][0]),float(s['pmax'][0])/1e5; ev,ep,niv,hors=marges(r,n['c'],n['p'],n['k'],v); return dict(n,v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors)
+    v,P=float(s['v'][0])*n['fv'],float(s['pmax'][0])/1e5; ev,ep,niv,hors=marges(r,n['c'],n['p'],n['k'],v); return dict(n,v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors)
 def double_charge(r):
     '''Charge trop comprimee pour etre simulee : vrai si sa pression, estimee quand meme, depasse 2,3 fois le maximum. Le .22 Hornet est mal suivi etui plein.'''
     pm=M['calibres'][r.calibre]['pmax']
@@ -125,11 +125,11 @@ def complet(d):
         except Refus: pass
     s=lance(X,True)
     if not s['sorti'][0]: raise Refus(COINCE)
-    v,P=float(s['v'][0]),float(s['pmax'][0])/1e5; ev,ep,niv,hors=marges(r,c,n['p'],k,v); T,Xx,W,Pt,Z=[a[:,0] for a in s['trace']]
+    v,P=float(s['v'][0])*n['fv'],float(s['pmax'][0])/1e5; ev,ep,niv,hors=marges(r,c,n['p'],k,v); T,Xx,W,Pt,Z=[a[:,0] for a in s['trace']]
     j=max(1,int(np.searchsorted(Xx,n['x'][4])));      # points avant la bouche
     i=np.unique(np.linspace(0,j-1,160).astype(int))
-    culots={q:dict(p=round(float(s['pmax'][h])/1e5,-1),v=round(float(s['v'][h]))) for h,q in enumerate(('plat','fuyant'),1)} if len(X)==3 and s['sorti'].all() else None
-    return dict(v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors,remp=n['remp'],k=k,geo=n['geo'],culots=culots,z=float(s['z'][0]),p_bouche=float(s['p_bouche'][0]),courbe=dict(x=(Xx[i]*1e3).round(1).tolist(),v=W[i].round(1).tolist(),p=(Pt[i]/1e5).round(0).tolist()))
+    culots={q:dict(p=round(float(s['pmax'][h])/1e5,-1),v=round(float(s['v'][h])*n['fv'])) for h,q in enumerate(('plat','fuyant'),1)} if len(X)==3 and s['sorti'].all() else None
+    return dict(v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors,remp=n['remp'],k=k,geo=n['geo'],culots=culots,z=float(s['z'][0]),p_bouche=float(s['p_bouche'][0]),courbe=dict(x=(Xx[i]*1e3).round(1).tolist(),v=(W[i]*n['fv']).round(1).tolist(),p=(Pt[i]/1e5).round(0).tolist()))
 def attendus(L):
     '''[vitesse, pression, marge] ou None (recette refusee), pour une liste de recettes.'''
     o=[None]*len(L); N=[]
@@ -139,7 +139,7 @@ def attendus(L):
     if N:
         s=lance([n['x'] for _,_,n in N])
         for h,(i,r,n) in enumerate(N):
-            if s['sorti'][h]: v=float(s['v'][h]); o[i]=[v,float(s['pmax'][h])/1e5,marges(r,n['c'],n['p'],n['k'],v)[0]]
+            if s['sorti'][h]: v=float(s['v'][h])*n['fv']; o[i]=[v,float(s['pmax'][h])/1e5,marges(r,n['c'],n['p'],n['k'],v)[0]]
     return o
 PART=.85      # part de la charge limite calculee : moteur/valider_conseil.py
 def conseil(j):
@@ -156,7 +156,7 @@ def conseil(j):
             s=simule(*[np.array(x) for x in zip(*[n['x'] for _,_,n in N])],M['G'],**fin)
             for h,(i,r,n) in enumerate(N):
                 if not s['sorti'][h]: o[i]='peu'; continue
-                v=float(s['v'][h]); ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v); u=L[i].get('sub')
+                v=float(s['v'][h])*n['fv']; ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v); u=L[i].get('sub')
                 if u: v*=u[0]; ev=max(u[1],.15*abs(n['k']-1)); ep=max(ep,.6)
                 o[i]=[Q[i],v,float(s['pmax'][h])/1e5,ev,ep,n['remp'],float(s['z'][h])]
         return o

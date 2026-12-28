@@ -4,8 +4,9 @@ import json,os,signal,subprocess,sys,tempfile,threading,time,urllib.request as u
 R=Path(__file__).resolve().parent.parent
 if __name__=='__main__':
     T=tempfile.mkdtemp(); os.environ.update(SANS_COMPTE='1',ARMES_DB=T+'/t.db',OUVRIER_JETON='jeton-de-test',PROCESSUS='2',PYTHONDONTWRITEBYTECODE='1'); os.environ.pop('FABRICANTS_DB',None); sys.path.insert(0,str(R/'app'))
+    import socket; h=socket.socket(); h.bind(('127.0.0.1',0)); PORT=h.getsockname()[1]; h.close()      # port libre : le banc d'essai peut tourner a cote
     import uvicorn,serveur,repartition as P,calcul
-    s=uvicorn.Server(uvicorn.Config(serveur.app,port=8325,log_level='error')); threading.Thread(target=s.run,daemon=True).start(); B='http://127.0.0.1:8325/api/'; ko=0
+    s=uvicorn.Server(uvicorn.Config(serveur.app,port=PORT,log_level='error')); H=threading.Thread(target=s.run,daemon=True); H.start(); B=f'http://127.0.0.1:{PORT}/api/'; ko=0
     def q(x,b,j=None):
         try: r=u.urlopen(u.Request(B+x,json.dumps(b).encode(),{'Content-Type':'application/json',**({'Authorization':'Bearer '+j} if j else {})}),timeout=60); return r.status,json.loads(r.read())
         except urllib.error.HTTPError as e: return e.code,json.loads(e.read())
@@ -14,9 +15,9 @@ if __name__=='__main__':
     c=.45
     def sim():      # charge differente a chaque fois : jamais en memoire
         global c; c+=.0007; t=time.time(); r=q('simuler',dict(calibre='300blk',poudre='Vihtavuori N110',balle_gr=220,charge_g=round(c,4),canon_mm=266.7,col_mm=55)); return r[0]==200 and r[1]['vitesse'],time.time()-t
-    while not s.started: time.sleep(.05)
+    while not s.started: H.is_alive() or sys.exit('le serveur de test ne demarre pas'); time.sleep(.05)
     r,t=sim(); v('sans ouvrier : calcul local',r and P.stats['locaux']==1,f'{t:.2f} s'); v('mauvais jeton',q('ouvrier',{},'faux')[0]==403 and q('ouvrier',{})[0]==403); v('autre version refusee',q('ouvrier',dict(version='x'),'jeton-de-test')[0]==409)
-    env=dict(os.environ,OUVRIER_URL='http://127.0.0.1:8325',OUVRIER_PROCESSUS='2'); o=subprocess.Popen([sys.executable,str(R/'outils/ouvrier.py')],env=env,start_new_session=True,stdout=subprocess.DEVNULL)
+    env=dict(os.environ,OUVRIER_URL=f'http://127.0.0.1:{PORT}',OUVRIER_PROCESSUS='2'); o=subprocess.Popen([sys.executable,str(R/'outils/ouvrier.py')],env=env,start_new_session=True,stdout=subprocess.DEVNULL)
     while not P.present(): time.sleep(.05)
     r,t=sim(); r,t=sim(); v('ouvrier present : calcul distant',r and P.stats['distants']==2 and P.stats['locaux']==1,f'{t*1000:.0f} ms')
     with ThreadPoolExecutor(12) as x: L=list(x.map(lambda _:sim(),range(24)))

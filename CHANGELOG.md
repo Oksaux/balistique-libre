@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.12.1 (28/12/2026)
+
+- Varget en .223 Remington : la vitesse calculée était trop haute d’environ 6 % face aux tirs publiés par trois tireurs ; elle est abaissée de 5 %. La pression affichée ne change pas
+- IMR 4955 en 7 mm Remington Magnum : la pression calculée était trop basse face aux tables du fabricant ; pression et vitesse sont relevées
+- Scripts de contrôle du calcul sur des tirs publiés
+
 ## 0.12.0 (28/12/2026)
 
 - Séances : analyse des paliers après le tir. Le gain de vitesse a sa marge d'erreur, et l'outil dit si un plateau, une différence de régularité ou de groupement dépasse le simple hasard

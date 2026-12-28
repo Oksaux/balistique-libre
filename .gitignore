@@ -21,6 +21,8 @@ __pycache__/
 /moteur/cas_86blk_super.py
 # Exploitation du site : prive
 /outils/essai_en_ligne.py
+/outils/banc_tireurs.py
+/outils/banc_300blk.py
 /outils/mesurer_charge.py
 /deploiement/paquet/
 *.env
