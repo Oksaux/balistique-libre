@@ -15,13 +15,18 @@ import repartition as R_
 import demandes,demo,retours
 from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil,paliers
-from comptes import base,proprietaire,installe,PARTAGE,LOCAL
+from comptes import base,proprietaire,installe,PARTAGE,LOCAL,URL
 ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); DB=os.environ.get('FABRICANTS_DB')
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
 async def entetes(req,suite):
-    r=await suite(req)
-    r.headers.update({'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex','Cache-Control':'no-cache'})
+    # Visiteur sans session ni demo : la racine montre l'accueil, seule page visible des moteurs de recherche
+    nu=not LOCAL and req.url.path=='/' and not any(k in req.cookies for k in('__Host-session',demo.COOKIE))
+    if nu: req.scope['path']='/accueil.html'; req.scope['raw_path']=b'/accueil.html'
+    r=await suite(req); public=not LOCAL and (nu or req.scope['path'] in('/accueil.html','/robots.txt','/sitemap.xml'))
+    r.headers.update({'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'})
+    if not public: r.headers['X-Robots-Tag']='noindex'
+    if nu or req.scope['path']=='/': r.headers['Vary']='Cookie'
     return r
 @app.exception_handler(Refus)
 async def refus(req,e): return JSONResponse({'detail':e.detail},422)
@@ -629,4 +634,8 @@ def correction(r:Correction):
     return dict(bc=round(bc,3),loi=loi,estime=estime,point=p,marge=b,air=dict(rho=round(rho,3),ecart=round((rho/air()[1]-1)*100),hpa=round(P or pression_std(r.alt))),vent5=s5,alertes=al,table=[point(d) for d in range(r.pas,int(D)+1,r.pas)],
       contre=[dict(point(d),x=d) if d<=x[-1] else dict(x=d,hors=True) for d in sorted(set(r.dists))],tourelle=(dict(point(r.tourelle),x=r.tourelle) if r.tourelle<=x[-1] else dict(x=r.tourelle,hors=True)) if r.tourelle else None)
 import mimetypes; mimetypes.add_type('font/woff2','.woff2'); mimetypes.add_type('application/manifest+json','.webmanifest')      # absent de l'image Docker allegee
+@app.get('/robots.txt')
+def robots(): return Response(f'User-agent: *\nAllow: /api/compte/etat\nDisallow: /api/\nSitemap: {URL}/sitemap.xml\n',media_type='text/plain')
+@app.get('/sitemap.xml')
+def plan_du_site(): return Response(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{URL}/</loc></url></urlset>\n',media_type='application/xml')
 app.mount('/',StaticFiles(directory=ICI/'static',html=True))

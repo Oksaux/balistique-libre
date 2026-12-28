@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.15.0 (28/12/2026)
+
+- L’accueil présente le site et la démo en quelques lignes
+- Le site peut maintenant être trouvé dans les moteurs de recherche. Seule la page d’accueil y apparaît : le reste demeure caché
+
 ## 0.14.0 (28/12/2026)
 
 - Accueil : « Demander un accès », avec une présentation du site. Plus besoin de connaître un administrateur : la demande est lue, puis un code d’invitation arrive par mail

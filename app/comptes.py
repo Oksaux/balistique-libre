@@ -117,7 +117,7 @@ def installe(app):
         '''Statistiques : seulement ce qui a reussi. L'etat du compte est demande par chaque page ouverte.'''
         if getattr(r,'status_code',0)!=200: return
         if req.url.path=='/api/simuler': stats.simulation(uid)
-        elif req.url.path=='/api/compte/etat': stats.visite(ip(req))
+        elif req.url.path=='/api/compte/etat' and not re.search(r'bot|crawl|spider|slurp|lighthouse',req.headers.get('user-agent',''),re.I): stats.visite(ip(req))      # robots des moteurs : pas des visiteurs
     @app.middleware('http')
     async def garde(req,suite):
         if req.url.path.startswith('/api/'):

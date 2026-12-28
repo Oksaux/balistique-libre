@@ -194,6 +194,10 @@ try:
     i_=LD()[0]['id']; r=q('POST',f'/api/admin/demandes/{i_}/accepter',{},j=a); z=mails(nm+5)[-1]; r2=q('POST',f'/api/admin/demandes/{i_}/accepter',{},j=a)[0]
     v('demande acceptee : code envoye au demandeur, une seule fois, utilisable',r[0]==200 and r[1]['envoye'] and z.startswith('nadia@example.org') and '#code='+r[1]['code'] in z and r2==404 and ins('nadia',r[1]['code'],ip='88.0.0.9')[0]==200)
     v('demande refusee : effacee',all(q('DELETE',f"/api/admin/demandes/{x['id']}",j=a)[0]==200 for x in LD() if not x['acceptee']) and [x['nom'] for x in LD()]==['Nadia'])
+    def page(x,**h):
+        r=u.urlopen(u.Request(B+x,headers=h)); return r.headers.get('x-robots-tag'),r.read().decode()
+    p1,p2,p3=page('/'),page('/',Cookie='__Host-session='+a),page('/',Cookie='__Host-demo=1'); v('moteurs : la racine montre l accueil aux visiteurs seulement',p1[0] is None and 'id="pre"' in p1[1] and 'rel="canonical"' in p1[1] and all(x[0]=='noindex' and 'id="pre"' not in x[1] for x in(p2,p3)))
+    v('moteurs : toutes les autres pages restent cachees',page('/accueil.html')[0] is None and all(page('/'+x.name)[0]=='noindex' for x in (R/'app/static').glob('*.html') if x.name!='accueil.html') and 'Sitemap: ' in page('/robots.txt')[1] and page('/sitemap.xml')[1].count('<loc>')==1)
     st=lambda:{l['cle']:l for l in q('GET','/api/admin/stats',j=a)[1]['lignes']}; s0=st()
     q('POST','/api/simuler',ds,j=a); dm('POST','/api/simuler',dict(ds,charge_g=2.71)); q('POST','/api/simuler',dict(ds,charge_g=9),j=a); q('POST','/api/charge',dict(ds,unite='g'),j=a); s1=st()
     v('statistiques : une simulation de membre et une de demo comptees, ni les refus ni les controles de saisie',s1['simulations']['jour']==s0['simulations']['jour']+2 and s1['simulations']['total']==s0['simulations']['total']+2)

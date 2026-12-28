@@ -67,3 +67,4 @@ h4{font-size:1rem;font-weight:600;margin:0 0 4px}#amo+h3{margin-top:20px}
 @media screen and (max-width:600px){.rn{font-size:17px}.re{font-size:20px}.re.ici{font-size:23px}}
 .cst{margin:6px 0;padding-left:20px;display:grid;gap:4px}.cst .net{font-weight:600}
 button.lien{display:inline;width:auto;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}.acc form ul{margin:0;padding-left:1.2em}
+#pre{margin-top:12px}#pre h2{margin:0;font-size:1.1rem}#pre .cst{margin:0}
