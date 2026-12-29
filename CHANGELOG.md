@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.18.1 (29/12/2026)
+
+- Pages publiques complétées : armes de poing à l’essai et limites de pression européenne et américaine
+
 ## 0.18.0 (29/12/2026)
 
 - Armes de poing, calcul à l’essai : 9 x 19, 9 mm court, 10 mm Auto, .45 ACP et .38 Special, avec certaines poudres seulement. Les marges sont larges et aucune charge n’est suggérée. Réservé aux membres
