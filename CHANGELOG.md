@@ -2,6 +2,13 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.17.0 (29/12/2026)
+
+- Import des charges de Gordon’s Reloading Tool (.grtload) : la cartouche est remplie, à relire avant d’enregistrer. Le fichier est lu sur ton appareil, sans être envoyé. Si la poudre est inconnue ou si la masse ne correspond pas au nom de la balle, le site te prévient
+- Trois pages ouvertes à tous : comparaison avec GRT et QuickLOAD, calibres et poudres couverts, vérification du calcul avec ses points faibles
+- Développement, Correcteur, Séances et Carnet se voient sans compte, en aperçu. Pour les utiliser, il faut un compte, y compris pour le correcteur, qui n’est plus dans la démo
+- Ces trois pages et « Références et crédits » peuvent maintenant être trouvées dans les moteurs de recherche
+
 ## 0.16.0 (28/12/2026)
 
 - Carnet de tir : importe les vitesses d’un chronographe Garmin Xero, au lieu de les recopier. Le carnet accepte l’export CSV ou Excel de l’application ShotView et le fichier .fit copié par câble USB.

@@ -1,6 +1,6 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.16.0 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.17.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 
@@ -10,9 +10,10 @@ Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : htt
 
 ## Ce que fait le site
 
-- Vitesse et pression estimées pour 44 calibres de carabine, avec leur marge d'erreur
+- Vitesse et pression estimées pour 45 calibres de carabine, avec leur marge d'erreur
 - Fiches d'armes et de cartouches, schéma coté, avertissement si la balle est trop près des rayures
 - Carnet de tir : tes mesures au chronographe corrigent la vitesse calculée. Elles ne font jamais baisser la pression affichée
+- Import des charges de Gordon's Reloading Tool (.grtload) : calibre, balle, étui, longueur, poudre et charge, à relire avant d'enregistrer
 - Développement de charge : balles et poudres classées selon l'arme, la distance et l'usage, charge indicative, paliers tirés de la table du fabricant
 - Correcteur de lunette (mrad, MOA, clics), contre-visées dessinées sur un réticule générique, plans de mesure en PDF
 - Armes de poing : fiches et carnet seulement, aucun calcul de pression
@@ -36,7 +37,7 @@ python3 -m venv .venv
 ./lancer.sh      # http://127.0.0.1:8321, sans compte, sur ce PC seulement
 ```
 
-Tests : `outils/tester_comptes.py`, `outils/tester_ouvrier.py`, `outils/tester_langue.py`.
+Tests : `outils/tester_comptes.py`, `outils/tester_ouvrier.py`, `outils/tester_langue.py`, `outils/tester_grt.py`.
 
 ## Sources et crédits
 

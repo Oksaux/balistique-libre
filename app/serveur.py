@@ -17,13 +17,14 @@ from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil,paliers
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL,URL
 ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); DB=os.environ.get('FABRICANTS_DB')
+PUBLIQUES=('alternative-grt-quickload.html','calibres-poudres.html','verification.html','sources.html')      # avec l'accueil, seules pages visibles des moteurs de recherche
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
 async def entetes(req,suite):
-    # Visiteur sans session ni demo : la racine montre l'accueil, seule page visible des moteurs de recherche
+    # Visiteur sans session ni demo : la racine montre l'accueil
     nu=not LOCAL and req.url.path=='/' and not any(k in req.cookies for k in('__Host-session',demo.COOKIE))
     if nu: req.scope['path']='/accueil.html'; req.scope['raw_path']=b'/accueil.html'
-    r=await suite(req); public=not LOCAL and (nu or req.scope['path'] in('/accueil.html','/robots.txt','/sitemap.xml'))
+    r=await suite(req); public=not LOCAL and (nu or req.scope['path'] in('/accueil.html','/robots.txt','/sitemap.xml','/favicon.ico',*('/'+x for x in PUBLIQUES)) or req.scope['path'].startswith('/logo/'))
     r.headers.update({'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'})
     if not public: r.headers['X-Robots-Tag']='noindex'
     if nu or req.scope['path']=='/': r.headers['Vary']='Cookie'
@@ -637,5 +638,5 @@ import mimetypes; mimetypes.add_type('font/woff2','.woff2'); mimetypes.add_type(
 @app.get('/robots.txt')
 def robots(): return Response(f'User-agent: *\nAllow: /api/compte/etat\nDisallow: /api/\nSitemap: {URL}/sitemap.xml\n',media_type='text/plain')
 @app.get('/sitemap.xml')
-def plan_du_site(): return Response(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{URL}/</loc></url></urlset>\n',media_type='application/xml')
+def plan_du_site(): return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{URL}/{x}</loc></url>' for x in('',*PUBLIQUES))+'</urlset>\n',media_type='application/xml')
 app.mount('/',StaticFiles(directory=ICI/'static',html=True))

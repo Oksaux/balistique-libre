@@ -30,7 +30,7 @@ textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--ink2);border
 .sauve{grid-template-columns:1fr auto;align-items:end;margin-bottom:12px}.sauve button{grid-column:auto;width:auto;padding:8px 16px}.sauve p{grid-column:1/-1;margin:0}.sauve p:empty{display:none}.tt{grid-column:1/-1;margin:0}#pl .bloc.la{outline:2px solid var(--s1)}.sr{border-top:1px solid var(--grid);padding-top:8px;display:grid;gap:4px}.btl{display:inline-block;border:1px solid var(--ink2);border-radius:6px;padding:9px 16px;text-decoration:none}.btl.pr{background:var(--ink);color:var(--surf)}#stop{margin:0}#stop:empty{display:none}
 .sc .cl{cursor:pointer;outline-offset:1px}.sc .cl text{text-decoration:underline dotted;text-underline-offset:3px}.sc .hit{fill:transparent;stroke:none}.sc .cl:hover .hit,.sc .cl:focus-visible .hit{fill:var(--grid)}.sc .cl:hover text,.sc .cl:focus-visible text{stroke:none}.sc polyline.ra{fill:none}.val{all:unset;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;padding:6px 2px;color:inherit}.val:focus-visible{outline:2px solid var(--s1)}#ced{width:min(400px,calc(100vw - 24px))}#cef .note{margin:8px 0}#cee:empty,#scha:empty,#ksa:empty{display:none}
 #mec{grid-template-columns:minmax(0,1fr)}#sch,#sch details{min-width:0}#scht td,#scht th,#ktab td,#ktab th{white-space:normal}
-#dem{display:grid;gap:8px;margin:12px 0}#dem h2,#dem p{margin:0}#dem button{justify-self:start}#dem[hidden]{display:none}.demo #mes,.demo #mec>label,.demo #mec>.bt,.demo #kfi,.demo #sf,.demo #mesu,.demo #mec,.demo .onglets [href='seances.html'],.demo .onglets [href='carnet.html'],.demo label:has(>#arme),.demo label:has(>#carte){display:none}#dmo{margin:0 0 12px}
+#dem{display:grid;gap:8px;margin:12px 0}#dem h2,#dem p{margin:0}#dem button{justify-self:start}#dem[hidden]{display:none}.demo #mes,.demo #mec>label,.demo #mec>.bt,.demo #kfi,.demo #sf,.demo #mesu,.demo #mec,.demo label:has(>#arme),.demo label:has(>#carte){display:none}#dmo{margin:0 0 12px}
 #mc[hidden]+.rt{display:none}.rf{grid-template-columns:minmax(0,1fr);max-width:640px}.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.cartes h3{overflow-wrap:anywhere}
 /* Direction « L'instrument » */
 :root{--fond:var(--surf)}#hero{--fond:var(--page)}
@@ -69,3 +69,6 @@ h4{font-size:1rem;font-weight:600;margin:0 0 4px}#amo+h3{margin-top:20px}
 button.lien{display:inline;width:auto;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}.acc form ul{margin:0;padding-left:1.2em}
 #pre{margin-top:12px}#pre h2{margin:0;font-size:1.1rem}#pre .cst{margin:0}
 .xe{display:grid;gap:8px}.xe p{margin:0}.xe p:empty{display:none}
+.txs h3{font-size:1rem;margin:16px 0 4px}.txs .wik{margin:0}.txs tbody th{font-weight:600}.txs .btl{display:inline-block}
+.txs .d td,.txs .d th{white-space:normal;vertical-align:top}
+.apercu{max-width:1208px;margin:16px auto 0;border:1px solid var(--s1)}.apercu h2,.apercu p{margin:0}.vitrine main{opacity:.55}@media(max-width:1240px){.apercu{margin:16px 16px 0}}
