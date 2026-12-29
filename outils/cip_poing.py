@@ -24,8 +24,8 @@ CAL={'635br':('6,35 Browning','6.35 Browning (25 Auto)',6.38,35,50),'765br':('7,
 '44special':('44 S&W Special','44 S&W Special',10.92,165,250),'44mag':('44 Rem. Mag.','44 Rem. Mag.',10.92,180,320),'45auto':('45 Auto','45 ACP (45 Auto)',11.46,155,260),'45colt':('45 Colt','45 Colt',11.48,160,300),'50ae':('50 AE','50 AE',12.7,300,350)}
 POUDRES='''Vihtavuori N310|Vihtavuori N320|Vihtavuori N330|Vihtavuori N340|Vihtavuori N350|Vihtavuori 3N37|Vihtavuori 3N38|Vihtavuori N105|Vihtavuori N110|Reload Swiss RS12|Reload Swiss RS14|Reload Swiss RS20|Reload Swiss RS24
 Vectan Ba10|Vectan Ba9 1/2|Vectan AS|Vectan A1|Vectan Ba9|Vectan SP8|Vectan Ba7 1/2|Vectan A0|Vectan SP2|Vectan Ba6 1/2|Vectan SP3
-Accurate No. 2|Accurate No. 5|Accurate No. 7|Accurate No. 9|Alliant 2400|Alliant American Select|Alliant BE-86|Alliant Blue Dot|Alliant Bullseye|Alliant Green Dot|Alliant Herco|Alliant Power Pistol|Alliant Red Dot|Alliant Sport Pistol|Alliant Unique
-Hodgdon CFE Pistol|Hodgdon Clays|Hodgdon H110|Hodgdon HP-38|Hodgdon HS-6|Hodgdon International|Hodgdon Lil’Gun|Hodgdon Longshot|Hodgdon Titegroup|Hodgdon Universal|Lovex D032|Lovex D036|Ramshot Enforcer|Ramshot Silhouette|Ramshot True Blue|Ramshot Zip|Winchester 231|Winchester 244|Winchester 296|Winchester AutoComp
+Accurate No. 2|Accurate No. 5|Accurate No. 7|Accurate No. 9|Accurate Nitro 100 NF|Accurate Solo 1000|Alliant 2400|Alliant American Select|Alliant BE-86|Alliant Blue Dot|Alliant Bullseye|Alliant Green Dot|Alliant Herco|Alliant Power Pistol|Alliant Red Dot|Alliant Sport Pistol|Alliant Unique
+Hodgdon CFE Pistol|Hodgdon Clays|Hodgdon H110|Hodgdon HP-38|Hodgdon HS-6|Hodgdon International|Hodgdon Lil’Gun|Hodgdon Longshot|Hodgdon Titegroup|Hodgdon Universal|IMR 700-X|IMR 800-X|Lovex D032|Lovex D036|Ramshot Competition|Ramshot Enforcer|Ramshot Silhouette|Ramshot True Blue|Ramshot Zip|Winchester 231|Winchester 244|Winchester 296|Winchester 572|Winchester AutoComp|Winchester WSF|Winchester WST
 Autre poudre (à préciser en note)'''.replace('\n','|').split('|')
 N=dict(L1='L1',L2='L2',L3='L3',L6='L6',R='R',R1='R1',E='E',E1='E1',e='e min',f='f',P1='P1',P2='P2',H1='H1',H2='H2',G1='G1')
 if __name__=='__main__':

@@ -42,7 +42,7 @@ def recette(cal,canon,b,p,mag):
     c=M['calibres'][cal]; l=b['l'] or longueur_ref(c,b['gr']); return dict(calibre=cal,poudre=p,balle_gr=b['gr'],canon_mm=canon,col_mm=round(min(c['col'],c['cip']['col_max'],mag or 999,l+c['L3']-.7*c['d']),1),balle_mm=b['l'],culot=b['culot'] if b['culot'] in('fuyant','gradin','plat','creux') else '')
 def propose(arme,catalogue,usage,dist,poudre=None,balle=None):
     cal=arme['calibre']; c=M['calibres'][cal]
-    if c.get('poing'): raise Refus("Pas de suggestion pour les calibres d'arme de poing : l'outil n'y calcule ni pression ni vitesse.")
+    if c.get('poing'): raise Refus("Pas de suggestion pour les calibres d'arme de poing : le calcul y est encore à l'essai.")
     sub=SUB.get(cal) if usage=='subsonique' else None
     if usage=='subsonique' and not lent(cal): raise Refus("Pas de subsonique dans ce calibre : aucune table publiée ne permet de vérifier le calcul, et une charge trop faible peut laisser la balle dans le canon.")
     couples=COUPLES.get(cal,{})

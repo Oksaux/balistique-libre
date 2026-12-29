@@ -1,6 +1,6 @@
 let cartes=[],carteId='',kE=0,kEdit=null;const LIES=[['poudre','poudre'],['balle','balle_gr'],['charge','charge_g'],['col','col_mm'],['lb','balle_mm']];
 const FORME=[['kcu','culot'],['kcl','cul_mm','cul'],['kcd','cul_petit_mm','cul_d'],['kne','nez'],['kpo','pointe'],['ksc','struct'],['kpt','portee_mm','portee'],['kg1','balle_g1','g1'],['kg7','balle_g7','g7']],CU={'':'supposé fuyant',fuyant:'fuyant',gradin:'fuyant à gradin',plat:'plat',creux:'creux'};
-const geoDe=c=>Object.fromEntries(['culot','cul_mm','cul_petit_mm','etui_gr','etui_mm'].map(k=>[k,c?.[k]??(k=='culot'?'':null)])),culFuyant=()=>['fuyant','gradin'].includes($('kcu').value);
+const geoDe=c=>Object.fromEntries(['culot','cul_mm','cul_petit_mm','etui_gr','etui_mm','struct'].map(k=>[k,c?.[k]??(k=='culot'||k=='struct'?'':null)])),culFuyant=()=>['fuyant','gradin'].includes($('kcu').value);
 const carteActive=()=>cartes.find(c=>c.id==carteId),compatible=c=>!armeActive()||armeActive().calibre==c.calibre,grg=g=>`${nb(g,3)} g (${nb(g/.06479891,2)} gr)`;
 // Seules les cartouches du calibre exact de l'arme choisie sont selectionnables
 function listeCartes(){const a=armeActive(),s=$('carte'),ok=cartes.filter(compatible),non=cartes.filter(c=>!compatible(c));if(!ok.some(c=>c.id==carteId)){if(carteActive())videCharge();carteId=''}

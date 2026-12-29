@@ -1,6 +1,6 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.17.0 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.18.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 
@@ -16,7 +16,8 @@ Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : htt
 - Import des charges de Gordon's Reloading Tool (.grtload) : calibre, balle, étui, longueur, poudre et charge, à relire avant d'enregistrer
 - Développement de charge : balles et poudres classées selon l'arme, la distance et l'usage, charge indicative, paliers tirés de la table du fabricant
 - Correcteur de lunette (mrad, MOA, clics), contre-visées dessinées sur un réticule générique, plans de mesure en PDF
-- Armes de poing : fiches et carnet seulement, aucun calcul de pression
+- Armes de poing : fiches et carnet ; calcul à l'essai pour 9 x 19, 9 mm court, 10 mm Auto, 45 ACP et 38 Special, avec certaines poudres seulement
+- Limites de pression européenne (C.I.P.) et américaine (SAAMI) sur le graphique
 
 ## Ce que contient ce dépôt
 
@@ -27,7 +28,7 @@ Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : htt
 | `outils/` | lecture des sources, tests, calcul réparti |
 | `deploiement/` | image Docker et mise en ligne |
 
-**Les données n'y sont pas, donc le site ne démarre pas tel quel.** Les cotes de la C.I.P., les catalogues de balles et d'étuis, les tables des fabricants et les réglages qui en sont tirés ne peuvent pas être redistribués ici sans accord. Il manque `app/modele.json`, `poing.json`, `balles.json` et `etuis.json` (`lunettes_vector.json` est facultatif). Les scripts d'`outils/` et `app/construire_modele.py` montrent comment ils sont construits à partir des documents d'origine. Respecte les conditions de chaque source.
+**Les données n'y sont pas, donc le site ne démarre pas tel quel.** Les cotes de la C.I.P., les catalogues de balles et d'étuis, les tables des fabricants et les réglages qui en sont tirés ne peuvent pas être redistribués ici sans accord. Il manque `app/modele.json`, `poing.json`, `modele_poing.json`, `balles.json` et `etuis.json` (`lunettes_vector.json` et `saami.json` sont facultatifs). Les scripts d'`outils/` et `app/construire_modele.py` montrent comment ils sont construits à partir des documents d'origine. Respecte les conditions de chaque source.
 
 ## Installation (avec les données)
 

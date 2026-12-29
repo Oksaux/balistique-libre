@@ -11,12 +11,12 @@ SV,SP,SC=.02,.08,.05   # incertitudes visees : vitesse, pression ; dispersion a 
 X7=('M','m','V0','d','L','Q','rho')
 def ajuste(o,it=40,G=None,lA=None,fixe=False,pas=60,volcal=True):
     pou=sorted({x['pou'] for x in o}); ip=np.array([pou.index(x['pou']) for x in o]); cal=sorted({x['cal'] for x in o}); ic=np.array([cal.index(x['cal']) for x in o])
-    X=tab(o,*X7); v,P=tab(o,'v','P'); aP=np.isfinite(P); P=np.where(aP,P,1.)
+    X=tab(o,*X7); v,P=tab(o,'v','P'); aP=np.isfinite(P); P=np.where(aP,P,1.); av=np.isfinite(v); v=np.where(av,v,1.)      # vitesse ou pression absente : ne compte pas
     mu,ech=np.array([PRI[k] for k in K]).T; lo,hi=np.array([B[k] for k in K]).T; g=np.array([(G or {k:PRI[k][0] for k in K})[k] for k in K],float)
     lA=np.array([(lA or {}).get(p,np.log(600.)) for p in pou]); lc=np.zeros(len(cal)); n=len(o); ng=0 if fixe else len(K); nc=len(cal) if volcal else 0; np_=len(pou); pr=5. 
     def res(g,lA,lc):
         Y=list(X); Y[2]=X[2]*np.exp(lc[ic]); r=simule(*Y,np.exp(lA[ip]),dict(zip(K,g)),pas=pas,nmax=pas*12)
-        return np.concatenate([np.clip(np.log(np.where(r['sorti'],r['v'],100)/v),-2,2)/SV,np.where(aP,np.log(r['pmax']/P),0)/SP])
+        return np.concatenate([np.where(av,np.clip(np.log(np.where(r['sorti'],r['v'],100)/v),-2,2),0)/SV,np.where(aP,np.log(r['pmax']/P),0)/SP])
     def cout(r,g,lc): a=np.abs(r); return np.where(a<2,.5*a*a,2*a-2).sum()+.5*pr*(((g-mu)/ech)**2).sum()+.5*((lc/SC)**2).sum()*2
     r=res(g,lA,lc); c=cout(r,g,lc); lam=1e-2; stag=0
     for t in range(it):

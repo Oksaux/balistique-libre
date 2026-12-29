@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.18.0 (29/12/2026)
+
+- Armes de poing, calcul à l’essai : 9 x 19, 9 mm court, 10 mm Auto, .45 ACP et .38 Special, avec certaines poudres seulement. Les marges sont larges et aucune charge n’est suggérée. Réservé aux membres
+- Le graphique montre les deux limites de pression : européenne (C.I.P.) et américaine (SAAMI), pour 50 calibres. La fiche du calibre les donne aussi
+- Les alertes suivent toujours la limite européenne, sauf pour le 8.6 Blackout, qui n’a qu’une limite américaine
+
 ## 0.17.0 (29/12/2026)
 
 - Import des charges de Gordon’s Reloading Tool (.grtload) : la cartouche est remplie, à relire avant d’enregistrer. Le fichier est lu sur ton appareil, sans être envoyé. Si la poudre est inconnue ou si la masse ne correspond pas au nom de la balle, le site te prévient

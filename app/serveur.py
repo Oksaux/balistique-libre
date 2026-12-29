@@ -10,13 +10,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 ICI=Path(__file__).resolve().parent
 for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
-from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,Refus,cle,domaine,geometrie,longueur_ref,noyau
+from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,MP,poudres_poing,Refus,cle,domaine,geometrie,longueur_ref,noyau
 import repartition as R_
 import demandes,demo,retours
 from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil,paliers
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL,URL
 ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); DB=os.environ.get('FABRICANTS_DB')
+# Limite americaine (SAAMI, psi) : affichage et avertissements ; la limite C.I.P. reste celle des controles
+_us=ICI/'saami.json'; SAAMI={k:v for k,v in (json.loads(_us.read_text()) if _us.exists() else {}).items() if k in M['calibres'] and not M['calibres'][k]['cip'].get('norme')}
+saami_bar=lambda k:round(SAAMI[k]*.0689476) if k in SAAMI else None
 PUBLIQUES=('alternative-grt-quickload.html','calibres-poudres.html','verification.html','sources.html')      # avec l'accueil, seules pages visibles des moteurs de recherche
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
@@ -40,6 +43,7 @@ class Recette(Geometrie):
     balle_gr:float=Field(gt=10,lt=1000); charge_g:float=Field(gt=.05,lt=20); canon_mm:float=Field(ge=40,le=900)
     col_mm:float=Field(gt=20,lt=160)
     pas_mm:float|None=Field(None,ge=70,le=1200); balle_mm:float|None=Field(None,gt=5,lt=90); mag_mm:float|None=Field(None,gt=20,lt=160)
+    struct:Literal['','chemisee','mono','plomb']=''      # matiere de la balle : calcul des armes de poing seulement
     pas_requis_mm:float|None=Field(None,ge=70,le=1500); arme_id:int|None=None; cartouche_id:int|None=None
     contact_mm:float|None=Field(None,gt=10,lt=180)      # longueur au contact des rayures : avertissement seulement, jamais le calcul
 class Arme(BaseModel):
@@ -283,16 +287,16 @@ def stabilite(gr,dmm,lmm,pas,v):
     return 30*gr/(t*t*d**3*l*(1+l*l))*(max(v/.3048,1120)/2800)**(1/3)
 @app.get('/api/options')
 def options():
-    return dict(calibres={k:{x:v[x] for x in('nom','gmin','gmax','col','pmax','cip','cotes','L3','d')}|({'poing':True} if v.get('poing') else {}) for k,v in M['calibres'].items() if not demo.en_demo.get() or k in demo.CALIBRES},poudres=list(M['poudres']),poudres_poing=POING['poudres'],amorces=dict(types=amorces.TYPES,marques=amorces.CATALOGUE),sertis=dict(types=amorces.SERTIS,forces=amorces.FORCES),fabricants=bool(DB))
+    return dict(calibres={k:{x:v[x] for x in('nom','gmin','gmax','col','pmax','cip','cotes','L3','d')}|dict(saami=saami_bar(k),saami_psi=SAAMI.get(k))|({'poing':True,'calcul':poudres_poing(k)} if v.get('poing') else {}) for k,v in M['calibres'].items() if not demo.en_demo.get() or k in demo.CALIBRES},poudres=list(M['poudres']),poudres_poing=POING['poudres'],amorces=dict(types=amorces.TYPES,marques=amorces.CATALOGUE),sertis=dict(types=amorces.SERTIS,forces=amorces.FORCES),fabricants=bool(DB))
 class Cotes(Geometrie):
     calibre:str=Field(max_length=30); balle_gr:float=Field(gt=10,lt=1000); balle_mm:float|None=Field(None,gt=5,lt=90); col_mm:float|None=Field(None,gt=20,lt=160)
-    poudre:str=Field('',max_length=60); charge_g:float|None=Field(None,gt=.05,lt=20); contact_mm:float|None=Field(None,gt=10,lt=180)
+    poudre:str=Field('',max_length=60); charge_g:float|None=Field(None,gt=.05,lt=20); contact_mm:float|None=Field(None,gt=10,lt=180); struct:Literal['','chemisee','mono','plomb']=''
 @app.post('/api/geometrie')
 def api_geometrie(r:Cotes):
     '''Cotes pour le schema : longueur de balle de reference, siegeage, volume libre, remplissage.'''
     c=M['calibres'].get(r.calibre)
     if not c: raise HTTPException(422,'Calibre inconnu.')
-    domaine(c,r.balle_gr,None,None); o=dict(balle_ref=round(longueur_ref(c,r.balle_gr),1),geo=None,remplissage=None,erreur=None); o['jeu'],o['alerte']=jeu_rayures(r.col_mm,r.contact_mm)
+    domaine(c,r.balle_gr,None,None); o=dict(balle_ref=round(longueur_ref(c,r.balle_gr,r.struct),1),geo=None,remplissage=None,erreur=None); o['jeu'],o['alerte']=jeu_rayures(r.col_mm,r.contact_mm)
     if r.col_mm:
         try:
             domaine(c,r.balle_gr,r.col_mm,r.balle_mm); k,o['geo']=geometrie(c,r); p=M['poudres'].get(r.poudre)
@@ -441,6 +445,7 @@ class Plan(BaseModel):
 def marches(x,e):
     '''Une simulation gardee, declinee du depart de la table jusqu'a sa charge. Jamais hors de la table ; arret avant la pression maximale calculee.'''
     f=x['fige']; vise=f['recette']['charge_g']; c=M['calibres'][f['recette']['calibre']]
+    if c.get('poing'): raise HTTPException(422,"Pas d'escalier de charge pour les calibres d'arme de poing : le calcul y est encore à l'essai.")
     if not e.source.strip(): raise HTTPException(422,'Indique la table utilisée.')
     if not .45<=e.depart_g/e.max_g<1: raise HTTPException(422,'La charge de départ doit être plus petite que la charge maximale, sans en être trop loin : vérifie les valeurs et leur unité (grammes).')
     if vise<=e.depart_g: raise HTTPException(422,f"La charge simulée ({vise:g} g) ne dépasse pas la charge de départ de la table ({e.depart_g:g} g) : il n'y a pas d'escalier à faire.")
@@ -512,13 +517,20 @@ def recalage(r,n):
     return dict(v=round(n['v']*f),v_min=round(n['v']*f*(1-e)),v_max=round(n['v']*f*(1+e)),ecart=round(100*(f-1),1),series=nb,personnes=qui,p=round(pres,-1),p_max=round(pres*(1+n['ep']),-1),releve=f>1.005)
 @app.post('/api/simuler')
 def simuler(r:Recette):
-    ouvert(r.calibre); association(r.arme_id,r.cartouche_id,r.calibre); n=R_.complet(r.model_dump()); c,p=M['calibres'][r.calibre],M['poudres'][r.poudre]
+    ouvert(r.calibre); association(r.arme_id,r.cartouche_id,r.calibre); n=R_.complet(r.model_dump()); c=M['calibres'][r.calibre]; pg=n.get('poing')
     k,geo,remp,v,P,hors,ev,ep,niv,culots=(n[x] for x in('k','geo','remp','v','P','hors','ev','ep','niv','culots')); rec=recalage(r,n)
     al=[]
-    if c['pmax'] and P*(1+ep)>c['pmax']: al.append(dict(niveau='critique',texte=nz(c,f"La pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar.")))
+    if pg and P<=c['pmax']<P*(1+ep): al.append(dict(niveau='attention',texte=f"Avec la marge d'erreur, la pression pourrait dépasser le maximum C.I.P. de {c['pmax']:g} bar."))
+    elif pg and P>c['pmax']: al.append(dict(niveau='critique',texte=f"La pression calculée dépasse le maximum C.I.P. de {c['pmax']:g} bar."))
+    if pg and pg['hors']: al.append(dict(niveau='critique' if pg['hors']<0 else 'attention',texte="Charge plus faible que toutes celles qui ont servi à vérifier le calcul : la balle peut rester dans le canon." if pg['hors']<0 else "Charge plus forte que toutes celles qui ont servi à vérifier le calcul : marge d'erreur élargie."))
+    if pg and not pg['longueur']: al.append(dict(niveau='attention',texte="Longueur de balle estimée : mesure ta balle et note-la. Une balle plus longue s'enfonce plus et fait monter la pression."))
+    if pg and r.calibre=='38special': al.append(dict(niveau='attention',texte="Revolver : du gaz s'échappe entre le barillet et le canon. La vitesse réelle peut être nettement plus basse que le calcul."))
+    if c['pmax'] and not pg and P*(1+ep)>c['pmax']: al.append(dict(niveau='critique',texte=nz(c,f"La pression pourrait dépasser le maximum C.I.P. de {c['pmax']:g} bar.")))
     if not c['pmax']: al.append(dict(niveau='attention',texte="Pression maximale C.I.P. inconnue de l'outil pour ce calibre : aucun contrôle de dépassement n'est fait."))
-    if rec and c['pmax'] and rec['releve'] and rec['p_max']>c['pmax']>=P*(1+ep): al.append(dict(niveau='critique',texte=nz(c,f"Les mesures sont plus rapides que le calcul : la pression pourrait dépasser le maximum C.I.P. de {c['pmax']} bar.")))
-    if min(v*(1-ev),rec['v_min'] if rec else 9999)<250: al.append(dict(niveau='critique',texte="Vitesse très faible possible : risque de balle coincée dans le canon. Le modèle ne sait pas prédire ce cas."))
+    if rec and c['pmax'] and rec['releve'] and rec['p_max']>c['pmax']>=P*(1+ep): al.append(dict(niveau='critique',texte=nz(c,f"Les mesures sont plus rapides que le calcul : la pression pourrait dépasser le maximum C.I.P. de {c['pmax']:g} bar.")))
+    if (us:=saami_bar(r.calibre)) and c['pmax'] and us>c['pmax'] and P*(1+ep)>c['pmax']: al.append(dict(niveau='info',texte=f"La limite américaine (SAAMI) est plus haute : {us} bar. Une table américaine peut donc dépasser la limite européenne (C.I.P.) de {c['pmax']:g} bar."))
+    elif us and c['pmax'] and us<c['pmax'] and P*(1+ep)>us: al.append(dict(niveau='info',texte=f"La limite américaine (SAAMI) est plus basse : {us} bar. Avec la marge d'erreur, la pression pourrait la dépasser."))
+    if min(v*(1-ev),rec['v_min'] if rec else 9999)<(150 if pg else 250): al.append(dict(niveau='critique',texte="Vitesse très faible possible : risque de balle coincée dans le canon. Le modèle ne sait pas prédire ce cas."))
     if remp and remp>105: al.append(dict(niveau='attention',texte=f"Charge comprimée : remplissage estimé à {remp:.0f} %."))
     if (f:=saisie_absurde(c,r)): al.append(dict(niveau='critique',texte=f[0]))
     if hors: al.append(dict(niveau='attention',texte=hors))
@@ -535,7 +547,7 @@ def simuler(r:Recette):
     if L and L>c['cip']['col_max']: al.append(dict(niveau='attention',texte=nz(c,f"Cartouche plus longue que le maximum C.I.P. ({c['cip']['col_max']} mm) : vérifie la distance aux rayures, le contact fait monter la pression.")))
     jeu,q=jeu_rayures(L,r.contact_mm); al+=[q] if q else []
     if L and r.mag_mm and L>r.mag_mm: al.append(dict(niveau='attention',texte=f"Cartouche trop longue pour le chargeur de cette arme ({r.mag_mm:g} mm)."))
-    return dict(mesures=rec,geo=geo,jeu=jeu,culots=culots,stabilite=sg and round(sg,2),vitesse=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),pression=round(P,-1),p_min=round(P*(1-ep),-1),p_max=round(P*(1+ep),-1),pmax_cip=c['pmax'],p_bouche=round(n['p_bouche']/1e5),energie=round(.5*r.balle_gr*GR*v*v),brule=round(100*n['z']),remplissage=remp and round(remp),fiabilite=niv,ev=ev,ep=ep,alertes=al,
+    return dict(mesures=rec,geo=geo,jeu=jeu,culots=culots,stabilite=sg and round(sg,2),vitesse=round(v),v_min=round(v*(1-ev)),v_max=round(v*(1+ev)),pression=round(P,-1),p_min=round(P*(1-ep),-1),p_max=round(P*(1+ep),-1),pmax_cip=c['pmax'],pmax_saami=saami_bar(r.calibre),p_bouche=round(n['p_bouche']/1e5),energie=round(.5*r.balle_gr*GR*v*v),brule=round(100*n['z']),remplissage=remp and round(remp),fiabilite=niv,ev=ev,ep=ep,alertes=al,
       courbe=n['courbe'])
 class Charge(Recette): charge_g:float=Field(gt=0,lt=3000); unite:Literal['','g','gr']=''
 @app.post('/api/charge')
@@ -543,15 +555,16 @@ def api_charge(r:Charge):
     '''Controle pendant la saisie : bloque l'invraisemblable, signale le reste. Ne propose jamais de charge.'''
     ouvert(r.calibre); c=M['calibres'].get(r.calibre)
     if not c or r.poudre not in(POING['poudres'] if c.get('poing') else M['poudres']): raise HTTPException(422,'Calibre ou poudre inconnu.')
-    domaine(c,r.balle_gr,r.col_mm,r.balle_mm); non=lambda t,a='':dict(bloque=True,texte=t,aide=a,corrige='gr' if 'grains (gr) ?' in a else 'g' if 'grammes (g) ?' in a else None,simulation=None,alertes=[])
+    domaine(c,r.balle_gr,r.col_mm,r.balle_mm); sans=lambda t:dict(bloque=False,texte='',aide='',simulation=None,alertes=[dict(niveau='attention',texte=t)]); non=lambda t,a='':dict(bloque=True,texte=t,aide=a,corrige='gr' if 'grains (gr) ?' in a else 'g' if 'grammes (g) ?' in a else None,simulation=None,alertes=[])
     if (f:=saisie_absurde(c,r,r.unite)): return non(*f)
-    if c.get('poing'): return dict(bloque=False,texte='',aide='',simulation=None,alertes=[dict(niveau='attention',texte="Aucun calcul pour ce calibre : l'outil ne vérifie ni la pression ni la vitesse. Contrôle cette charge dans la table du fabricant de ta poudre.")])
+    if c.get('poing') and f'{r.calibre}|{r.poudre}' not in MP['couples']: return dict(bloque=False,texte='',aide='',simulation=None,alertes=[dict(niveau='attention',texte="Aucun calcul pour ce calibre avec cette poudre : l'outil ne vérifie ni la pression ni la vitesse. Contrôle cette charge dans la table du fabricant de ta poudre.")])
     trop=non(nz(c,f"Charge dangereuse : même en comptant la marge d'erreur, la pression calculée dépasse nettement le maximum C.I.P. ({c['pmax']:.0f} bar)."),"Vérifie la charge, l'unité et la poudre choisie.")
     try: z=simuler(Recette(**r.model_dump(exclude={'unite','arme_id','cartouche_id'})))
     except Refus as e:
         if e.detail==COINCE: return non(COINCE,"Vérifie la virgule et l'unité.")
         if 'ne tient pas' in e.detail and double_charge(SimpleNamespace(**epure(r.model_dump()))): return trop
         if 'ne tient pas' in e.detail: return dict(bloque=False,texte='',aide='',simulation=None,alertes=[dict(niveau='critique',texte="L'outil ne sait pas calculer une charge aussi comprimée. Contrôle-la dans la table du fabricant de ta poudre.")])
+        if c.get('poing'): return sans(e.detail)
         raise
     if c['pmax'] and z['p_min']>SURPRESSION*c['pmax']: return trop
     return dict(bloque=False,texte='',aide='',alertes=z['alertes'],simulation={k:z[k] for k in('vitesse','v_min','v_max','pression','p_min','p_max','pmax_cip','remplissage')})
