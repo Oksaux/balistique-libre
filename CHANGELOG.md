@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.18.3 (29/12/2026)
+
+- Armes de poing : le calcul est retiré en 10 mm Auto pour les poudres Accurate No. 5 et No. 9, faute d’assez de pressions mesurées pour le vérifier. Les autres calculs ne changent pas
+- Le script qui reconstruit le modèle du site fonctionne à nouveau
+
 ## 0.18.2 (29/12/2026)
 
 - Armes de poing : nouvel avertissement pour les balles en cuivre massif quand leur longueur n’est pas saisie. Elles sont souvent plus longues que l’estimation, et la vraie pression peut être plus haute que le calcul
