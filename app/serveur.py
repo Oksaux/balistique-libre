@@ -524,6 +524,7 @@ def simuler(r:Recette):
     elif pg and P>c['pmax']: al.append(dict(niveau='critique',texte=f"La pression calculée dépasse le maximum C.I.P. de {c['pmax']:g} bar."))
     if pg and pg['hors']: al.append(dict(niveau='critique' if pg['hors']<0 else 'attention',texte="Charge plus faible que toutes celles qui ont servi à vérifier le calcul : la balle peut rester dans le canon." if pg['hors']<0 else "Charge plus forte que toutes celles qui ont servi à vérifier le calcul : marge d'erreur élargie."))
     if pg and not pg['longueur']: al.append(dict(niveau='attention',texte="Longueur de balle estimée : mesure ta balle et note-la. Une balle plus longue s'enfonce plus et fait monter la pression."))
+    if pg and not pg['longueur'] and r.struct=='mono': al.append(dict(niveau='attention',texte="Balle en cuivre massif : elle est souvent plus longue que cette estimation. La vraie pression peut donc être plus haute que le calcul."))
     if pg and r.calibre=='38special': al.append(dict(niveau='attention',texte="Revolver : du gaz s'échappe entre le barillet et le canon. La vitesse réelle peut être nettement plus basse que le calcul."))
     if c['pmax'] and not pg and P*(1+ep)>c['pmax']: al.append(dict(niveau='critique',texte=nz(c,f"La pression pourrait dépasser le maximum C.I.P. de {c['pmax']:g} bar.")))
     if not c['pmax']: al.append(dict(niveau='attention',texte="Pression maximale C.I.P. inconnue de l'outil pour ce calibre : aucun contrôle de dépassement n'est fait."))

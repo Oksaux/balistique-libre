@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.18.2 (29/12/2026)
+
+- Armes de poing : nouvel avertissement pour les balles en cuivre massif quand leur longueur n’est pas saisie. Elles sont souvent plus longues que l’estimation, et la vraie pression peut être plus haute que le calcul
+
 ## 0.18.1 (29/12/2026)
 
 - Pages publiques complétées : armes de poing à l’essai et limites de pression européenne et américaine

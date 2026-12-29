@@ -1724,5 +1724,6 @@ window.EN=[
 ["La limite américaine (SAAMI) est plus haute : # bar. Une table américaine peut donc dépasser la limite européenne (C.I.P.) de # bar.", "The American limit (SAAMI) is higher: # bar. An American table can therefore exceed the European limit (C.I.P.) of # bar."],
 ["La limite américaine (SAAMI) est plus basse : # bar. Avec la marge d’erreur, la pression pourrait la dépasser.", "The American limit (SAAMI) is lower: # bar. With the margin of error, the pressure could exceed it."],
 ["{} : pression maximale C.I.P. # bar, limite américaine (SAAMI) # bar, longueur maximale # mm.", "{}: C.I.P. maximum pressure # bar, American limit (SAAMI) # bar, maximum length # mm."],
-["Institut américain des fabricants d’armes et de munitions : limites de pression américaines, normes Z299.3 (2022) et Z299.4 (2025).", "American institute of firearm and ammunition manufacturers: American pressure limits, standards Z299.3 (2022) and Z299.4 (2025)."]
+["Institut américain des fabricants d’armes et de munitions : limites de pression américaines, normes Z299.3 (2022) et Z299.4 (2025).", "American institute of firearm and ammunition manufacturers: American pressure limits, standards Z299.3 (2022) and Z299.4 (2025)."],
+["Balle en cuivre massif : elle est souvent plus longue que cette estimation. La vraie pression peut donc être plus haute que le calcul.", "Solid copper bullet: it is often longer than this estimate. The real pressure can therefore be higher than the calculation."]
 ];
