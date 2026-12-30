@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.25.1 (30/12/2026)
+
+- Correcteur : le réticule suit le grossissement
+- En FFP, le réticule grossit et rétrécit maintenant avec le grossissement, comme dans la lunette. En SFP, il garde sa taille et ce sont les contre-visées qui bougent. Un choix « Dessin » permet de revenir au zoom sur les contre-visées. Les valeurs calculées ne changent pas.
+
 ## 0.25.0 (30/12/2026)
 
 - Cibles, plus simple sur téléphone : tu remplis ta séance une seule fois, puis tu ajoutes une photo après chaque série. Tu peux modifier une séance ou lui ajouter une série plus tard.
