@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.27.2 (30/12/2026)
+
+- Liste d'armes : 70 modèles de plus (Sauer, Howa, CZ 600, Remington, Merkel, Steyr, armes de poing et armes anciennes), 187 en tout
+- Le formulaire prévient quand le pas de rayure ne vient pas du fabricant
+
 ## 0.27.1 (30/12/2026)
 
 - Liste d'armes : 30 modèles de plus (Aero Precision, Schmeisser, Smith & Wesson, armes de poing), 117 en tout
