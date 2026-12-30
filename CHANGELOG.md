@@ -2,6 +2,13 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.21.0 (30/12/2026)
+
+- Après une simulation, la charge, la longueur de cartouche et la balle se changent directement, sur le schéma ou dans les champs, avec des boutons − et + pour la charge. Le calcul se relance tout seul.
+- La cartouche enregistrée ne change pas pendant ces essais : une barre propose de la mettre à jour, d'enregistrer une nouvelle cartouche ou d'annuler.
+- Schéma : la charge et la poudre sont écrites dans l'étui.
+- Courbe de pression : les limites sont toujours visibles, même avec une charge faible. Si une limite européenne ou américaine n'est pas disponible pour un calibre, c'est écrit clairement.
+
 ## 0.20.0 (30/12/2026)
 
 - Huit poudres Lovex ajoutées : D073.4, D073.5, D073.6, S060, S062, S065 et S070 pour les carabines classiques, et D063 en .300 Blackout seulement. Le simulateur compte maintenant 91 poudres

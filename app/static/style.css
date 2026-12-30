@@ -72,3 +72,9 @@ button.lien{display:inline;width:auto;min-height:0;padding:0;border:0;background
 .txs h3{font-size:1rem;margin:16px 0 4px}.txs .wik{margin:0}.txs tbody th{font-weight:600}.txs .btl{display:inline-block}
 .txs .d td,.txs .d th{white-space:normal;vertical-align:top}
 .apercu{max-width:1208px;margin:16px auto 0;border:1px solid var(--s1)}.apercu h2,.apercu p{margin:0}.vitrine main{opacity:.55}@media(max-width:1240px){.apercu{margin:16px 16px 0}}
+/* Essai en cours : barre toujours visible ; boutons moins et plus de la charge */
+#ess{position:sticky;bottom:8px;z-index:3;margin:16px 0 0;border:1.5px solid var(--warn);box-shadow:0 4px 18px #0006}#ess[hidden]{display:none}#ess p:empty{display:none}.pm{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.pm button{padding:0;font-size:1.3rem;line-height:1}
+#f label:has(>.pm){grid-column:1/-1}#charge{appearance:textfield;-moz-appearance:textfield;text-align:center;font-size:1.15rem}#charge::-webkit-inner-spin-button,#charge::-webkit-outer-spin-button{appearance:none;margin:0}
+.sc .dp text{fill:#fff;stroke:var(--pou);font-size:18px;font-weight:600}.sc .dp .np{font-size:13px;font-weight:500;text-decoration:none}.sc .dp.cl:hover .hit,.sc .dp.cl:focus-visible .hit{fill:var(--pou);stroke:#fff}
+#f .pm button{grid-column:auto;min-width:0}
+.leg .abs::before{display:none}

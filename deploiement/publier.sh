@@ -3,8 +3,8 @@
 set -e; cd "$(dirname "$0")/.."; export PATH="$HOME/.local/bin:$PATH"; V=$(cat VERSION); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 python3 outils/version.py fichiers
 if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then echo "La version $V existe deja : lance d'abord outils/version.py"; exit 1; fi
-.venv/bin/python outils/tester_langue.py >"$T/l" 2>&1 & a=$!; .venv/bin/python -u outils/tester_comptes.py >"$T/c" 2>&1 & b=$!; .venv/bin/python -u outils/tester_ouvrier.py >"$T/o" 2>&1 & c=$!; .venv/bin/python -u outils/tester_paliers.py >"$T/p" 2>&1 & d=$!; python3 outils/tester_xero.py >"$T/x" 2>&1 & e=$!; .venv/bin/python outils/tester_grt.py >"$T/g" 2>&1 & g=$!
-ko=0; for p in $a $b $c $d $e $g; do wait $p || ko=1; done; tail -qn1 "$T/l" "$T/c" "$T/o" "$T/p" "$T/x" "$T/g"; [ $ko = 0 ] || { echo 'Un test echoue : rien n est publie'; grep -hE 'ECHEC|^KO|Chrome' "$T"/* || true; exit 1; }
+.venv/bin/python outils/tester_langue.py >"$T/l" 2>&1 & a=$!; .venv/bin/python -u outils/tester_comptes.py >"$T/c" 2>&1 & b=$!; .venv/bin/python -u outils/tester_ouvrier.py >"$T/o" 2>&1 & c=$!; .venv/bin/python -u outils/tester_paliers.py >"$T/p" 2>&1 & d=$!; python3 outils/tester_xero.py >"$T/x" 2>&1 & e=$!; .venv/bin/python outils/tester_grt.py >"$T/g" 2>&1 & g=$!; .venv/bin/python outils/tester_essai.py >"$T/s" 2>&1 & h=$!
+ko=0; for p in $a $b $c $d $e $g $h; do wait $p || ko=1; done; tail -qn1 "$T/l" "$T/c" "$T/o" "$T/p" "$T/x" "$T/g" "$T/s"; [ $ko = 0 ] || { echo 'Un test echoue : rien n est publie'; grep -hE 'ECHEC|^KO|Chrome' "$T"/* || true; exit 1; }
 git add -A; { echo "Version $V"; echo; python3 outils/version.py notes; [ -z "$SIGNATURE" ] || printf '\n%s\n' "$SIGNATURE"; } | git commit -q -F -
 git tag -a "v$V" -m "Version $V"; git push -q origin main "v$V"; python3 outils/version.py notes | gh release create "v$V" --verify-tag --prerelease --title "V$V beta" --notes-file -
 deploiement/deployer.sh
