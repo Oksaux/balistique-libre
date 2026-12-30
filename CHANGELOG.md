@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.28.0 (30/12/2026)
+
+- Points rouges pour pistolets et revolvers : 67 modèles courants, avec le point et le cercle dessinés à l'échelle
+- Le correcteur indique ce que le point couvre sur la cible et prévient si la hauteur semble trop grande pour un pistolet
+- Râtelier : pour une arme de poing, la liste montre d'abord les points rouges
+
 ## 0.27.2 (30/12/2026)
 
 - Liste d'armes : 70 modèles de plus (Sauer, Howa, CZ 600, Remington, Merkel, Steyr, armes de poing et armes anciennes), 187 en tout

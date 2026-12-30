@@ -16,7 +16,7 @@ import demandes,demo,retours
 from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil,paliers
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL,URL
-ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); MODELES=json.load(open(ICI/'armes_types.json')) if (ICI/'armes_types.json').exists() else []; DB=os.environ.get('FABRICANTS_DB')
+ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else [])+(json.load(open(ICI/'lunettes_points.json')) if (ICI/'lunettes_points.json').exists() else []); MODELES=json.load(open(ICI/'armes_types.json')) if (ICI/'armes_types.json').exists() else []; DB=os.environ.get('FABRICANTS_DB')
 # Limite americaine (SAAMI, psi) : affichage et avertissements ; la limite C.I.P. reste celle des controles
 _us=ICI/'saami.json'; SAAMI={k:v for k,v in (json.loads(_us.read_text()) if _us.exists() else {}).items() if k in M['calibres'] and not M['calibres'][k]['cip'].get('norme')}
 saami_bar=lambda k:round(SAAMI[k]*.0689476) if k in SAAMI else None
@@ -226,7 +226,7 @@ def etui_moins(i:int): return retire_membre('etuis',i)
 class Lunette(BaseModel):
     """Lunette ajoutee par un membre. gref : grossissement ou les graduations sont justes (second plan focal seulement)."""
     marque:str=Field('',max_length=40); nom:str=Field(min_length=1,max_length=80); gmin:float=Field(ge=1,le=100); gmax:float=Field(ge=1,le=100); plan:Literal['ffp','sfp']; gref:float|None=Field(None,ge=1,le=100)
-    unite:Literal['mrad','moa']; clic:float=Field(ge=.01,le=2); ret_nom:str=Field('',max_length=60); ret_unite:Literal['mrad','moa']='mrad'; ret_forme:Literal['croix','sapin','fer','grille','points','simple']='croix'
+    unite:Literal['mrad','moa']; clic:float=Field(ge=.01,le=5); ret_nom:str=Field('',max_length=60); ret_unite:Literal['mrad','moa']='mrad'; ret_forme:Literal['croix','sapin','fer','grille','points','simple','point','cercle']='croix'
     ret_pas:float=Field(.5,ge=.1,le=10); ret_bas:float=Field(10,ge=1,le=120); partage:bool=False
 def lunette_valide(a,sauf=None):
     a.nom=a.nom.strip(); a.marque=a.marque.strip(); a.ret_nom=a.ret_nom.strip()
