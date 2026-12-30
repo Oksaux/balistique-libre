@@ -3,7 +3,7 @@
 usage : calibrer_poing.py essai          validation : balles jamais vues, avec et sans les nouvelles donnees (aucun fichier du site modifie)
         calibrer_poing.py ecrit          cale sur tout et ecrit app/modele_poing.json"""
 from valider_poing import *
-OUVERTS=('9luger','10auto','9br','45auto','38special'); BANNIES={'trailboss'}; FERMES={('10auto','a5'),('10auto','a9')}      # FERMES : moins de 8 pressions sures, celles des charges de depart semblent calculees et non mesurees (29/12/2026)
+OUVERTS=('9luger','10auto','9br','45auto','38special','44mag'); BANNIES={'trailboss'}; FERMES={('10auto','a5'),('10auto','a9'),('44mag','rs20')}      # FERMES : moins de 8 pressions sures, celles des charges de depart semblent calculees et non mesurees (29/12/2026)
 CAP={v[0]:v[1] for v in NOMS.values()}
 def struct(t):
     t=(t or '').upper().replace('XTP','')
@@ -74,5 +74,5 @@ if __name__=='__main__':
                 h=haut(w); ty=float(np.median(np.abs([x[10] for x in w])))
                 if k in BANNIES or (c,k) in FERMES or len(w)<8 or b<4 or h>.45 or ty>.15: refus.append((c,p,len(w),b,round(h,2),round(ty,2))); continue
                 o+=[x for x in n if x['src']=='banc' and x['cal']==c and x['pou']==k]; ch=[x['m']/x['V0'] for x in o]; C[f'{c}|{p}']=dict(k=k,ep=round(max(.25,ec,h),2),n=len(o),balles=b,dens=[round(.9*min(ch),1),round(1.1*max(ch),1)],gr=[min(x['gr'] for x in o),max(x['gr'] for x in o)])      # .25 : ecart vu d'un laboratoire a l'autre
-        G=dict(G=F['G'],ouverts={c:dict(cap=CAP[c],C=F['C'][c],ev=ev) for c,ev in zip(OUVERTS,(.09,.09,.12,.12,.22))},vivacite=F['A'],Q=EN,couples=C,reste=Z)      # ev : couvre 9 vitesses sur 10, vraies armes et tables
+        G=dict(G=F['G'],ouverts={c:dict(cap=CAP[c],C=F['C'][c],ev=ev) for c,ev in zip(OUVERTS,(.09,.09,.12,.12,.22,.15))},vivacite=F['A'],Q=EN,couples=C,reste=Z)      # ev : couvre 9 vitesses sur 10, vraies armes et tables
         (R/'app/modele_poing.json').write_text(json.dumps(G,ensure_ascii=False,indent=1)); print(len(C),'couples ouverts',dict(collections.Counter(k.split('|')[0] for k in C)),f'{time.time()-t:.0f} s'); [print('  ouvert',k,v) for k,v in C.items()]; [print('  refuse',*r) for r in refus]

@@ -27,6 +27,7 @@ def poudres_poing(k): return [x.split('|',1)[1] for x in MP['couples'] if x.spli
 SANS_CALCUL="Pas de calcul de pression ni de vitesse pour ce calibre d'arme de poing : suis la table du fabricant de ta poudre."
 SANS_POUDRE="Pas de calcul avec cette poudre dans ce calibre d'arme de poing : pas assez de pressions mesurées pour le vérifier. Suis la table du fabricant de ta poudre."
 CANON_POING=(60,330)
+CARABINE_POING={('44mag','a7'):510,('44mag','a9'):510}      # vitesses Sierra en canon de 406 mm : 1,5 % d'ecart typique (30/12/2026)
 CANON_MIN=dict(fusil=180,poing=40)
 VERSION=hashlib.sha256(b''.join(Path(p).read_bytes() for p in(moteur.__file__,__file__,ICI/'modele.json',ICI/'poing.json',ICI/'modele_poing.json') if Path(p).exists())).hexdigest()[:16]
 CHAMPS=('calibre','poudre','balle_gr','charge_g','canon_mm','col_mm','balle_mm','culot','cul_mm','cul_petit_mm','etui_gr','etui_mm','struct')   # seules donnees transmises
@@ -90,7 +91,10 @@ def prepare_poing(r,c,tient=True):
     o=MP['ouverts'].get(r.calibre); q=MP['couples'].get(f'{r.calibre}|{r.poudre}')
     if not o: raise Refus(SANS_CALCUL)
     if not q: raise Refus(SANS_POUDRE)
-    if not CANON_POING[0]<=r.canon_mm<=CANON_POING[1]: raise Refus('Calcul vérifié pour des canons de 60 à 330 mm seulement dans les calibres d’arme de poing.')
+    if r.calibre=='44mag' and CANON_POING[1]<r.canon_mm and (r.calibre,q['k']) not in CARABINE_POING: raise Refus('En .44 Magnum, calcul en carabine vérifié avec Accurate No. 7 et No. 9 seulement. Avec cette poudre, le canon doit faire 330 mm au plus.')
+    if (r.calibre,q['k']) in CARABINE_POING and r.canon_mm>CANON_POING[1]:
+        if r.canon_mm>CARABINE_POING[r.calibre,q['k']]: raise Refus('En .44 Magnum, calcul vérifié pour des canons de 60 à 510 mm seulement.')
+    elif not CANON_POING[0]<=r.canon_mm<=CANON_POING[1]: raise Refus('Calcul vérifié pour des canons de 60 à 330 mm seulement dans les calibres d’arme de poing.')
     domaine(c,r.balle_gr,r.col_mm,r.balle_mm); a,b=q['gr']
     if not .95*a<=r.balle_gr<=1.05*b: raise Refus(f"Pas de calcul avec cette poudre pour ce poids de balle : il n'est vérifié que de {a:g} à {b:g} gr dans ce calibre d'arme de poing.")
     if r.etui_mm and abs(r.etui_mm-c['L3'])>2: raise Refus(nz(c,f"Longueur d'étui trop éloignée du maximum C.I.P. ({c['L3']} mm)."))

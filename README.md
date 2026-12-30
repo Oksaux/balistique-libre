@@ -1,6 +1,6 @@
 # Balistique libre
 
-Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.29.1 beta.
+Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : https://balistique-libre.fr (démo sans inscription). Version 0.30.0 beta.
 
 *A free interior ballistics simulator for reloaders. The site is available in French and English; the code and comments are in French.*
 
@@ -18,7 +18,7 @@ Simulateur de balistique pour le rechargement, gratuit et bénévole. Site : htt
 - Import des charges de Gordon's Reloading Tool (.grtload) : calibre, balle, étui, longueur, poudre et charge, à relire avant d'enregistrer
 - Développement de charge : balles et poudres classées selon l'arme, la distance et l'usage, charge indicative, paliers tirés de la table du fabricant
 - Correcteur de lunette (mrad, MOA, clics), contre-visées dessinées sur un réticule générique, plans de mesure en PDF
-- Armes de poing : fiches et carnet ; calcul à l'essai pour 9 x 19, 9 mm court, 10 mm Auto, 45 ACP et 38 Special, avec certaines poudres seulement
+- Armes de poing : fiches et carnet ; calcul à l'essai pour 9 x 19, 9 mm court, 10 mm Auto, 45 ACP, 38 Special et 44 Magnum, avec certaines poudres seulement
 - Limites de pression européenne (C.I.P.) et américaine (SAAMI) sur le graphique
 
 ## Ce que contient ce dépôt

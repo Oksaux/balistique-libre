@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.30.0 (30/12/2026)
+
+- Calcul à l'essai en .44 Magnum : huit poudres en revolver, dont Accurate No. 7 et No. 9 aussi en carabine
+- Page de vérification : résultats du .44 Magnum
+
 ## 0.29.1 (30/12/2026)
 
 - Armes de poing : avertissement et marge élargie quand une balle chemisée ou en cuivre est lente, surtout en .38 Special où la vitesse calculée est souvent trop haute
