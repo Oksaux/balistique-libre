@@ -1753,5 +1753,13 @@ window.EN=[
 ["non disponible", "not available"],
 ["L’outil n’a pas de limite américaine (SAAMI) pour ce calibre : seule la limite européenne (C.I.P.) est tracée.", "The tool has no American limit (SAAMI) for this caliber: only the European limit (C.I.P.) is drawn."],
 ["En Europe, c’est elle qu’il faut respecter.", "In Europe, this is the one to respect."],
-["L’outil n’a pas de limite européenne (C.I.P.) pour ce calibre : seule la limite américaine (SAAMI) est tracée.", "The tool has no European limit (C.I.P.) for this caliber: only the American limit (SAAMI) is drawn."]
+["L’outil n’a pas de limite européenne (C.I.P.) pour ce calibre : seule la limite américaine (SAAMI) est tracée.", "The tool has no European limit (C.I.P.) for this caliber: only the American limit (SAAMI) is drawn."],
+["Au-dessus de 100 % : poudre comprimée", "Above 100%: compressed powder"],
+["Place occupée par la poudre sous la balle", "Space taken by the powder below the bullet"],
+["Fiabilité", "Reliability"],
+["En bleu : touche une valeur pour la modifier.", "In blue: tap a value to change it."],
+["En italique : maximum C.I.P., à remplacer par ta mesure.", "In italics: C.I.P. maximum, to be replaced by your measurement."],
+["En italique : maximum SAAMI, à remplacer par ta mesure.", "In italics: SAAMI maximum, to be replaced by your measurement."],
+["En italique : maximum, à remplacer par ta mesure.", "In italics: maximum, to be replaced by your measurement."],
+["En gris : non modifiable.", "In gray: cannot be changed."]
 ];

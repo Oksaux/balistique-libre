@@ -75,6 +75,9 @@ button.lien{display:inline;width:auto;min-height:0;padding:0;border:0;background
 /* Essai en cours : barre toujours visible ; boutons moins et plus de la charge */
 #ess{position:sticky;bottom:8px;z-index:3;margin:16px 0 0;border:1.5px solid var(--warn);box-shadow:0 4px 18px #0006}#ess[hidden]{display:none}#ess p:empty{display:none}.pm{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.pm button{padding:0;font-size:1.3rem;line-height:1}
 #f label:has(>.pm){grid-column:1/-1}#charge{appearance:textfield;-moz-appearance:textfield;text-align:center;font-size:1.15rem}#charge::-webkit-inner-spin-button,#charge::-webkit-outer-spin-button{appearance:none;margin:0}
-.sc .dp text{fill:#fff;stroke:var(--pou);font-size:18px;font-weight:600}.sc .dp .np{font-size:13px;font-weight:500;text-decoration:none}.sc .dp.cl:hover .hit,.sc .dp.cl:focus-visible .hit{fill:var(--pou);stroke:#fff}
+.sc .dp text{fill:#fff;stroke:var(--pou);font-size:18px;font-weight:600}.sc .dp .np{font-size:13px;font-weight:500;text-decoration:none}.sc .cl text,.sc .cl.s2 text{fill:var(--s1);font-weight:600}.sc .cl.s2 text{font-style:italic;font-weight:500}.sc .cl.xx text{fill:var(--crit)}.sc text{font-weight:400}.val{color:var(--s1)}.dep .val{color:var(--crit)}
+.sc .dp.cl .hit{fill:var(--fond);stroke:var(--s1)}.sc .dp.cl:hover .hit,.sc .dp.cl:focus-visible .hit{fill:var(--grid)}.sc .dp.cl text{stroke:none}.sc .dp.cl .np{fill:#fff;font-weight:500}
 #f .pm button{grid-column:auto;min-width:0}
 .leg .abs::before{display:none}
+#res .tuiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.tuiles .trop :is(b,small){color:var(--crit)}
+@media(max-width:700px){#res .tuiles{grid-template-columns:1fr 1fr}#res .tuiles b{font-size:1.9rem}}

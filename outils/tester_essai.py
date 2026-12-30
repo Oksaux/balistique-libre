@@ -4,15 +4,15 @@ Usage : .venv/bin/python outils/tester_essai.py [dossier ou ranger des captures]
 import http.server,json,os,pathlib,shutil,socket,subprocess,sys,tempfile,threading,time,urllib.error,urllib.request as u
 R=pathlib.Path(__file__).resolve().parent.parent; CAP=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else None
 JS='''<script>if(!location.hash.startsWith('#cap'))(async()=>{const o={},q=i=>document.getElementById(i),w=t=>new Promise(r=>setTimeout(r,t)),pret=async()=>{await w(500);for(let i=0;i<60;i++){await w(100);if(!q('res').hidden||q('err').textContent)break}await w(400)},
-etat=()=>({charge:q('charge').value,col:q('col').value,barre:!q('ess').hidden,texte:q('esst').textContent,v:+q('v').textContent.replace(/\\D/g,''),nom:carteBase()?.nom,enr:carteBase()?.charge_g,n:cartes.length,err:q('err').textContent,erb:q('esse').textContent,sch:q('schd').textContent,sim:dernQ?.charge_g});
+etat=()=>({charge:q('charge').value,col:q('col').value,barre:!q('ess').hidden,texte:q('esst').textContent,v:+q('v').textContent.replace(/\\D/g,''),nom:carteBase()?.nom,enr:carteBase()?.charge_g,n:cartes.length,err:q('err').textContent,erb:q('esse').textContent,sch:q('schd').textContent,sim:dernQ?.charge_g,rem:q('remv').textContent,remn:q('remn').textContent,rouge:getComputedStyle(q('remv')).color!=getComputedStyle(q('p')).color});
 try{for(let i=0;i<80&&!(typeof O!='undefined'&&O?.calibres&&q('kgt').onclick);i++)await w(100);await w(300);
-q('arme').value=[...q('arme').options].at(-1).value;applique();q('carte').value=[...q('carte').options].find(x=>x.text.startsWith('Essai')).value;q('carte').onchange();await pret();o.debut={...etat(),cases:['chm','charge','chp'].map(i=>{const r=q(i).getBoundingClientRect();return[r.top,r.width]}),verrou:[q('charge').disabled,q('col').disabled,q('poudre').disabled]};
+q('arme').value=[...q('arme').options].at(-1).value;applique();q('carte').value=[...q('carte').options].find(x=>x.text.startsWith('Essai')).value;q('carte').onchange();await pret();o.debut={...etat(),bleu:(()=>{const g=[...document.querySelectorAll('#schd g')].filter(e=>e.querySelector(':scope>text:not(.np)')),c=e=>getComputedStyle(e.querySelector('text:not(.np)')).fill,A=new Set(g.filter(e=>e.matches('.cl')).map(c)),B=new Set(g.filter(e=>!e.matches('.cl')).map(c));return[A.size,B.size,[...A].some(x=>B.has(x))]})(),legende:q('schn').textContent,cases:['chm','charge','chp'].map(i=>{const r=q(i).getBoundingClientRect();return[r.top,r.width]}),verrou:[q('charge').disabled,q('col').disabled,q('poudre').disabled]};
 graphe(q('gp'),dern.courbe.x,dern.courbe.p.map(p=>p/5),dern.ep,'bar',limites(dernQ.calibre),dern.courbe.v,dern.vitesse);o.limites=[...document.querySelectorAll('#gp line.cip,#gp line.saa')].map(l=>+l.getAttribute('y1'));
 for(let i=0;i<3;i++)q('chm').click();await pret();o.moins=etat();
 q('sn').value='x';q('sf').requestSubmit();await w(200);o.sauve=q('sm').textContent;
 q('essa').click();await pret();o.annule=etat();
 [...document.querySelectorAll('#schd .cl')].find(e=>/N140/.test(e.textContent)).onclick();await w(150);o.saisie=q('ced').open;q('cev').value='2,65';q('cef').requestSubmit();await pret();o.schema=etat();
-q('charge').value='25';q('charge').dispatchEvent(new Event('change',{bubbles:true}));await pret();q('essm').click();await w(900);o.folle=etat();
+q('charge').value='2.9';q('charge').dispatchEvent(new Event('change',{bubbles:true}));await pret();o.plein=etat();q('charge').value='25';q('charge').dispatchEvent(new Event('change',{bubbles:true}));await pret();q('essm').click();await w(900);o.folle=etat();
 q('charge').value='2.6';q('charge').dispatchEvent(new Event('change',{bubbles:true}));await pret();q('essn').click();await w(500);await pret();o.copie=etat();
 q('chp').click();await pret();q('essm').click();await w(500);await pret();o.maj=etat();
 q('charge').value='2.5';q('charge').dispatchEvent(new Event('change',{bubbles:true}));q('f').requestSubmit();await pret();o.simuler=etat();
@@ -74,6 +74,7 @@ v('charge et longueur libres, poudre verrouillee, pas de barre',lambda:D('debut'
 v('schema : charge et poudre affichees',lambda:'Vihtavuori N1402,7 g' in D('debut')['sch'])
 v('case de charge large, entre moins et plus',lambda:(lambda c:c[1][1]>=120 and len({round(x[0]) for x in c})==1)(D('debut')['cases']))
 v('limites de pression visibles meme avec une pression tres basse',lambda:len(o['limites'])==2 and all(20<y<222 for y in o['limites']))
+v('schema : une couleur pour le modifiable, une autre pour le reste',lambda:D('debut')['bleu']==[1,1,False] and 'In blue' in o2['debut']['legende'] and 'italics' in o2['debut']['legende'] and 'gray' in o2['debut']['legende'])
 v('moins trois fois : calcul a 2,67 g, vitesse plus basse, cartouche intacte',lambda:D('moins')['sim']==2.67 and D('moins')['v']<D('debut')['v'] and D('moins')['enr']==2.7 and D('moins')['barre'] and '2,7 → 2,67 g' in D('moins')['texte'])
 v('un essai ne se sauvegarde pas comme simulation de la cartouche',lambda:'essai' in o['sauve'])
 v('annuler : tout revient',lambda:D('annule')['charge']=='2.7' and not D('annule')['barre'] and D('annule')['v']==D('debut')['v'])
@@ -87,6 +88,7 @@ v('cote d etui : enregistree sans perdre ni enregistrer l essai',lambda:D('etui'
 v('deux limites : legende complete',lambda:o['normal']['n']==2 and 'disponible' not in o['normal']['lie']+o['normal']['lia'])
 v('limite absente : dite clairement',lambda:o['l75x55swiss']['n']==1 and 'non disponible' in o['l75x55swiss']['lia'] and 'pas de limite américaine' in o['l75x55swiss']['note'] and o['l86blk']['n']==1 and 'non disponible' in o['l86blk']['lie'] and 'pas de limite européenne' in o['l86blk']['note'])
 v('limite absente : en anglais',lambda:'not available' in o2['l75x55swiss']['lia'] and o2['l75x55swiss']['note'].endswith('to respect.') and 'no European limit' in o2['l86blk']['note'])
+v('remplissage : normal sous 100 %, rouge au-dessus',lambda:'%' in D('debut')['rem'] and not D('debut')['rouge'] and int(D('plein')['rem'].split()[0])>100 and D('plein')['rouge'] and 'comprimée' in D('plein')['remn'] and 'compressed' in o2['plein']['remn'])
 v('changer de cartouche abandonne l essai',lambda:not D('libre')['barre'])
 v('base : deux cartouches justes',lambda:sorted(x['charge_g'] for x in K)==[2.61,2.7])
 v('anglais : rien d oublie',lambda:o2['moins']['barre'] and 'Unsaved trial' in o2['moins']['texte'] and all(t in o2['cotes']['texte'] for t in('overall length 71 → 70.5 mm','bullet length 30.9 → 31 mm','bullet 168 → 167 gr')) and not [x for x in o2['manque'] if any(t in x for t in('ssai ','→','Relance'))and not x.startswith('Essai 2,')])

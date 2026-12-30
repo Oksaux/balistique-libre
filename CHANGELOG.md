@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.22.0 (30/12/2026)
+
+- Le remplissage de l'étui a sa propre case, à côté de la pression et de l'énergie. Il passe en rouge au-dessus de 100 % : poudre comprimée.
+- Schéma : tout ce qui se modifie est en bleu, le reste est en gris. En italique, les maximums C.I.P. à remplacer par tes mesures.
+
 ## 0.21.0 (30/12/2026)
 
 - Après une simulation, la charge, la longueur de cartouche et la balle se changent directement, sur le schéma ou dans les champs, avec des boutons − et + pour la charge. Le calcul se relance tout seul.
