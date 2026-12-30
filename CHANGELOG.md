@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.24.1 (30/12/2026)
+
+- Cibles : les trous proches ou collés sont mieux séparés dans le noir, et les reflets ne créent plus de faux impacts.
+- Cibles : quand plusieurs séries sont tirées sur la même cible, la photo est comparée à la bonne série. Si tu as déjà enregistré des séries, vérifie-les.
+
 ## 0.24.0 (30/12/2026)
 
 - Les inscriptions sont ouvertes à tous : plus besoin d'invitation pour créer un compte gratuit.

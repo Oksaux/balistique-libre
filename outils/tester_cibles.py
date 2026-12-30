@@ -23,7 +23,7 @@ def fabrique(imp,graine,penche=(.0,.0),ombre=0,tourne=0,taille=(1500,2000)):
     if ombre: m=m*(1-ombre*np.linspace(0,1,w))[None,:,None]
     m=m+np.random.default_rng(graine).normal(0,3,m.shape); f=io.BytesIO(); Image.fromarray(m.clip(0,255).astype('uint8')).save(f,'JPEG',quality=88); return f.getvalue()
 S1=[(-.62,.2),(1.7,-2.0),(5.9,-2.45),(5.2,4.7),(-1.75,-.75)]; S2=[(.95,.1),(2.9,-2.1),(4,3.4),(-1.4,-3.3),(-3.0,5.0)]
-F={'s1.jpg':fabrique(S1,1,(.04,-.05),.15,3),'s2.jpg':fabrique(S1+S2,2,(-.05,.04),.25,-2),'autre.jpg':fabrique([(-6.2,-3.1),(2.2,1.4),(0.1,-2.05),(7.6,-1.2)],3,(0,.07),0,0),'chiffres.jpg':fabrique([(3.55,.05),(-2.5,-.05),(.05,1.5),(-.1,-5.4)],6,(.03,-.04),.1,2),'vierge.jpg':fabrique([],4,(.03,.03),.2,1)}
+F={'s1.jpg':fabrique(S1,1,(.04,-.05),.15,3),'s2.jpg':fabrique(S1+S2,2,(-.05,.04),.25,-2),'autre.jpg':fabrique([(-6.2,-3.1),(2.2,1.4),(0.1,-2.05),(7.6,-1.2)],3,(0,.07),0,0),'chiffres.jpg':fabrique([(3.55,.05),(-2.5,-.05),(.05,1.5),(-.1,-5.4)],6,(.03,-.04),.1,2),'colles.jpg':fabrique(S1+S2+[(-1.45,-.95),(.75,-.25),(2.6,-2.3)],7,(.02,-.03),.15,1),'vierge.jpg':fabrique([],4,(.03,.03),.2,1)}
 f=io.BytesIO(); Image.fromarray(np.random.default_rng(5).integers(60,200,(900,700,3)).astype('uint8')).save(f,'JPEG'); F['rien.jpg']=f.getvalue(); F['faux.jpg']=b'pas une image'; VR=[pathlib.Path(x) for x in a]
 for i,x in enumerate(VR): F[f'vraie{i}.jpg']=x.read_bytes()
 JS='''(async()=>{const NV=%d,o={},q=i=>document.getElementById(i),w=t=>new Promise(r=>setTimeout(r,t)),lis=async n=>{const t=performance.now();await photo(new File([await(await fetch('/'+n)).blob()],n,{type:'image/jpeg'}));return{err:q('err').textContent,et:q('et').textContent,I:I.map(x=>({x:x.x,y:x.y,v:!!x.vieux,p:pointsImpact(x,balle())})),to:q('to').textContent,de:q('de').textContent,gr:q('gr').textContent,li:q('li').textContent,sd:q('sd').value,ms:Math.round(performance.now()-t),e:TP?.err}},garde=async()=>{q('f').requestSubmit();for(let i=0;i<60&&!q('zo').hidden;i++)await w(50);await w(150);return q('fe').textContent};
@@ -33,9 +33,9 @@ if(location.hash=='#cap'){await lis(NV?'vraie0.jpg':'s1.jpg');await garde();awai
 o.rien=await lis('rien.jpg');o.faux=await lis('faux.jpg');o.vierge=await lis('vierge.jpg');o.chiffres=await lis('chiffres.jpg');o.s1=await lis('s1.jpg');q('ar').value='<img src=x>';q('di').value='25';o.g1=await garde();o.s2=await lis('s2.jpg');
 const c=q('cv'),r=c.getBoundingClientRect(),P=(t,x,y)=>c.dispatchEvent(new PointerEvent(t,{clientX:r.left+(x+10.2)/20.4*r.width,clientY:r.top+(y+10.2)/20.4*r.height,pointerId:1,bubbles:true})),n=I.length;c.setPointerCapture=()=>{};
 {const b=c.getBoundingClientRect();r.x=b.x;r.y=b.y}const tape=(x,y)=>{P('pointerdown',x,y);P('pointerup',x,y)};tape(-7,-7);o.plus=I.length-n;P('pointerdown',-7,-7);P('pointermove',-6,-7);P('pointerup',-6,-7);o.glisse=[I.at(-1).x,I.at(-1).y];q('ch').click();o.gris=I.at(-1).vieux;q('su').click();o.moins=I.length-n;
-o.g2=await garde();o.autre=await lis('autre.jpg');o.cartes=document.querySelectorAll('#mes article').length;o.img=document.querySelectorAll('#mes img').length;o.courbe=!q('fp').hidden;
+o.g2=await garde();o.colles=await lis('colles.jpg');o.autre=await lis('autre.jpg');o.cartes=document.querySelectorAll('#mes article').length;o.img=document.querySelectorAll('#mes img').length;o.courbe=!q('fp').hidden;
 document.querySelector('#mes article button').click();o.modif={n:serie().length,to:q('to').textContent,img:!!img};q('no').value='corrige';await garde();
-o.vraies=[];for(let i=0;i<NV;i++){o.vraies.push(await lis(`vraie${i}.jpg`));await garde()}o.manque=[...MANQUE]}catch(e){o.erreur=String(e.stack)}await fetch('/resultat',{method:'POST',body:JSON.stringify(o)})})()'''%len(VR)
+o.vraies=[];o.K=S.slice();if(NV)for(const s of S)await api('DELETE','api/cibles/'+s.id);await charge();for(let i=0;i<NV;i++){o.vraies.push(await lis(`vraie${i}.jpg`));await garde()}o.manque=[...MANQUE]}catch(e){o.erreur=String(e.stack)}await fetch('/resultat',{method:'POST',body:JSON.stringify(o)})})()'''%len(VR)
 ch=shutil.which('google-chrome') or shutil.which('chromium')
 if not ch: sys.exit('Chrome introuvable : lecture de cibles non testee')
 def port():
@@ -76,7 +76,7 @@ def essai(langue):
                 S.shutdown(); return {},[]
             lancer=lambda x:subprocess.Popen([*base,'--user-data-dir='+T+'/c','--remote-debugging-port=0',x],stderr=subprocess.DEVNULL)
             if langue=='en': c=lancer(A+'theme.js'); time.sleep(1.5); c.terminate(); c.wait(10)
-            c=lancer(A+'cibles.html'); ok=fin.wait(80); c.terminate(); c.wait(10); S.shutdown(); K=json.loads(va('GET','/api/cibles')[2]); res['refus']=[va('POST','/api/cibles',json.dumps(dict(date=d,balle_mm=b,impacts=i)).encode())[0] for d,b,i in(('2026-01-02',9,[]),('2026-01-02',40,[dict(x=0,y=0)]),('2999-01-01',9,[dict(x=0,y=0)]),('2026-01-02',9,[dict(x=99,y=0)]),('2026-01-02',9,[dict(x=0,y=0)]*61))]
+            c=lancer(A+'cibles.html'); ok=fin.wait(80); c.terminate(); c.wait(10); S.shutdown(); K=json.loads(va('GET','/api/cibles')[2]); K=res.pop('K',K); res['refus']=[va('POST','/api/cibles',json.dumps(dict(date=d,balle_mm=b,impacts=i)).encode())[0] for d,b,i in(('2026-01-02',9,[]),('2026-01-02',40,[dict(x=0,y=0)]),('2999-01-01',9,[dict(x=0,y=0)]),('2026-01-02',9,[dict(x=99,y=0)]),('2026-01-02',9,[dict(x=0,y=0)]*61))]
         finally: s.terminate(); s.wait(10)
     if not ok: sys.exit('Chrome n’a rien rendu')
     return res,K
@@ -96,6 +96,7 @@ v('cible vierge : aucun impact invente',lambda:o['vierge']['I']==[] and not o['v
 v('trous sur les chiffres 7, 8, 9 et 5',lambda:juste(o['chiffres']['I'],[(3.55,.05),(-2.5,-.05),(.05,1.5),(-.1,-5.4)],.2))
 v('serie 1 : cinq impacts a leur place',lambda:juste(o['s1']['I'],S1)); v('serie 1 : points',lambda:o['s1']['to']==f"{sum(pts(*q) for q in S1)} / 50")
 v('serie 2 : dix impacts, cinq deja comptes',lambda:juste(o['s2']['I'],S1+S2) and juste([q for q in o['s2']['I'] if not q['v']],S2)); v('serie 2 : cible precedente reconnue, points de la serie seule',lambda:o['s2']['sd'] and o['s2']['to']==f"{sum(pts(*q) for q in S2)} / 50")
+v('trous colles a des impacts deja comptes : trois neufs, a leur place',lambda:juste([q for q in o['colles']['I'] if not q['v']],[(-1.45,-.95),(.75,-.25),(2.6,-2.3)],.22))
 v('autre cible : pas confondue',lambda:o['autre']['sd']=='' and len([q for q in o['autre']['I'] if not q['v']])==4)
 v('au doigt : ajouter, glisser, changer de serie, supprimer',lambda:o['plus']==1 and abs(o['glisse'][0]+6)<.1 and abs(o['glisse'][1]+7)<.1 and o['gris'] and o['moins']==0)
 v('enregistre : deux series, anciens gardes, nom sans danger',lambda:o['g1']==o['g2']=='' and [len(x['impacts']) for x in K][:2]==[5,5] and [len(x['anciens']) for x in K][:2]==[0,5] and o['cartes']==2 and o['img']==0 and o['courbe'])

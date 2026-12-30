@@ -1,5 +1,5 @@
 // Lecture d'une photo de cible, sur l'appareil. Unite : 1 = largeur d'une zone (10 : rayon 1 ; visuel noir, zones 7 a 10 : rayon 4 ; zone 1 : rayon 10).
-// 1. trouve le visuel noir ; 2. redresse la photo avec les dix cercles ; 3. la tourne avec les chiffres ; 4. garde les taches pleines de la taille d'une balle.
+// 1. trouve le visuel noir ; 2. redresse la photo avec les dix cercles ; 3. la tourne avec les chiffres ; 4. cherche les taches sombres sur le papier et les bords dechires dans le noir.
 const IMP=(()=>{const N=48,L=10.2,T=Math.round(2*L*N)+1,med=a=>{const b=Float64Array.from(a).sort(),n=b.length;return n?(b[n>>1]+b[(n-1)>>1])/2:NaN},pause=()=>new Promise(r=>setTimeout(r));
 const pt=(p,X,Y)=>{const d=p[6]*X+p[7]*Y+1;return[(p[0]*X+p[1]*Y+p[2])/d,(p[3]*X+p[4]*Y+p[5])/d]};
 function gris(d,w,h){const g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=(d[4*i]+d[4*i+1]+d[4*i+2])/3;return g}
@@ -27,23 +27,42 @@ const ray=(()=>{let r=null;return()=>{if(r)return r;r=new Float32Array(T*T);for(
 function fond(g){const d=ray(),ns=24,nr=83,C=new Uint16Array(T*T),l=new Uint32Array(nr*ns+1);for(let j=0,k=0;j<T;j++)for(let i=0;i<T;i++,k++){C[k]=Math.min(nr-1,d[k]*8|0)*ns+((Math.atan2(j/N-L,i/N-L)+Math.PI)/(2*Math.PI)*ns|0)%ns;l[C[k]+1]++}for(let k=0;k<nr*ns;k++)l[k+1]+=l[k];const v=new Float32Array(T*T),pos=l.slice();for(let k=0;k<v.length;k++)v[pos[C[k]]++]=g[k];const m=[];for(let k=0;k<nr*ns;k++){const s=v.subarray(l[k],l[k+1]).sort();m.push(s.length?s[s.length>>1]:NaN)}
 const f=m.map((_,k)=>{const r=k/ns|0,s=k%ns;return med([-2,-1,0,1,2].map(e=>m[r*ns+(s+e+ns)%ns]).filter(x=>x==x))}),o=new Float32Array(T*T);for(let k=0;k<o.length;k++)o[k]=f[C[k]];return o}
 function filtre(A,n,max,inv){let a=A;const g=inv?n-1-(n>>1):n>>1;for(const pas of[1,T]){const b=new Float32Array(T*T);for(let j=0;j<T;j++)for(let i=0;i<T;i++){const u=pas==1?i:j,k=j*T+i;let m=max?-1e9:1e9;for(let e=-g;e<n-g;e++){const q=u+e;if(q<0||q>=T)continue;const v=a[k+e*pas];if(max?v>m:v<m)m=v}b[k]=m}a=b}return a}
-const ouvre=(A,n)=>filtre(filtre(A,n,false),n,true,true),ferme=(A,n)=>filtre(filtre(A,n,true),n,false,true);
+const ouvre=(A,n)=>filtre(filtre(A,n,false),n,true,true);
 function flou(A,s){const n=Math.ceil(3*s),k=[];let t=0;for(let i=-n;i<=n;i++){k.push(Math.exp(-.5*(i/s)**2));t+=k.at(-1)}let a=A;for(const pas of[1,T]){const b=new Float32Array(T*T);for(let j=0;j<T;j++)for(let i=0;i<T;i++){const u=pas==1?i:j;let v=0;for(let e=-n;e<=n;e++){const q=Math.max(0,Math.min(T-1,u+e));v+=k[e+n]*a[j*T+i+(q-u)*pas]}b[j*T+i]=v/t}a=b}return a}
 // Les chiffres sont sur les quatre axes : angle ou l'encre y est la plus forte
 function rotation(E){const d=ray();let best=[-1,0];for(let a=-15;a<=15;a+=.5){let q=0;for(let t=0;t<4;t++){const an=(a+90*t)*Math.PI/180,c=Math.cos(an),s=Math.sin(an);for(let k=4;k<10;k++)for(let u=-4;u<=4;u++)for(const e of[-.1,0,.1]){const r=k+.5+u*.05,i=Math.round((r*c-e*s+L)*N),j=Math.round((r*s+e*c+L)*N);q+=Math.min(80,Math.max(0,-E[j*T+i]))}}if(q>best[0])best=[q,a]}return best[1]*Math.PI/180}
 const ecart=o=>{const g=gris(o,T,T),f=fond(g);for(let k=0;k<g.length;k++)g[k]-=f[k];return g};
-function taches(E){const d=ray(),n=u=>Math.max(3,Math.round(u*N)),A=new Float32Array(T*T),B=new Float32Array(T*T);
-for(let j=0,k=0;j<T;j++)for(let i=0;i<T;i++,k++){const r=d[k];if(r>=4){if(r<9.9&&r>4.07)A[k]=Math.min(90,Math.max(0,-E[k]))}else if(r<3.91){const X=Math.abs(i/N-L),Y=Math.abs(j/N-L),a=Math.max(X,Y),b=Math.min(X,Y);if(!(b<.27&&[1.5,2.5,3.5].some(z=>Math.abs(a-z)<.27)))B[k]=Math.min(60,Math.abs(E[k]))}}
-// Chiffres blancs du visuel : le meme chiffre est imprime sur les quatre axes. Chaque copie est superposee au mieux aux trois autres ; ce qu'aucune n'explique est un trou
-{const e=Math.round(.27*N),P=(o,x,y)=>E[(o[1]+y)*T+o[0]+x];for(const z of[1.5,2.5,3.5]){const X=[[z,0],[-z,0],[0,z],[0,-z]].map(([x,y])=>[Math.round((x+L)*N),Math.round((y+L)*N)]);for(const c of X){const V=X.filter(o=>o!=c).map(o=>{let m=1e18,d;for(let q=-5;q<=5;q++)for(let p=-5;p<=5;p++){let s=0;for(let y=-e;y<=e;y++)for(let x=-e;x<=e;x++)s+=Math.min(50,Math.abs(P(c,x,y)-P(o,x+p,y+q)));if(s<m){m=s;d=[o[0]+p,o[1]+q]}}return d});
-const w=2*e+1,R=new Float32Array(w*w),H=4;for(let y=-e;y<=e;y++)for(let x=-e;x<=e;x++)R[(y+e)*w+x+e]=Math.min(90,...V.map(o=>Math.abs(P(c,x,y)-P(o,x,y))));
-for(let y=0;y<w;y++)for(let x=0;x<w;x++){let s=0,k=0;for(let q=Math.max(0,y-H);q<=Math.min(w-1,y+H);q++)for(let p=Math.max(0,x-H);p<=Math.min(w-1,x+H);p++){s+=R[q*w+p];k++}B[(c[1]+y-e)*T+c[0]+x-e]=s/k/2}}}}
-const a=ouvre(A,n(.17)),b=ouvre(ferme(B,n(.15)),n(.17)),M=new Float32Array(T*T);for(let k=0;k<M.length;k++)M[k]=a[k]>25||b[k]>12?1:0;const S=flou(M,.1*N),R=S.slice(),o=[];
+const place=u=>Math.round((u+L)*N);
+// Papier : taches sombres et pleines, de la taille d'une balle
+function papier(E){const d=ray(),n=u=>Math.max(3,Math.round(u*N)),A=new Float32Array(T*T),o=[];for(let k=0;k<A.length;k++)if(d[k]<9.9&&d[k]>4.07)A[k]=Math.min(90,Math.max(0,-E[k]));
+const a=ouvre(A,n(.17)),M=new Float32Array(T*T);for(let k=0;k<M.length;k++)M[k]=a[k]>25?1:0;const S=flou(M,.1*N),R=S.slice();
 const zone=(i,j,r,f)=>{const e=Math.ceil(r*N);for(let y=Math.max(0,j-e);y<=Math.min(T-1,j+e);y++)for(let x=Math.max(0,i-e);x<=Math.min(T-1,i+e);x++)if(Math.hypot(x-i,y-j)<r*N)f(y*T+x,x,y)};
-for(let t=0;t<200&&o.length<60;t++){let m=0,k=0;for(let q=0;q<R.length;q++)if(R[q]>m){m=R[q];k=q}if(m<.22)break;const i=k%T,j=k/T|0,x=i/N-L,y=j/N-L;if(o.some(q=>Math.hypot(q.x-x,q.y-y)<.6&&m<.75*q.f)){zone(i,j,.25,q=>{R[q]=0});continue}let s=0,sx=0,sy=0;zone(i,j,.3,(q,a,b)=>{s+=S[q];sx+=S[q]*a;sy+=S[q]*b});o.push({x:sx/s/N-L,y:sy/s/N-L,f:m});zone(i,j,.4,q=>{R[q]=0})}
-// Un trou dechire dans le noir donne parfois deux moities : deux centres a moins de 11 mm sont reunis
-for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++){const a=o[i],b=o[j];if(Math.hypot(a.x-b.x,a.y-b.y)<.45&&Math.hypot(a.x,a.y)<4){const s=a.f+b.f;a.x=(a.x*a.f+b.x*b.f)/s;a.y=(a.y*a.f+b.y*b.f)/s;o.splice(j,1);j=i}}return o}
-async function lit(d,w,h){const c=await cale(gris(d,w,h),w,h);if(!c||c.err>.045||c.nk<8||c.nb<700)return null;await pause();const rot=rotation(ecart(redresse(d,w,h,c.p,0)));await pause();const image=redresse(d,w,h,c.p,rot);await pause();return{image,taille:T,impacts:taches(ecart(image)),err:c.err,nb:c.nb,rot}}
-return{lit,N,L,T}})();
+for(let t=0;t<200&&o.length<60;t++){let m=0,k=0;for(let q=0;q<R.length;q++)if(R[q]>m){m=R[q];k=q}if(m<.22)break;const i=k%T,j=k/T|0,x=i/N-L,y=j/N-L;if(o.some(q=>Math.hypot(q.x-x,q.y-y)<.6&&m<.75*q.f)){zone(i,j,.25,q=>{R[q]=0});continue}let s=0,sx=0,sy=0;zone(i,j,.3,(q,a,b)=>{s+=S[q];sx+=S[q]*a;sy+=S[q]*b});o.push({x:sx/s/N-L,y:sy/s/N-L,f:m});zone(i,j,.4,q=>{R[q]=0})}return o}
+// Visuel noir : une balle y laisse une couronne de papier dechire, claire. H : force des bords dechires (et du feutre orange) ; W : 0 la ou un trait blanc empeche de voir
+const C0=place(-4.33),NC=place(4.33)-C0+1;
+function bords(o,E){const g=gris(o,T,T),b=ouvre(g,9),t=new Float32Array(T*T),d=ray();for(let k=0;k<t.length;k++)t[k]=Math.max(g[k]-b[k],Math.min(60,o[4*k]-o[4*k+2]-12));
+// chiffres blancs : le meme est imprime sur les quatre axes ; chaque copie est superposee aux trois autres, et ce qu'aucune n'explique est un bord de trou
+const v=t.slice(),x3=filtre(t,3,true),e=Math.round(.27*N);for(const z of[1.5,2.5,3.5]){const X=[[z,0],[-z,0],[0,z],[0,-z]].map(([x,y])=>place(y)*T+place(x));for(const c of X){const V=X.filter(q=>q!=c).map(q=>{let m=1e18,r=q;for(let b=-5;b<=5;b++)for(let a=-5;a<=5;a++){let s=0;for(let y=-e;y<=e;y++)for(let x=-e;x<=e;x++)s+=Math.min(50,Math.abs(t[c+y*T+x]-t[q+(y+b)*T+x+a]));if(s<m){m=s;r=q+b*T+a}}return r});for(let y=-e;y<=e;y++)for(let x=-e;x<=e;x++){const u=y*T+x;v[c+u]=Math.max(0,Math.min(...V.map(r=>t[c+u]-x3[r+u])))}}}
+// trou net, sans dechirure : tache pleine nettement plus claire que le noir. Pres d'un trait blanc, le noir de reference est pris juste a cote ; le trait, trop fin, disparait ensuite
+const p=new Float32Array(T*T);for(let y=C0,m=L*N;y<C0+NC;y++)for(let x=C0;x<C0+NC;x++){const k=y*T+x,r=d[k];if(r>=3.92)continue;let f=g[k]-E[k];if(r>.2&&[.5,1,2,3].some(z=>Math.abs(r-z)<.13))for(const e of[-.15,.15]){const c=1+e/r,q=Math.round(m+(y-m)*c)*T+Math.round(m+(x-m)*c);f=Math.min(f,g[q]-E[q])}p[k]=Math.min(60,Math.max(0,g[k]-f))}const pl=ouvre(p,Math.round(.2*N));for(let k=0;k<v.length;k++)if(pl[k]>32)v[k]=Math.max(v[k],pl[k]);
+const H=new Float32Array(NC*NC),W=new Float32Array(NC*NC);for(let j=0,k=0;j<NC;j++)for(let i=0;i<NC;i++,k++){const q=(j+C0)*T+i+C0,r=d[q];W[k]=r>3.92||[.5,1,2,3].some(z=>Math.abs(r-z)<.055)?0:1;H[k]=W[k]*Math.min(1,Math.max(0,(v[q]-10)/35))}
+const n=Math.ceil(.31*N),K=[];for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++){const r=Math.hypot(x,y)/N;if(r>.11&&r<.31)K.push([x,y,((Math.atan2(y,x)+Math.PI)/(2*Math.PI)*8|0)%8])}
+const B={H,W,K};B.P=secteurs(B,W,0,0,NC-1,NC-1,null);for(let k=0;k<B.P.length;k++)B.P[k]=Math.max(8,B.P[k]);return B}
+// Somme de A dans les huit secteurs de la couronne, autour de chaque pixel du cadre
+function secteurs({K},A,x0,y0,x1,y1,R){R??=new Float32Array(NC*NC*8);x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(NC-1,x1);y1=Math.min(NC-1,y1);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)R.fill(0,(y*NC+x)*8,(y*NC+x)*8+8);
+for(const[a,b,s]of K){const ya=Math.max(y0,-b),yb=Math.min(y1,NC-1-b),xa=Math.max(x0,-a),xb=Math.min(x1,NC-1-a);for(let y=ya;y<=yb;y++)for(let x=xa,q=(y+b)*NC+xa+a,r=(y*NC+xa)*8+s;x<=xb;x++,q++,r+=8)R[r]+=A[q]}return R}
+// Les impacts deja connus sont retires d'abord : un trou neuf colle a un ancien ressort alors seul
+function noir(B,connus=[]){const A=B.H.slice(),d=ray(),o=[],F=new Float32Array(NC*NC),t=new Float64Array(8),pos=u=>(u+L)*N-C0,vus=connus.map(q=>({x:q.x,y:q.y}));
+const ote=q=>{const x=pos(q.x),y=pos(q.y),r=.25*N;for(let j=Math.max(0,Math.ceil(y-r));j<=Math.min(NC-1,y+r);j++)for(let i=Math.max(0,Math.ceil(x-r));i<=Math.min(NC-1,x+r);i++)if(Math.hypot(i-x,j-y)<r)A[j*NC+i]=0};
+const note=(x0,y0,x1,y1)=>{for(let y=Math.max(0,y0);y<=Math.min(NC-1,y1);y++)for(let x=Math.max(0,x0);x<=Math.min(NC-1,x1);x++){const k=y*NC+x;if(d[(y+C0)*T+x+C0]>3.95){F[k]=0;continue}for(let s=0;s<8;s++)t[s]=Math.min(.5,R[8*k+s]/B.P[8*k+s]);t.sort();F[k]=(t[2]+t[3]+t[4]+t[5]+t[6]+t[7])*.1+(t[1]+t[2]+t[3])*.8/3}};
+const cache=q=>{const x=pos(q.x),y=pos(q.y),r=.26*N;for(let j=Math.max(0,Math.ceil(y-r));j<=Math.min(NC-1,y+r);j++)for(let i=Math.max(0,Math.ceil(x-r));i<=Math.min(NC-1,x+r);i++)if(Math.hypot(i-x,j-y)<r)F[j*NC+i]=0};
+vus.forEach(ote);const R=secteurs(B,A,0,0,NC-1,NC-1,null);note(0,0,NC-1,NC-1);vus.forEach(cache);
+for(let n=0;n<200&&o.length<60;n++){let m=0,k=0;for(let q=0;q<F.length;q++)if(F[q]>m){m=F[q];k=q}if(m<.15)break;const i=k%NC,j=k/NC|0;let s=0,sx=0,sy=0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const f=F[(j+b)*NC+i+a];if(f>0&&Math.hypot(a,b)<3){s+=f;sx+=f*(i+a);sy+=f*(j+b)}}const q={x:(sx/s+C0)/N-L,y:(sy/s+C0)/N-L,f:m};
+if(m<.2&&vus.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<.5)){vus.push(q);cache(q);continue}      // petit eclat au bord d'un trou connu
+o.push(q);vus.push(q);ote(q);const e=Math.ceil(.57*N),x=Math.round(pos(q.x)),y=Math.round(pos(q.y));secteurs(B,A,x-e,y-e,x+e,y+e,R);note(x-e,y-e,x+e,y+e);vus.forEach(cache)}return o}
+// Tous les impacts ; un trou a cheval sur le bord du noir n'est compte qu'une fois
+function impacts(z,connus=[]){const n=noir(z.bords,connus.filter(q=>Math.hypot(q.x,q.y)<4.4));return[...n,...z.papier.filter(q=>!(Math.hypot(q.x,q.y)<4.4&&n.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<.35)))]}
+async function lit(d,w,h){const c=await cale(gris(d,w,h),w,h);if(!c||c.err>.045||c.nk<8||c.nb<700)return null;await pause();const rot=rotation(ecart(redresse(d,w,h,c.p,0)));await pause();const image=redresse(d,w,h,c.p,rot);await pause();const z={image,taille:T,papier:null,err:c.err,nb:c.nb,rot};await pause();const e=ecart(image);z.papier=papier(e);await pause();z.bords=bords(image,e);z.impacts=impacts(z);return z}
+return{lit,impacts,N,L,T}})();
 // Points : un impact qui touche le trait compte pour la zone superieure. b : distance entre le centre et le bord interieur du trou, en zones
 const bordImpact=(q,balle,zone=25)=>Math.hypot(q.x,q.y)-balle/2/zone,pointsImpact=(q,balle,zone)=>{const b=bordImpact(q,balle,zone);return b<=1?10:Math.max(0,11-Math.ceil(b))},pres=(q,balle,zone)=>{const b=bordImpact(q,balle,zone),k=Math.round(b);return k>=1&&k<=10&&Math.abs(b-k)<.12};
