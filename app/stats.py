@@ -20,22 +20,32 @@ def simulation(uid):
         import comptes as K
         with K.base() as c: _tables(c,K.ADB); e=uid is not None and uid>0 and c.execute(f'select 1 from users u where u.id=? and {ESSAI}',(uid,)).fetchone(); _plus(c,_jour(),'essais' if e else 'simulations')
     _tente(f)
-def visite(ip):
-    '''Une adresse compte une fois par jour ; une IPv6 compte pour son reseau /64.'''
+def visite(ip,cle='visiteurs'):
+    '''Une adresse compte une fois par jour et par compteur ; une IPv6 compte pour son reseau /64.'''
     global _vus
     def f():
         global _vus
         import comptes as K
-        j,g=_jour(),demo._groupe(ip)
+        j,g=_jour(),('' if cle=='visiteurs' else cle+':')+demo._groupe(ip)
         with _verrou:
             if _vus[0]!=j: _vus=(j,set())
             if g in _vus[1]: return
             with K.base() as c:
                 _tables(c,K.ADB); c.execute('begin immediate'); c.execute('delete from visites where jour<>?',(j,)); c.execute('delete from sel_du_jour where jour<>?',(j,)); c.execute('insert or ignore into sel_du_jour values(?,?)',(j,secrets.token_hex(32)))
                 s=c.execute('select sel from sel_du_jour where jour=?',(j,)).fetchone()[0]; h=hmac.new(bytes.fromhex(s),g.encode(),hashlib.sha256).hexdigest()[:32]
-                if c.execute('insert or ignore into visites values(?,?)',(j,h)).rowcount: _plus(c,j,'visiteurs')
+                if c.execute('insert or ignore into visites values(?,?)',(j,h)).rowcount: _plus(c,j,cle)
             if len(_vus[1])<20000: _vus[1].add(g)
     _tente(f)
+def essai_demo(ip,simule):
+    '''Demo sans compte : garde dans la base, pour survivre aux redemarrages.'''
+    visite(ip,'demo_visiteurs')
+    def f():
+        import comptes as K
+        with K.base() as c: _tables(c,K.ADB); _plus(c,_jour(),'demo_simulations')
+    if simule: _tente(f)
+def demo_jour():
+    import comptes as K
+    with K.base() as c: _tables(c,K.ADB); d=dict(c.execute("select cle,n from stats where jour=? and cle like 'demo%'",(_jour(),)).fetchall()); return dict(visiteurs=d.get('demo_visiteurs',0),simulations=d.get('demo_simulations',0))
 def etat():
     '''Pour chaque ligne : aujourd'hui, total, dont comptes d'essai (dans le total).'''
     import comptes as K

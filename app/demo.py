@@ -1,5 +1,5 @@
 """Demo publique sans compte : liste fermee d'actions, aucun enregistrement, usage limite par adresse IP et au total.
-Compteurs en memoire seulement (adresse oubliee le lendemain). DEMO=0 dans .env ferme la demo."""
+Limites par adresse en memoire seulement (oubliees le lendemain) ; les totaux affiches a l'administrateur viennent de stats.py. DEMO=0 dans .env ferme la demo."""
 import asyncio,ipaddress,os,time
 from contextvars import ContextVar
 ACTIVE=os.environ.get('DEMO','1')=='1'; COOKIE='__Host-demo'; PERSONNE=-1      # proprietaire fictif : ne possede jamais rien
@@ -41,4 +41,4 @@ async def passe(req,suite,a):
     try: rep=await suite(req)
     finally: _places.release()
     rep.headers['X-Demo-Reste']=str(reste(a)); return rep
-def etat(): _nouveau_jour(); return dict(active=ACTIVE,visiteurs=len(_ip),simulations=_tot.get('/api/simuler',0),limite=TOTAL['/api/simuler'])
+def etat(): return dict(active=ACTIVE,limite=TOTAL['/api/simuler'])

@@ -118,6 +118,7 @@ def installe(app):
     def compte(req,r,uid):
         '''Statistiques : seulement ce qui a reussi. L'etat du compte est demande par chaque page ouverte.'''
         if getattr(r,'status_code',0)!=200: return
+        if uid==demo.PERSONNE and req.method=='POST': stats.essai_demo(ip(req),req.url.path=='/api/simuler')
         if req.url.path=='/api/simuler': stats.simulation(uid)
         elif req.url.path=='/api/compte/etat' and not re.search(r'bot|crawl|spider|slurp|lighthouse',req.headers.get('user-agent',''),re.I): stats.visite(ip(req))      # robots des moteurs : pas des visiteurs
     @app.middleware('http')
@@ -197,7 +198,7 @@ def installe(app):
         return dict(ok=True)
     @app.get('/api/admin/calcul')
     def calcul_():
-        admin(); import repartition; return dict(repartition.etat(),demo=demo.etat())
+        admin(); import repartition; return dict(repartition.etat(),demo=demo.etat()|stats.demo_jour())
     @app.get('/api/admin/stats')
     def stats_():
         admin(); return stats.etat()

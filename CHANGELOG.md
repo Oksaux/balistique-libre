@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.28.2 (30/12/2026)
+
+- Administration : les visiteurs et simulations de la démo restent comptés après un redémarrage du site
+
 ## 0.28.1 (30/12/2026)
 
 - Accueil et connexion : présentation mise à jour avec les armes, les lunettes, les points rouges et les cibles
