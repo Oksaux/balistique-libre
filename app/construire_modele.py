@@ -24,6 +24,8 @@ lab={}
 for (n,) in c.execute("select poudre from charges where source like 'hodg%' group by poudre order by count(*)"): lab[poudre(n)]=n.replace('Hodgdon/IMR/Win/Acc/Ramshot ','')
 for k,n in lab.items():
     if k in al: P[n+' (Hodgdon)']=dict(A=al[k],Q=3850,dens=None,direct=False)
+# Lovex (Explosia) : guide 2019, reglage par moteur/calibrer2.py ; la valeur ci-dessous ne sert qu'aux charges lentes
+for k,a in json.load(open(R/'moteur/lovex_v1.json')).items(): P['Lovex '+k]=dict(A=a,Q=3700 if k[0]=='D' else 3850,dens=None,direct=False)
 import math,numpy as np
 _B=[b for b in json.load(open(R/'base/balles_catalogue.json')) if b['l']]; q=np.polyfit(np.log([b['gr']/b['d']**3 for b in _B]),np.log([b['l']/b['d'] for b in _B]),1)
 geo=dict(k=float(math.exp(q[1])),n=float(q[0]),cul=.78,cul_d=.83)   # longueur de balle : l/d = k (gr/d3)^n ; culot fuyant median
@@ -40,7 +42,7 @@ json.dump(ET,open(Path(__file__).parent/'etuis.json','w'),ensure_ascii=False)
 # second reglage : moteur/calibrer2.py ; marges elargies par calibre : moteur/marges2.py. Corrections locales : memes tirs publies que ci-dessous, rapport au calage general
 v2=None
 if (R/'moteur/parametres2.json').exists():
-    N=json.load(open(R/'moteur/parametres2.json')); g=R/'moteur/marges2.json'; W=json.load(open(g)) if g.exists() else dict(ep={},ev={}); cl=lambda n:'rs:'+n[-4:] if n.startswith('Reload') else poudre(n.replace(' (Hodgdon)',''))
+    N=json.load(open(R/'moteur/parametres2.json')); g=R/'moteur/marges2.json'; W=json.load(open(g)) if g.exists() else dict(ep={},ev={}); cl=lambda n:'rs:'+n[-4:] if n.startswith('Reload') else 'lo:'+n[6:] if n.startswith('Lovex') else poudre(n.replace(' (Hodgdon)',''))
     v2=dict(G=dict(N['G'],chal=1.,nd=1.),A={n:[N['A'][cl(n)],N['b'][cl(n)]] for n in sorted(P) if cl(n) in N['A']},C=N['C'],exclus=['300blk','86blk'],ep=W['ep'],ev=W['ev'],vivacite_locale={'7remmag|IMR 4955 (Hodgdon)':1.05},vitesse_locale={'223rem|Varget (Hodgdon)':.96})
     print('second reglage :',len(v2['A']),'poudres, manquent',[n for n in P if n not in v2['A']])
 # vivacite_locale et vitesse_locale : tirs publies, moteur/valider_presse.py et valider_tireurs.py ; la vitesse seule est corrigee quand les pressions des tables sont deja au-dessus du calcul

@@ -17,6 +17,8 @@ def lit():
         u=tuple(x.values())
         if u in vus: n['doublon']+=1; continue
         vus.add(u); yield x
+    if (R/'base/lovex.csv').exists():      # guide Lovex 2019, prive ; vitesse a 5 m ramenee a la bouche
+        for r in csv.DictReader(open(R/'base/lovex.csv')): yield dict(source='lovex',niveau=r['niveau'],balle='',calibre=r['cal'],poudre='Lovex '+r['poudre'],balle_gr=round(float(r['balle_g'])/.06479891,1),charge_g=float(r['charge_g']),canon_mm=float(r['canon_mm']),col_mm=float(r['col_mm']),vt=float(r['v5_ms'])*1.005,pt=float(r['bar']) if r['bar'] else None)
     print(dict(n))
 def lot(L):
     o=[]; N=[]

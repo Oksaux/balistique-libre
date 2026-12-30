@@ -102,11 +102,16 @@ def prepare_poing(r,c,tient=True):
     ch=m/V0; hors=0 if q['dens'][0]<=ch<=q['dens'][1] else -1 if ch<q['dens'][0] else 1
     return dict(c=c,p=(z:=dict(direct=False,dens=None)),k=1.,geo=None,remp=None,V=V,fv=1.,poing=z.setdefault('poing',dict(ep=q['ep'],ev=o['ev'],hors=hors,longueur=bool(r.balle_mm))),fp=math.exp(-reste_poing(k,r.calibre,r.struct or 'chemisee',r.balle_gr,enf/l)),
         x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+enf)*1e-3,MP['Q'][k],1600.,MP['vivacite'][k],MP['G']))
+def lovex_refus(cal,pou):
+    '''Lovex : D063 verifiee en .300 BLK seulement (tables Lovex et Shooters World) ; les autres n'ont aucune recette connue en .300 et 8.6 Blackout.'''
+    if pou=='Lovex D063': return None if cal=='300blk' else 'Lovex D063 : calcul vérifié en .300 Blackout seulement. Suis la table du fabricant de ta poudre.'
+    return 'Pas de calcul avec cette poudre Lovex en .300 Blackout ni en 8.6 Blackout : aucune recette publiée pour le vérifier.' if pou.startswith('Lovex') and cal in('300blk','86blk') else None
 def prepare(r,tient=True):
     '''Verifie la recette et rend les entrees du moteur. fv : correction de la vitesse seule (vitesse_locale), jamais de la pression.'''
     c=M['calibres'].get(r.calibre); p=M['poudres'].get(r.poudre)
     if c and c.get('poing'): return prepare_poing(r,c,tient)
     if not c or not p: raise Refus('Calibre ou poudre inconnu.')
+    if x:=lovex_refus(r.calibre,r.poudre): raise Refus(x)
     if r.canon_mm<CANON_MIN['fusil']: raise Refus('La longueur du canon doit être entre 180 et 900 mm.')
     domaine(c,r.balle_gr,r.col_mm,r.balle_mm)
     V0=(c['a']*r.balle_gr*GR+c['b'])
@@ -137,6 +142,7 @@ def marges(r,c,p,k,v,p2=0.):
     elif r.calibre=='86blk' and r.poudre not in SUR86: ev,ep,niv,hors=.30,.50,'faible','8.6 Blackout : avec cette poudre, le calcul n’est pas vérifié ou annonce une vitesse trop haute (jusqu’à 25 % en subsonique). La balle peut sortir bien plus lentement que prévu, ou rester dans le canon.'      # A-5744 et H4831 : 11 a 24 % trop vite, moteur/cas_86blk_pression.py
     if p2: ep=max(ep,M2['ep'].get(r.calibre,0.)); ev=max(ev,M2['ev'].get(r.calibre,0.))      # calibres mal suivis : moteur/marges2.py
     if r.poudre=='Reload Swiss RS24': ep=max(ep,.40)
+    if r.calibre=='65x55se' and r.poudre.startswith('Lovex'): ep=max(ep,.35)      # tables Lovex : pression 15 % au-dessus du calcul (mediane)
     if r.calibre=='300blk' and r.poudre=='Vihtavuori N110' and v>=380: ev,ep=.14,.45      # calee sur le subsonique : trop lente au-dessus
     if r.canon_mm<350:      # le pic de pression a lieu dans les premiers centimetres : seul l'effet sur la vitesse est incertain
         ev=math.hypot(ev,.05*(350-r.canon_mm)/100); niv='faible'; hors=hors or "Canon plus court que ceux des données de vérification (350 mm et plus) : marge sur la vitesse élargie, en partie supposée."

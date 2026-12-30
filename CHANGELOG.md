@@ -2,6 +2,15 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.20.0 (30/12/2026)
+
+- Huit poudres Lovex ajoutées : D073.4, D073.5, D073.6, S060, S062, S065 et S070 pour les carabines classiques, et D063 en .300 Blackout seulement. Le simulateur compte maintenant 91 poudres
+- Dans les tables Lovex, l’écart typique du calcul est de 2,0 % en vitesse et de 6,2 % en pression
+- Volumes d’étui réglés avec une source de plus : les pressions et les vitesses affichées changent un peu dans plusieurs calibres, surtout en 6,5 x 55, 8 x 57, 7,62 x 54 R et .30-06, même pour tes cartouches déjà enregistrées. Relis-les avant de t’en servir
+- Les sept premières poudres Lovex sont refusées en .300 Blackout et en 8.6 Blackout, faute de recettes publiées pour vérifier le calcul
+- Marge de pression élargie en 6,5 x 55 avec les poudres Lovex : les pressions publiées par Lovex y dépassent le calcul d’environ 15 %
+- Rien d’autre ne change en .300 Blackout, en 8.6 Blackout et pour les armes de poing
+
 ## 0.19.0 (30/12/2026)
 
 - Nouveau réglage du moteur pour les carabines classiques. L’écart typique avec les tables des fabricants passe de 9,1 à 6,9 % en pression et de 2,1 à 1,7 % en vitesse. Le .223 Remington, le .308 Winchester et le .30-06 y gagnent le plus

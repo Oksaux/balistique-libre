@@ -40,7 +40,17 @@ def donnees():
     c=sqlite3.connect(f"file:{R/'base/balistique.db'}?mode=ro",uri=True); c.row_factory=sqlite3.Row; mau=suspectes(c); F=json.load(open(R/'moteur/parametres.json'))
     rs=[dict(x,src='rs',pou='rs:'+x['pou']) for x in reload_swiss()]
     ho=[dict(x,src='ho',P=np.nan if x['id'] in mau else x['P']) for x in autres('hodgdon') if x['m']/1600<.62*x['V0']*F['C'].get(x['cal'],1.)*F['G']['kv'] and x['pou']!='trailboss']
-    return rs,ho,[dict(x,src='vi') for x in autres('vihtavuori') if x['m']/1600<.7*x['V0']],tirs()
+    return rs,ho,[dict(x,src='vi') for x in autres('vihtavuori') if x['m']/1600<.7*x['V0']],tirs(),lovex()
+QLO=dict(d=3700e3,s=3850e3)      # chaleur d'explosion, J/kg : poudres spheriques D073, tubulaires S
+def lovex():
+    """Lovex 2019 (base/lovex.csv, prive) : pression a la charge maximale seulement ; vitesse mesuree a 5 m, ramenee a la bouche (+0,5 %)."""
+    import calcul,csv; M=calcul.M; o=[]
+    for r in csv.DictReader(open(R/'base/lovex.csv')):
+        c=M['calibres'][r['cal']]; gr=float(r['balle_g'])/.06479891; x=calcul.SimpleNamespace(**calcul.epure(dict(calibre=r['cal'],balle_gr=gr,col_mm=float(r['col_mm']))))
+        try: k,_=calcul.geometrie(c,x)
+        except calcul.Refus: k=1.
+        o.append(dict(src='lo',cal=r['cal'],pou='lo:'+r['poudre'],niv=r['niveau'],M=gr*calcul.GR,m=float(r['charge_g'])*1e-3,V0=(c['a']*gr*calcul.GR+c['b'])*k,d=c['d']*1e-3,L=(float(r['canon_mm'])-c['L3']+c['d'])*1e-3,Q=QLO[r['poudre'][0].lower()],rho=1600.,v=float(r['v5_ms'])*1.005,P=float(r['bar'])*1e5 if r['bar'] else np.nan))
+    return o
 def ajuste(o,G=None,lC=None,it=14,pas=60):
     """Gauss-Newton amorti, residus de Huber. G donne : parametres communs et volumes figes, seules les poudres sont calees."""
     fixe=G is not None; pou=sorted({x['pou'] for x in o}); ip=np.array([pou.index(x['pou']) for x in o]); cal=sorted({x['cal'] for x in o}); ic=np.array([cal.index(x['cal']) for x in o])
@@ -76,18 +86,18 @@ def ajuste(o,G=None,lC=None,it=14,pas=60):
 def ecarts(o,F,pas=100):
     X=tab(o,*X7); X[2]=X[2]*np.array([F['C'].get(x['cal'],1.) for x in o]); D=dict(F['G'],**FIXE); D['b']=np.clip(D['b']+np.array([F['b'].get(x['pou'],0.) for x in o]),-.9,12)
     r=simule(*X,np.array([F['A'][x['pou']] for x in o]),D,pas=pas,nmax=pas*12); v,P=[np.asarray(z,float) for z in tab(o,'v','P')]; return np.log(np.where(r['sorti'],r['v'],np.nan)/v),np.log(r['pmax']/P)
-def cale(rs,ho,vi,ti,nh=4000,nv=2500):
+def cale(rs,ho,vi,ti,lo=(),nh=4000,nv=2500):
     n=collections.Counter(x['pou'] for x in ho+vi); ho,vi,ti=[[x for x in l if n[x['pou']]>=8] for l in(ho,vi,ti)]; e=lambda l,n,g:random.Random(g).sample(l,min(n,len(l)))
-    F=ajuste(rs+e(ho,2000,1)+ti); H=ajuste(e(ho,nh,2)+e(vi,nv,3)+ti,G=F['G'],lC=F['C'])
-    return dict(G=F['G'],C=F['C'],**{c:{**{p:x for p,x in F[c].items() if p[:3]=='rs:'},**H[c]} for c in 'Ab'})
-def lot(f): F=cale(*[[x for x in l if PLI[x['cal']]!=f] for l in D],2400,1500); I=[i for i,x in enumerate(T) if PLI[x['cal']]==f and x['pou'] in F['A']]; return I,ecarts([T[i] for i in I],F)
+    F=ajuste(rs+list(lo)+e(ho,2000,1)+ti); H=ajuste(e(ho,nh,2)+e(vi,nv,3)+ti,G=F['G'],lC=F['C'])
+    return dict(G=F['G'],C=F['C'],**{c:{**{p:x for p,x in F[c].items() if p[:3] in('rs:','lo:')},**H[c]} for c in 'Ab'})
+def lot(f): F=cale(*[[x for x in l if PLI[x['cal']]!=f] for l in D],nh=2400,nv=1500); I=[i for i,x in enumerate(T) if PLI[x['cal']]==f and x['pou'] in F['A']]; return I,ecarts([T[i] for i in I],F)
 if __name__=='__main__':
-    D=donnees(); T=sum(D,[]); t=time.time(); print({k:len(l) for k,l in zip(('reload swiss','hodgdon','vihtavuori','tirs'),D)})
+    D=donnees(); T=sum(D,[]); t=time.time(); print({k:len(l) for k,l in zip(('reload swiss','hodgdon','vihtavuori','tirs','lovex'),D)})
     if sys.argv[1:]==['essai']:
         riches=[c for c,_ in collections.Counter(x['cal'] for x in D[3]).most_common()]; cals=sorted({x['cal'] for x in T}); random.Random(77).shuffle(cals); PLI={c:i%5 for i,c in enumerate(riches+[c for c in cals if c not in riches])}; E=np.full((2,len(T)),np.nan)
         with get_context('fork').Pool(5) as p:
             for I,e in p.map(lot,range(5)): E[0,I],E[1,I]=e
-        for s,nom in(('rs','Reload Swiss'),('ho','Hodgdon'),('vi','Vihtavuori'),('ti','tirs publies'),('rs ho vi','toutes les tables')):
+        for s,nom in(('rs','Reload Swiss'),('ho','Hodgdon'),('vi','Vihtavuori'),('ti','tirs publies'),('lo','Lovex'),('rs ho vi','toutes les tables')):
             m=np.array([x['src'] in s for x in T]); v,p=[z[m][np.isfinite(z[m])] for z in E]; f=lambda z:f'biais {100*np.median(z):+.1f} typique {100*np.median(abs(z)):.1f} 9 sur 10 {100*np.quantile(abs(z),.9):.1f}'
             print(f'{nom:14} vitesse {f(v)}'+(f' | pression {f(p)} | plus de 15 % trop basse {100*np.mean(p<-.15):.0f} %' if len(p) else ''))
     elif sys.argv[1:]==['ecrit']: json.dump(F:=cale(*D),open(R/'moteur/parametres2.json','w'),indent=1); print({k:round(v,4) for k,v in F['G'].items()})
