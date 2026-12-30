@@ -216,7 +216,7 @@ def etui_moins(i:int): return retire_membre('etuis',i)
 class Lunette(BaseModel):
     """Lunette ajoutee par un membre. gref : grossissement ou les graduations sont justes (second plan focal seulement)."""
     marque:str=Field('',max_length=40); nom:str=Field(min_length=1,max_length=80); gmin:float=Field(ge=1,le=100); gmax:float=Field(ge=1,le=100); plan:Literal['ffp','sfp']; gref:float|None=Field(None,ge=1,le=100)
-    unite:Literal['mrad','moa']; clic:float=Field(ge=.01,le=2); ret_nom:str=Field('',max_length=60); ret_unite:Literal['mrad','moa']='mrad'; ret_forme:Literal['croix','sapin','grille','points','simple']='croix'
+    unite:Literal['mrad','moa']; clic:float=Field(ge=.01,le=2); ret_nom:str=Field('',max_length=60); ret_unite:Literal['mrad','moa']='mrad'; ret_forme:Literal['croix','sapin','fer','grille','points','simple']='croix'
     ret_pas:float=Field(.5,ge=.1,le=10); ret_bas:float=Field(10,ge=1,le=120); partage:bool=False
 def lunette_valide(a,sauf=None):
     a.nom=a.nom.strip(); a.marque=a.marque.strip(); a.ret_nom=a.ret_nom.strip()

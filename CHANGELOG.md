@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.25.2 (30/12/2026)
+
+- Correcteur : réticule sapin avec fer à cheval
+- Nouvelle forme de réticule : sapin de points avec un fer à cheval au centre. Elle est choisie toute seule pour les Vector Optics Constantine 1-8x24 SCFF-32, SCFF-76 et SCOC-27, et peut être prise à la main pour une autre lunette. Les valeurs calculées ne changent pas.
+
 ## 0.25.1 (30/12/2026)
 
 - Correcteur : le réticule suit le grossissement

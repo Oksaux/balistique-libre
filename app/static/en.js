@@ -1451,6 +1451,7 @@ window.EN=[
 ["Forme du réticule", "Reticle shape"],
 ["Croix graduée", "Graduated crosshair"],
 ["Sapin (points sous la croix)", "Tree (dots below the crosshair)"],
+["Sapin avec fer à cheval au centre", "Tree with a horseshoe at the center"],
 ["Grille", "Grid"],
 ["Points (Mil-Dot)", "Dots (Mil-Dot)"],
 ["Croix simple, sans graduation", "Plain crosshair, no graduations"],
