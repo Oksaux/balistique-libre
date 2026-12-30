@@ -25,9 +25,10 @@ def v(n,x):
 def mails(n):
     for _ in range(40):
         F=sorted(Path(T+'/m').iterdir())
-        if len(F)>=n: break
+        L=[f.read_text() for f in F]      # un fichier tout juste cree peut etre encore vide
+        if len(F)>=n and all(L): break
         time.sleep(.05)
-    return [f.read_text() for f in F]
+    return L
 conf=lambda m,**k:q('POST','/api/compte/confirmer',dict(jeton=m.split('#confirme=')[1].split()[0]),**k)[0]
 ins=lambda n,k,ip='1.1.1.1',**d:q('POST','/api/compte/inscription',{**dict(nom=n,mail=n+'@example.org',mdp='motdepasse-'+n,invitation=k,averti=True),**d},ip=ip)
 try:

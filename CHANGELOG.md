@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.28.1 (30/12/2026)
+
+- Accueil et connexion : présentation mise à jour avec les armes, les lunettes, les points rouges et les cibles
+- Titre, description et mots clés revus pour les moteurs de recherche
+
 ## 0.28.0 (30/12/2026)
 
 - Points rouges pour pistolets et revolvers : 67 modèles courants, avec le point et le cercle dessinés à l'échelle
