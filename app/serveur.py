@@ -16,7 +16,7 @@ import demandes,demo,retours
 from vol import vol,air,trajectoire,pression_std
 import carnet,amorces,langue,conseil,paliers
 from comptes import base,proprietaire,installe,PARTAGE,LOCAL,URL
-ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); DB=os.environ.get('FABRICANTS_DB')
+ETUIS=json.load(open(ICI/'etuis.json')); BALLES={b['id']:b for b in json.load(open(ICI/'balles.json'))}; LUNETTES=json.load(open(ICI/'lunettes.json'))['lunettes']+(json.load(open(ICI/'lunettes_vector.json')) if (ICI/'lunettes_vector.json').exists() else []); MODELES=json.load(open(ICI/'armes_types.json')) if (ICI/'armes_types.json').exists() else []; DB=os.environ.get('FABRICANTS_DB')
 # Limite americaine (SAAMI, psi) : affichage et avertissements ; la limite C.I.P. reste celle des controles
 _us=ICI/'saami.json'; SAAMI={k:v for k,v in (json.loads(_us.read_text()) if _us.exists() else {}).items() if k in M['calibres'] and not M['calibres'][k]['cip'].get('norme')}
 saami_bar=lambda k:round(SAAMI[k]*.0689476) if k in SAAMI else None
@@ -117,6 +117,10 @@ def supprime(t,i):
     with base() as c:
         if not c.execute(f'delete from {t} where id=? and proprietaire=?',(i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
     return dict(ok=True)
+@app.get('/api/modeles')
+def modeles():
+    '''Armes courantes : canon et pas releves chez les fabricants. v : [calibre, canon mm, pas mm, 'cip' (standard) ou null (a lire sur l'arme)]'''
+    return MODELES
 @app.get('/api/armes')
 def armes(): return liste('armes')
 @app.post('/api/armes')

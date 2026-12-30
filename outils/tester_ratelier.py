@@ -12,7 +12,8 @@ try{if(location.hash=='#cap'){await att(()=>document.body.dataset.pret);[...docu
 if(p=='racine'){await att(()=>document.body.dataset.pret);o.n=q('ra').children.length;o.pris=q('pris').hidden;q('aj').click();q('ar').value=[...q('ar').options].find(x=>x.text.startsWith('300')).value;q('ar').onchange();q('ch').value='%s';q('ch').oninput();q('lu').value='%s';q('ca').selectedIndex=1;q('ze').value='5';q('f').requestSubmit();o.refus=q('fe').textContent;q('ze').value='50';q('ha').value='66';q('f').requestSubmit();await att(()=>!q('dlg').open);o.n2=q('ra').children.length;
 const b=[...q('ra').children].find(x=>x.querySelector('h3').textContent.startsWith('300'));b.querySelector('button').click();o.pn=q('pn').textContent;o.pd=q('pd').textContent;o.marque=document.querySelectorAll('.pris').length;o.conf=localStorage.config;await fin('correcteur.html')}
 else if(p=='correcteur.html'){await att(()=>q('lse').options.length&&!q('res').hidden&&q('lph').textContent);Object.assign(o,{arme:q('arme').selectedOptions[0].text,carte:q('carte').selectedOptions[0].text,lse:q('lse').value,forme:q('lfo').value,clic:q('clic').value,zero:q('zero').value,haut:q('haut').value,neuf:JSON.parse(localStorage.corrL)[q('arme').value].neuf??0});await fin('index.html')}
-else if(p=='index.html'){await att(()=>q('arme').options.length>1&&q('carte').options.length>1);await w(300);if(location.hash=='#arme'){o.dlg=q('dlg').open;return fin()}Object.assign(o,{arme:q('arme').selectedOptions[0].text,carte:q('carte').selectedOptions[0].text});await fin('developpement.html')}
+else if(p=='index.html'){await att(()=>q('arme').options.length>1&&q('carte').options.length>1);await w(300);if(location.hash=='#arme'){o.dlg=q('dlg').open;await att(()=>q('wmo').options.length||performance.now()>2e4);o.nm=q('wmo').options.length;if(o.nm>1){const ch=async(t,k)=>{q('wmo').value=[...q('wmo').options].find(x=>x.text==t).value;q('wmo').onchange();q('wve').value=[...q('wve').options].find(x=>x.text.startsWith(k)).value;q('wve').onchange()},vu=()=>[q('wc').value,q('wt').value,+q('wl').value,+q('wp').value,q('wps').value,q('wo').value];
+await ch('T3x TAC A1','308 Win');o.tikka=vu();await ch('MR223','223 Rem');o.hk=vu();q('w').requestSubmit();await w(50);q('w').requestSubmit();await w(50);o.pas=q('we').textContent;q('wr').click();await ch('Glock 17','9 x 19');o.glock=vu();o.manque2=[...(window.MANQUE??[])];for(let i=0;i<3;i++){if(i)q('w').requestSubmit();else etape(1);await w(80)}await fin();q('w').requestSubmit();return}return fin()}Object.assign(o,{arme:q('arme').selectedOptions[0].text,carte:q('carte').selectedOptions[0].text});await fin('developpement.html')}
 else if(p=='developpement.html'){await att(()=>q('arme').options.length>1);await w(200);o.arme=q('arme').selectedOptions[0].text;await fin('carnet.html')}
 else if(p=='carnet.html'){await att(()=>!q('aj').disabled);await w(400);q('aj').click();o.arme=q('arme').selectedOptions[0]?.text;o.carte=q('carte').selectedOptions[0]?.text;await fin('cibles.html')}
 else if(p=='cibles.html'){await att(()=>document.body.dataset.pret);o.arme=q('ar').value;o.mun=q('mu').value;o.balle=q('ba').value;await fin('index.html#arme')}
@@ -62,7 +63,11 @@ def essai(lg):
                 return {}
             la=lambda x:subprocess.Popen([*base,'--user-data-dir='+T+'/c','--remote-debugging-port=0',x],stderr=subprocess.DEVNULL)
             if lg=='en': c=la(U+'theme.js'); time.sleep(1.5); c.terminate(); c.wait(10)
-            c=la(U); fin.wait(60); c.terminate(); c.wait(10); S.shutdown()
+            c=la(U); fin.wait(60); n0=len(ids)-1
+            for _ in range(40 if res.get('index.html2',{}).get('nm',0)>1 else 0):
+                if len(j('GET','/api/armes'))>n0: break
+                time.sleep(.1)
+            c.terminate(); c.wait(10); S.shutdown(); res['armes']=j('GET','/api/armes')
         finally: s.terminate(); s.wait(10)
     return res
 with ThreadPoolExecutor(3) as X: l=list(X.map(essai,('fr','en',*(['cap'] if CAP else []))))
@@ -83,6 +88,11 @@ v('correcteur : arme, cartouche, lunette, clic, zero et hauteur',lambda:(lambda 
 v('simulateur, developpement et carnet : meme arme',lambda:o['index.html']['arme']==o['developpement.html']['arme']==o['carnet.html']['arme']==N and o['index.html']['carte']==o['carnet.html']['carte']==M)
 v('cibles : arme, munition et diametre',lambda:o['cibles.html']['arme']==N and o['cibles.html']['mun']==M and 7.7<float(o['cibles.html']['balle'])<7.9)
 v('ajouter une arme : ouvre le formulaire du simulateur',lambda:o['index.html2']['dlg'])
+if (R/'app/armes_types.json').exists():
+    G=json.loads((R/'app/armes_types.json').read_text()); X=o['index.html2']
+    v('modeles : carabine, pas a lire, pistolet',lambda:X['nm']==len(G)+1 and X['tikka'][:2]==['308win','verrou'] and X['tikka'][4]=='fabricant' and 250<X['tikka'][3]<285 and X['hk'][:4]==['223rem','semi-auto',420,0] and 'pas de rayure' in X['pas'] and X['glock']==['9luger','semi-auto',114,250,'cip','Glock 17 9 x 19 (9 mm Luger)'])
+    v('modeles : enregistre',lambda:any(a['nom'].startswith('Glock 17 9 x 19') and a['canon_mm']==114 for a in o['armes']))
+    v('modeles : rien d oublie en anglais',lambda:not [x for x in o2['index.html2']['manque2'] if any(t in x.lower() for t in('modèle','rempli','pas ','canon','calibre','arme'))])
 v('anglais : rien d oublie',lambda:not [x for x in o2['racine']['manque'] if x not in(N,M) and not any(x.startswith(a['nom']) for a in ARMES) and any(t in x.lower() for t in('lunette','arme','râtelier','zéro','prendre','prise','cartouche'))])
 if ko: print(json.dumps(dict(fr=o,en=o2.get('racine')),ensure_ascii=False)[:4500])
 print(n,'controles,',ko,'erreur(s)'); sys.exit(bool(ko))

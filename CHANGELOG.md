@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.27.0 (30/12/2026)
+
+- Nouvelle arme : une liste de 87 modèles courants remplit le type, le canon et le pas de rayure
+- Le pas de rayure reste à lire sur le canon quand il change selon la version
+
 ## 0.26.0 (30/12/2026)
 
 - Nouvelle page d’accueil pour les membres : le râtelier. Chaque arme a sa fiche, avec sa lunette, sa cartouche habituelle, son zéro et sa hauteur de lunette. Une arme peut avoir plusieurs lunettes.
