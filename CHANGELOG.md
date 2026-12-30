@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.26.0 (30/12/2026)
+
+- Nouvelle page d’accueil pour les membres : le râtelier. Chaque arme a sa fiche, avec sa lunette, sa cartouche habituelle, son zéro et sa hauteur de lunette. Une arme peut avoir plusieurs lunettes.
+- Le bouton « Prendre » présélectionne l’arme dans le simulateur, le développement, le correcteur, le carnet de tir et les cibles. Les onglets s’utilisent aussi directement, comme avant.
+
 ## 0.25.2 (30/12/2026)
 
 - Correcteur : réticule sapin avec fer à cheval

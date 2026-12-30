@@ -1,5 +1,5 @@
 // Page reservee aux comptes, vue sans compte : tout est montre, rien ne repond (attribut inert). Le serveur refuse de toute facon les demandes.
-const APERCU={developpement:'Avec un compte, tu obtiens des balles et des poudres adaptées à ton arme, avec une charge indicative à valider.',correcteur:'Avec un compte, tu calcules la correction de ta lunette selon la distance, le vent et la météo.',
+const APERCU={ratelier:'Avec un compte, tu ranges tes armes et leurs lunettes, puis tu en choisis une pour tous les onglets.',developpement:'Avec un compte, tu obtiens des balles et des poudres adaptées à ton arme, avec une charge indicative à valider.',correcteur:'Avec un compte, tu calcules la correction de ta lunette selon la distance, le vent et la météo.',
 seances:'Avec un compte, tu prépares tes mesures, tu imprimes le plan en PDF et tu analyses tes paliers après le tir.',carnet:'Avec un compte, tu notes tes vitesses, tu importes celles d’un Garmin Xero et tu compares tes tirs au calcul.',
 cibles:'Avec un compte, tu photographies ta cible, l’outil repère les impacts, compte les points et suit ta progression.'};
 function apercu(page){const e=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.className=c;return n},b=e('section','','bloc apercu'),p=e('p'),a=e('a','Se connecter ou demander un accès','btl pr'),m=document.querySelector('main');

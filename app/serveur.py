@@ -27,10 +27,13 @@ async def entetes(req,suite):
     # Visiteur sans session ni demo : la racine montre l'accueil
     nu=not LOCAL and req.url.path=='/' and not any(k in req.cookies for k in('__Host-session',demo.COOKIE))
     if nu: req.scope['path']='/accueil.html'; req.scope['raw_path']=b'/accueil.html'
+    # Membre : la racine montre le ratelier ; la demo garde le simulateur
+    membre=req.url.path=='/' and (LOCAL or '__Host-session' in req.cookies)
+    if membre: req.scope['path']='/ratelier.html'; req.scope['raw_path']=b'/ratelier.html'
     r=await suite(req); public=not LOCAL and (nu or req.scope['path'] in('/accueil.html','/robots.txt','/sitemap.xml','/favicon.ico',*('/'+x for x in PUBLIQUES)) or req.scope['path'].startswith('/logo/'))
     r.headers.update({'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'})
     if not public: r.headers['X-Robots-Tag']='noindex'
-    if nu or req.scope['path']=='/': r.headers['Vary']='Cookie'
+    if nu or membre or req.scope['path']=='/': r.headers['Vary']='Cookie'
     return r
 @app.exception_handler(Refus)
 async def refus(req,e): return JSONResponse({'detail':e.detail},422)
@@ -121,7 +124,10 @@ def arme_plus(a:Arme): return ajoute('armes',a)
 @app.put('/api/armes/{i}')
 def arme_mod(i:int,a:Arme): return modifie('armes',i,a)
 @app.delete('/api/armes/{i}')
-def arme_moins(i:int): return supprime('armes',i)
+def arme_moins(i:int):
+    r=supprime('armes',i)
+    with base() as c: c.execute("delete from configs where proprietaire=? and json_extract(donnees,'$.arme_id')=?",(proprietaire(),i))
+    return r
 def role_():
     if LOCAL: return 'superadmin'
     with base() as c: x=c.execute('select role from users where id=?',(proprietaire(),)).fetchone()
@@ -365,6 +371,33 @@ class Cible(BaseModel):
 def cible_ok(a):
     if a.date>datetime.date.today()+datetime.timedelta(1): raise HTTPException(422,'La date est dans le futur.')
     return a.model_dump_json()
+class Config(BaseModel):
+    '''Une place du ratelier : une arme, sa lunette et sa cartouche habituelle.'''
+    arme_id:int; lunette:str=Field('',max_length=120); cartouche_id:int|None=None; zero_m:float|None=Field(None,ge=10,le=1000); haut_mm:float|None=Field(None,ge=0,le=200)
+def config_ok(a):
+    x=next((x for x in liste('armes') if x['id']==a.arme_id),None)
+    if not x: raise HTTPException(404,'Arme ou cartouche introuvable : recharge la page.')
+    association(a.arme_id,a.cartouche_id,x['calibre'])
+    if a.lunette:
+        l=lunettes()
+        if not any(e['id']==a.lunette for e in l['membres']+l['catalogue']): raise HTTPException(404,'Lunette introuvable : recharge la page.')
+    return a.model_dump_json()
+@app.get('/api/configs')
+def configs(): return liste('configs')
+@app.post('/api/configs')
+def config_plus(a:Config):
+    d=config_ok(a)
+    with base() as c:
+        if c.execute('select count(*) from configs where proprietaire=?',(proprietaire(),)).fetchone()[0]>=200: raise HTTPException(422,"Trop d'enregistrements.")
+        return dict(id=c.execute('insert into configs(donnees,proprietaire) values(?,?)',(d,proprietaire())).lastrowid)
+@app.put('/api/configs/{i}')
+def config_mod(i:int,a:Config):
+    d=config_ok(a)
+    with base() as c:
+        if not c.execute('update configs set donnees=? where id=? and proprietaire=?',(d,i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
+    return dict(id=i)
+@app.delete('/api/configs/{i}')
+def config_moins(i:int): return supprime('configs',i)
 @app.get('/api/cibles')
 def cibles(): return liste('cibles')
 @app.post('/api/cibles')

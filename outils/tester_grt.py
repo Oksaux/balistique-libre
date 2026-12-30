@@ -34,7 +34,7 @@ def essai(langue):
                 b=s.rfile.read(int(s.headers.get('Content-Length') or 0)) or None
                 if s.path=='/resultat': res.update(json.loads(b)); r=(200,'application/json',b'{}')
                 else: r=va(s.command,s.path,b)
-                if s.path=='/': r=(r[0],r[1],r[2].replace(b'</body>',JS.encode()+b'</body>'))
+                if s.path=='/index.html': r=(r[0],r[1],r[2].replace(b'</body>',JS.encode()+b'</body>'))
                 s.send_response(r[0]); s.send_header('Content-Type',r[1]); s.send_header('Content-Length',str(len(r[2]))); s.send_header('Set-Cookie','langue='+langue); s.end_headers(); s.wfile.write(r[2])
                 if s.path=='/resultat': fin.set()
             do_GET=do_POST=do_PUT=do_DELETE=fait
@@ -44,8 +44,8 @@ def essai(langue):
                 except OSError: time.sleep(.1)
             va('POST','/api/armes',json.dumps(dict(nom='Autre',calibre='223rem',type='verrou',canon_mm=600,pas_mm=203,pas_source='mesure')).encode())
             S=http.server.ThreadingHTTPServer(('127.0.0.1',0),H); S.handle_error=lambda *a:None; threading.Thread(target=S.serve_forever,daemon=True).start()
-            c=subprocess.Popen([ch,'--headless=new','--disable-gpu','--no-first-run','--user-data-dir='+T+'/c','--remote-debugging-port=0',f'http://127.0.0.1:{S.server_port}/{"theme.js" if langue=="en" else ""}'],stderr=subprocess.DEVNULL)
-            if langue=='en': time.sleep(1.5); c.terminate(); c.wait(10); c=subprocess.Popen([ch,'--headless=new','--disable-gpu','--no-first-run','--user-data-dir='+T+'/c','--remote-debugging-port=0',f'http://127.0.0.1:{S.server_port}/'],stderr=subprocess.DEVNULL)
+            c=subprocess.Popen([ch,'--headless=new','--disable-gpu','--no-first-run','--user-data-dir='+T+'/c','--remote-debugging-port=0',f'http://127.0.0.1:{S.server_port}/{"theme.js" if langue=="en" else "index.html"}'],stderr=subprocess.DEVNULL)
+            if langue=='en': time.sleep(1.5); c.terminate(); c.wait(10); c=subprocess.Popen([ch,'--headless=new','--disable-gpu','--no-first-run','--user-data-dir='+T+'/c','--remote-debugging-port=0',f'http://127.0.0.1:{S.server_port}/index.html'],stderr=subprocess.DEVNULL)
             ok=fin.wait(50); c.terminate(); c.wait(10); S.shutdown(); K=json.loads(va('GET','/api/cartouches')[2])
         finally: s.terminate(); s.wait(10)
     if not ok: sys.exit('Chrome n’a rien rendu')

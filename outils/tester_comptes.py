@@ -34,8 +34,8 @@ try:
     for _ in range(60):
         try: q('GET','/api/compte/etat'); break
         except Exception: time.sleep(.15)
-    routes=['armes','cartouches','etuis?calibre=300blk','options','balles?calibre=300blk','tirs','references','simulations','plans','cibles']
-    v('tout est ferme sans compte',all(q('GET','/api/'+r)[0]==401 for r in routes) and all(q('POST','/api/'+r,{})[0]==401 for r in('simuler','geometrie','vol','armes','tirs','correction','simulations','plans','cibles')))
+    routes=['armes','cartouches','etuis?calibre=300blk','options','balles?calibre=300blk','tirs','references','simulations','plans','cibles','configs']
+    v('tout est ferme sans compte',all(q('GET','/api/'+r)[0]==401 for r in routes) and all(q('POST','/api/'+r,{})[0]==401 for r in('simuler','geometrie','vol','armes','tirs','correction','simulations','plans','cibles','configs')))
     dm=lambda m,x,b=None,ip='9.9.9.9',**h:q(m,x,b,ip=ip,Cookie='__Host-demo=1',**h); ds=dict(calibre='308win',poudre='Vihtavuori N140',balle_gr=168,charge_g=2.7,canon_mm=600,col_mm=71)
     v('demo : cookie pose sans compte',q('POST','/api/compte/demo',{})[0]==422 and q('POST','/api/compte/demo',dict(averti=False))[0]==422 and q('POST','/api/compte/demo',dict(averti=True))[0]==200 and '__Host-demo=1' in q.cookie and 'HttpOnly' in q.cookie)
     n0=lambda:[sqlite3.connect(DB).execute(f'select count(*),max(rowid) from {t}').fetchone() for t in('armes','cartouches','etuis','tirs','simulations','plans','balles','users','sessions')]; q('GET','/api/armes',j='x'*43); av=n0()
@@ -94,6 +94,9 @@ try:
     v('B ne peut ni modifier ni supprimer la serie de A',q('PUT',f'/api/tirs/{tid}',tir,j=b)[0]==404 and q('DELETE',f'/api/tirs/{tid}',j=b)[0]==404 and q('POST','/api/tirs',tir,j=b)[0]==404)
     ci=dict(date='2026-01-02',balle_mm=9,impacts=[dict(x=1,y=-2)],arme='essai'); s,d,_=q('POST','/api/cibles',ci,j=a); cid=d.get('id'); v('cible : enregistree, invisible et intouchable pour B',s==200 and len(q('GET','/api/cibles',j=a)[1])==1 and q('GET','/api/cibles',j=b)[1]==[] and q('PUT',f'/api/cibles/{cid}',ci,j=b)[0]==404 and q('DELETE',f'/api/cibles/{cid}',j=b)[0]==404)
     v('cible : son proprietaire la modifie et la supprime ; refusee en demo',q('PUT',f'/api/cibles/{cid}',dict(ci,notes='vu'),j=a)[0]==200 and q('GET','/api/cibles',j=a)[1][0]['notes']=='vu' and q('DELETE',f'/api/cibles/{cid}',j=a)[0]==200 and q('GET','/api/cibles',j=a)[1]==[] and q('POST','/api/cibles',ci)[0] in(401,403))
+    ar=q('POST','/api/armes',dict(nom='Ratelier',calibre='300blk',type='verrou',canon_mm=400,pas_mm=203,pas_source='cip'),j=a)[1]['id']; cf=dict(arme_id=ar,zero_m=100); s,d,_=q('POST','/api/configs',cf,j=a); fid=d.get('id')
+    v('ratelier : invisible et intouchable pour B, arme d un autre refusee, ferme en demo',s==200 and len(q('GET','/api/configs',j=a)[1])==1 and q('GET','/api/configs',j=b)[1]==[] and q('POST','/api/configs',cf,j=b)[0]==404 and q('PUT',f'/api/configs/{fid}',cf,j=b)[0]==404 and q('DELETE',f'/api/configs/{fid}',j=b)[0]==404 and q('POST','/api/configs',cf)[0] in(401,403))
+    v('ratelier : parti avec son arme',q('DELETE',f'/api/armes/{ar}',j=a)[0]==200 and q('GET','/api/configs',j=a)[1]==[])
     # armes de poing : fiches et carnet, aucun calcul
     kc=dict(car,contacts={str(i):55.1}); C=lambda x,j=a:q('PUT',f'/api/cartouches/{k}',x,j=j)[0]; jr=lambda x:q('POST','/api/simuler',dict(sim,contact_mm=x),j=a)[1]; N0=jr(None)
     r=[jr(x) for x in(54.7,55.1,55.3,55.8)]; niv=lambda z:[y['niveau'] for y in z['alertes'] if 'des rayures (jeu' in y['texte'] or 'contact des rayures' in y['texte'] or 'dans les rayures' in y['texte']]

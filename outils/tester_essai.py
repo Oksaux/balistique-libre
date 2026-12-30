@@ -39,7 +39,7 @@ def essai(langue):
                 b=s.rfile.read(int(s.headers.get('Content-Length') or 0)) or None
                 if s.path=='/resultat': res.update(json.loads(b)); r=(200,'application/json',b'{}')
                 else: r=va(s.command,s.path,b)
-                if s.path=='/': r=(r[0],r[1],r[2].replace(b'</body>',JS.encode()+b'</body>'))
+                if s.path=='/index.html': r=(r[0],r[1],r[2].replace(b'</body>',JS.encode()+b'</body>'))
                 s.send_response(r[0]); s.send_header('Content-Type',r[1]); s.send_header('Content-Length',str(len(r[2]))); s.send_header('Set-Cookie','langue='+langue); s.end_headers(); s.wfile.write(r[2])
                 if s.path=='/resultat': fin.set()
             do_GET=do_POST=do_PUT=do_DELETE=fait
@@ -49,7 +49,7 @@ def essai(langue):
                 except OSError: time.sleep(.1)
             z=va('POST','/api/armes',json.dumps(dict(nom='Verrou',calibre='308win',type='verrou',canon_mm=600,pas_mm=254,pas_source='mesure')).encode()); k=va('POST','/api/cartouches',json.dumps(dict(nom='Essai 2,70 g',calibre='308win',poudre='Vihtavuori N140',balle_nom='BTHP',balle_gr=168,balle_mm=30.9,charge_g=2.7,col_mm=71)).encode())
             if z[0]!=200 or k[0]!=200: sys.exit(f'preparation : {z} {k}')
-            S=http.server.ThreadingHTTPServer(('127.0.0.1',0),H); S.handle_error=lambda *a:None; threading.Thread(target=S.serve_forever,daemon=True).start(); A=f'http://127.0.0.1:{S.server_port}/'
+            S=http.server.ThreadingHTTPServer(('127.0.0.1',0),H); S.handle_error=lambda *a:None; threading.Thread(target=S.serve_forever,daemon=True).start(); A=f'http://127.0.0.1:{S.server_port}/index.html'
             base=[ch,'--headless=new','--disable-gpu','--no-first-run','--hide-scrollbars']
             if CAP and langue=='fr':
                 CAP.mkdir(parents=True,exist_ok=True)
