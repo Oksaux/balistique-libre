@@ -131,8 +131,11 @@ def marges_poing(n):
     z=n['poing']; ep,ev=z['ep'],z['ev']
     if z['hors']: ep,ev=ep+.15,ev+.05
     return min(.8,ep),ev
+# Balles chemisees ou massives lentes : le calcul annonce trop vite, surtout en .38 Special et selon la balle (tables Hodgdon, Sierra et CamPro, 30/12/2026). {calibre : (vitesse calculee en m/s, marge)}
+LENT_POING={'38special':(340,.35),'9br':(300,.20),'45auto':(260,.18),'9luger':(280,.14)}
+def lent_poing(r,v): return r.struct!='plomb' and v<LENT_POING.get(r.calibre,(0,0))[0]
 def marges(r,c,p,k,v,p2=0.):
-    if c.get('poing'): ep,ev=marges_poing(p); return ev,ep,'faible',ESSAI_POING
+    if c.get('poing'): ep,ev=marges_poing(p); return max(ev,LENT_POING[r.calibre][1]) if lent_poing(r,v) else ev,ep,'faible',ESSAI_POING
     # marges a 90 % mesurees sur les tables de fabricants : moteur/valider_marges.py
     if r.calibre=='300blk': ev,ep,niv,hors=.10 if v>=400 else .12,.35,'moyenne',''
     elif r.calibre=='86blk': ev,ep,niv,hors=.12,.40,'moyenne','8.6 Blackout : vitesses vérifiées sur 51 mesures publiées, mais très peu de pressions mesurées sont disponibles pour contrôler le calcul.'      # moteur/cas_86blk.py

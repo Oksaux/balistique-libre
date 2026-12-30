@@ -1513,6 +1513,7 @@ window.EN=[
 ["Sapin avec fer à cheval au centre", "Tree with a horseshoe at the center"],
 ["Grille", "Grid"],
 ["Points (Mil-Dot)", "Dots (Mil-Dot)"],
+["Vitesse sans doute trop haute : avec une balle chemisée ou en cuivre lente, la vitesse réelle peut être bien plus basse que ce calcul. Ne descends jamais sous la charge minimale du fabricant : la balle peut rester dans le canon.", "Velocity probably too high: with a slow jacketed or copper bullet, the real velocity can be much lower than this calculation. Never go below the manufacturer’s minimum charge: the bullet can stay in the barrel."],
 ["Balle seulement cuivrée : suis la table de charges de son fabricant.", "Plated bullet: follow its manufacturer’s load table."],
 ["Point rouge", "Red dot"],
 ["Point rouge avec cercle", "Red dot with a circle"],

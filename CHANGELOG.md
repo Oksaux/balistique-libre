@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.29.1 (30/12/2026)
+
+- Armes de poing : avertissement et marge élargie quand une balle chemisée ou en cuivre est lente, surtout en .38 Special où la vitesse calculée est souvent trop haute
+- Modèle comparé à la table CamPro : erreur typique de 2,4 % en 9x19 et 2,8 % en .45 ACP
+
 ## 0.29.0 (30/12/2026)
 
 - 688 ogives de plus : CamPro, Barnes, PPU, Sellier & Bellot, Lapua, Norma et RWS rejoignent le catalogue

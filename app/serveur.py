@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 ICI=Path(__file__).resolve().parent
 for p in(ICI,ICI.parent/'moteur'): sys.path.insert(0,str(p))
-from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,MP,poudres_poing,Refus,cle,domaine,geometrie,longueur_ref,noyau
+from calcul import SimpleNamespace,M,GR,POING,nz,MASSIVE86,COINCE,saisie_absurde,SURPRESSION,double_charge,epure,CANON_MIN,MP,poudres_poing,Refus,cle,domaine,geometrie,longueur_ref,noyau,lent_poing
 import repartition as R_
 import demandes,demo,retours
 from vol import vol,air,trajectoire,pression_std
@@ -586,6 +586,7 @@ def simuler(r:Recette):
     al=[]
     if pg and P<=c['pmax']<P*(1+ep): al.append(dict(niveau='attention',texte=f"Avec la marge d'erreur, la pression pourrait dépasser le maximum C.I.P. de {c['pmax']:g} bar."))
     elif pg and P>c['pmax']: al.append(dict(niveau='critique',texte=f"La pression calculée dépasse le maximum C.I.P. de {c['pmax']:g} bar."))
+    if pg and lent_poing(r,v): al.append(dict(niveau='attention',texte='Vitesse sans doute trop haute : avec une balle chemisée ou en cuivre lente, la vitesse réelle peut être bien plus basse que ce calcul. Ne descends jamais sous la charge minimale du fabricant : la balle peut rester dans le canon.'))
     if pg and pg['hors']: al.append(dict(niveau='critique' if pg['hors']<0 else 'attention',texte="Charge plus faible que toutes celles qui ont servi à vérifier le calcul : la balle peut rester dans le canon." if pg['hors']<0 else "Charge plus forte que toutes celles qui ont servi à vérifier le calcul : marge d'erreur élargie."))
     if pg and not pg['longueur']: al.append(dict(niveau='attention',texte="Longueur de balle estimée : mesure ta balle et note-la. Une balle plus longue s'enfonce plus et fait monter la pression."))
     if pg and not pg['longueur'] and r.struct=='mono': al.append(dict(niveau='attention',texte="Balle en cuivre massif : elle est souvent plus longue que cette estimation. La vraie pression peut donc être plus haute que le calcul."))
