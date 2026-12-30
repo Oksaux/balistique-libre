@@ -28,7 +28,7 @@ def lot(L):
         s=C.lance([n['x'] for _,_,n in N])
         for i,(x,r,n) in enumerate(N):
             if not s['sorti'][i]: o.append(dict(x,refus=1)); continue
-            v,P=float(s['v'][i])*n['fv'],float(s['pmax'][i])/1e5; m=C.marges(r,n['c'],n['p'],n['k'],v); o.append(dict(x,v=v,p=P,ev=m[0],ep=m[1],e=v/x['vt']-1,q=P/x['pt']-1 if x['pt'] else None))
+            v,P=float(s['v'][i])*n['fv'],float(s['pmax'][i])/1e5; m=C.marges(r,n['c'],n['p'],n['k'],v,n.get('v2',0.)); o.append(dict(x,v=v,p=P,ev=m[0],ep=m[1],e=v/x['vt']-1,q=P/x['pt']-1 if x['pt'] else None))
     return o
 def bilan(t,G,mini=30):
     print('\n'+t); print(f"{'':26}{'charges':>8} | vitesse : {'biais':>6} {'typique':>8} {'9 sur 10':>9} {'dans marge':>10} | pression : {'nb':>5} {'biais':>6} {'typique':>8} {'9 sur 10':>9} {'dans marge':>10}")

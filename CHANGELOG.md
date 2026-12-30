@@ -2,6 +2,15 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.19.0 (30/12/2026)
+
+- Nouveau réglage du moteur pour les carabines classiques. L’écart typique avec les tables des fabricants passe de 9,1 à 6,9 % en pression et de 2,1 à 1,7 % en vitesse. Le .223 Remington, le .308 Winchester et le .30-06 y gagnent le plus
+- Les pressions et les vitesses affichées changent, même pour tes cartouches déjà enregistrées. Relis-les avant de t’en servir, et suis toujours la table du fabricant de ta poudre
+- Marges de pression ou de vitesse élargies pour les calibres mal couverts, dont le .22 Hornet, le .270 Winchester, le .30-30 et le .375 H&H
+- Rien ne change en .300 Blackout, en 8.6 Blackout et pour les armes de poing
+- Point faible connu : quand la charge monte, la vitesse réelle augmente d’environ 10 % plus vite que dans le calcul
+- La page de vérification donne les nouveaux chiffres
+
 ## 0.18.3 (29/12/2026)
 
 - Armes de poing : le calcul est retiré en 10 mm Auto pour les poudres Accurate No. 5 et No. 9, faute d’assez de pressions mesurées pour le vérifier. Les autres calculs ne changent pas

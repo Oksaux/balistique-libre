@@ -18,7 +18,7 @@ def verdict(L):
         s=C.lance([n['x'] for *_,n in K])
         for h,(i,r,n) in enumerate(K):
             if not s['sorti'][h]: o[i]='bloquee'; F.append((r.calibre,r.poudre,r.balle_gr,r.charge_g,'coincee')); continue
-            v,P=float(s['v'][h]),float(s['pmax'][h])/1e5; ev,ep,*_=C.marges(r,n['c'],n['p'],n['k'],v); pm=n['c']['pmax']
+            v,P=float(s['v'][h]),float(s['pmax'][h])/1e5; ev,ep,*_=C.marges(r,n['c'],n['p'],n['k'],v,n.get('v2',0.)); pm=n['c']['pmax']
             if pm and P*(1-ep)>C.SURPRESSION*pm: F.append((r.calibre,r.poudre,r.balle_gr,round(r.charge_g,2),round(P*(1-ep)/pm,2)))
             o[i]='bloquee' if pm and P*(1-ep)>C.SURPRESSION*pm else 'danger signale' if pm and P*(1+ep)>pm or v*(1-ev)<250 else 'passe'
     T=[t for t in T if t[1].calibre!='22hornet']

@@ -12,6 +12,17 @@ M=json.loads((ICI/'modele.json').read_text()); GR=6.479891e-5
 # Calibres d'arme de poing : fiches C.I.P. (outils/cip_poing.py). Calcul a l'essai pour les couples calibre-poudre de modele_poing.json seulement (moteur/calibrer_poing.py)
 POING=json.loads((ICI/'poing.json').read_text()); M['calibres'].update(POING['calibres'])
 MP=json.loads(p.read_text()) if (p:=ICI/'modele_poing.json').exists() else dict(G=M['G'],ouverts={},couples={})
+# Second reglage des carabines (moteur/calibrer2.py). Les charges lentes, le .300 BLK et le 8.6 Blackout gardent le premier, verifie en subsonique ; passage progressif entre les deux
+M2=M.get('v2'); LENT=(750.,1200.)      # vitesse ideale (toute l'energie dans la balle), m/s
+def part_v2(cal,pou,M_,m,Q):
+    if not M2 or cal in M2['exclus'] or cal not in M2['C'] or pou not in M2['A']: return 0.
+    return min(1.,max(0.,(math.sqrt(2*m*Q/(M_+m/3))-LENT[0])/(LENT[1]-LENT[0])))
+def melange(cal,pou,w,A,C,fv):
+    '''(vivacite, facteur de volume, correction de vitesse, parametres du moteur) pour une part w du second reglage.'''
+    G=M['G']
+    if not w: return A,C,fv,G
+    a,b=M2['A'][pou]; G2={**M2['G'],'b':max(-.9,min(12.,M2['G']['b']+b))}; i=f'{cal}|{pou}'; mel=lambda x,y:x+w*(y-x)
+    return math.exp(mel(math.log(A),math.log(a*M2['vivacite_locale'].get(i,1.)))),mel(C,M2['C'][cal]),mel(fv,M2['vitesse_locale'].get(i,1.)),{k:mel(G.get(k,0.),v) for k,v in G2.items()}
 def poudres_poing(k): return [x.split('|',1)[1] for x in MP['couples'] if x.split('|',1)[0]==k]
 SANS_CALCUL="Pas de calcul de pression ni de vitesse pour ce calibre d'arme de poing : suis la table du fabricant de ta poudre."
 SANS_POUDRE="Pas de calcul avec cette poudre dans ce calibre d'arme de poing : pas assez de pressions mesurées pour le vérifier. Suis la table du fabricant de ta poudre."
@@ -90,7 +101,7 @@ def prepare_poing(r,c,tient=True):
     if tient and m/1600>.62*V0*1.19: raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
     ch=m/V0; hors=0 if q['dens'][0]<=ch<=q['dens'][1] else -1 if ch<q['dens'][0] else 1
     return dict(c=c,p=(z:=dict(direct=False,dens=None)),k=1.,geo=None,remp=None,V=V,fv=1.,poing=z.setdefault('poing',dict(ep=q['ep'],ev=o['ev'],hors=hors,longueur=bool(r.balle_mm))),fp=math.exp(-reste_poing(k,r.calibre,r.struct or 'chemisee',r.balle_gr,enf/l)),
-        x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+enf)*1e-3,MP['Q'][k],1600.,MP['vivacite'][k]))
+        x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+enf)*1e-3,MP['Q'][k],1600.,MP['vivacite'][k],MP['G']))
 def prepare(r,tient=True):
     '''Verifie la recette et rend les entrees du moteur. fv : correction de la vitesse seule (vitesse_locale), jamais de la pression.'''
     c=M['calibres'].get(r.calibre); p=M['poudres'].get(r.poudre)
@@ -100,10 +111,10 @@ def prepare(r,tient=True):
     domaine(c,r.balle_gr,r.col_mm,r.balle_mm)
     V0=(c['a']*r.balle_gr*GR+c['b'])
     k,geo=geometrie(c,r); V0*=k
-    m=r.charge_g*1e-3; V=V0*c['C']; remp=100*r.charge_g/(p['dens']*V0*1e3) if p['dens'] else None
+    m=r.charge_g*1e-3; i=f'{r.calibre}|{r.poudre}'; w=part_v2(r.calibre,r.poudre,r.balle_gr*GR,m,p['Q']*1e3)
+    A,C,fv,G=melange(r.calibre,r.poudre,w,M['vivacite_locale'].get(i,p['A']),c['C'],M['vitesse_locale'].get(i,1.)); V=V0*C; remp=100*r.charge_g/(p['dens']*V0*1e3) if p['dens'] else None
     if tient and (m/1600>.6*V*M['G']['kv'] or (remp and remp>125)): raise Refus("Cette charge ne tient pas dans l'étui selon le modèle.")
-    A=M['vivacite_locale'].get(f'{r.calibre}|{r.poudre}',p['A'])
-    return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,fp=1.,fv=M['vitesse_locale'].get(f'{r.calibre}|{r.poudre}',1.),x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A))
+    return dict(c=c,p=p,k=k,geo=geo,remp=remp,V=V,fp=1.,fv=fv,v2=w,x=(r.balle_gr*GR,m,V,c['d']*1e-3,(r.canon_mm-c['L3']+c['d'])*1e-3,p['Q']*1e3,1600.,A,G))
 MASSIVE86='8.6 Blackout à basse vitesse : une balle en cuivre massif ou tournée peut sortir nettement moins vite que calculé, et rester dans le canon. Ne reprends jamais la charge d’une autre balle, même du même poids.'      # moteur/cas_86blk_pression.py
 SUR86={'A-1680 (Hodgdon)','CFE BLK (Hodgdon)','H110 (Hodgdon)','H322 (Hodgdon)','IMR 4227 (Hodgdon)','Lil’Gun (Hodgdon)','Vihtavuori N110'}      # comparees aux mesures publiees
 SUPER86={'CFE BLK (Hodgdon)':450,'H322 (Hodgdon)':450,'IMR 4198 (Hodgdon)':450,'A-5744 (Hodgdon)':500}      # pressions publiees, balles de 210 et 225 gr : moteur/cas_86blk_super.py
@@ -115,7 +126,7 @@ def marges_poing(n):
     z=n['poing']; ep,ev=z['ep'],z['ev']
     if z['hors']: ep,ev=ep+.15,ev+.05
     return min(.8,ep),ev
-def marges(r,c,p,k,v):
+def marges(r,c,p,k,v,p2=0.):
     if c.get('poing'): ep,ev=marges_poing(p); return ev,ep,'faible',ESSAI_POING
     # marges a 90 % mesurees sur les tables de fabricants : moteur/valider_marges.py
     if r.calibre=='300blk': ev,ep,niv,hors=.10 if v>=400 else .12,.35,'moyenne',''
@@ -124,27 +135,28 @@ def marges(r,c,p,k,v):
     else: ev,ep,niv,hors=(.053,.20,'bonne','') if p['direct'] else (.065,.27,'moyenne','')
     if r.calibre=='86blk' and verifie86(r,v): hors=VERIF86
     elif r.calibre=='86blk' and r.poudre not in SUR86: ev,ep,niv,hors=.30,.50,'faible','8.6 Blackout : avec cette poudre, le calcul n’est pas vérifié ou annonce une vitesse trop haute (jusqu’à 25 % en subsonique). La balle peut sortir bien plus lentement que prévu, ou rester dans le canon.'      # A-5744 et H4831 : 11 a 24 % trop vite, moteur/cas_86blk_pression.py
+    if p2: ep=max(ep,M2['ep'].get(r.calibre,0.)); ev=max(ev,M2['ev'].get(r.calibre,0.))      # calibres mal suivis : moteur/marges2.py
     if r.poudre=='Reload Swiss RS24': ep=max(ep,.40)
     if r.calibre=='300blk' and r.poudre=='Vihtavuori N110' and v>=380: ev,ep=.14,.45      # calee sur le subsonique : trop lente au-dessus
     if r.canon_mm<350:      # le pic de pression a lieu dans les premiers centimetres : seul l'effet sur la vitesse est incertain
         ev=math.hypot(ev,.05*(350-r.canon_mm)/100); niv='faible'; hors=hors or "Canon plus court que ceux des données de vérification (350 mm et plus) : marge sur la vitesse élargie, en partie supposée."
     ep=min(.8,ep+.7*abs(k-1)); ev=min(.4,ev+.15*abs(k-1))   # plus on s'eloigne de la reference, moins c'est sur
     return ev,ep,niv,hors
-def lance(X,trace=False,G=None):
-    '''Une seule passe du moteur pour plusieurs jeux d'entrees.'''
-    return simule(*[np.array(x) for x in zip(*X)],G or M['G'],trace=trace,pas=200,nmax=4000)
+def lance(X,trace=False,pas=200,nmax=4000):
+    '''Une seule passe du moteur pour plusieurs jeux d'entrees ; le neuvieme element, s'il existe, est le reglage de la recette.'''
+    L=[x[8] if len(x)>8 else M['G'] for x in X]; K=dict.fromkeys(k for g in L for k in g); G=L[0] if all(g is L[0] for g in L) else {k:np.array([g.get(k,0.) for g in L]) for k in K}
+    return simule(*[np.array(x) for x in zip(*[x[:8] for x in X])],G,trace=trace,pas=pas,nmax=nmax)
 COINCE="La balle ne sort pas du canon dans la simulation : charge bien trop faible."
-def reglage(n): return MP['G'] if 'poing' in n else M['G']
 def noyau(r):
     '''Vitesse, pression et marges d'une recette (scripts de verification).'''
-    n=prepare(r); s=lance([n['x']],G=reglage(n))
+    n=prepare(r); s=lance([n['x']])
     if not s['sorti'][0]: raise Refus(COINCE)
-    v,P=float(s['v'][0])*n['fv'],float(s['pmax'][0])/1e5*n['fp']; ev,ep,niv,hors=marges(r,n['c'],n['p'],n['k'],v); return dict(n,v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors)
+    v,P=float(s['v'][0])*n['fv'],float(s['pmax'][0])/1e5*n['fp']; ev,ep,niv,hors=marges(r,n['c'],n['p'],n['k'],v,n.get('v2',0.)); return dict(n,v=v,P=P,ev=ev,ep=ep,niv=niv,hors=hors)
 def double_charge(r):
     '''Charge trop comprimee pour etre simulee : vrai si sa pression, estimee quand meme, depasse 2,3 fois le maximum. Le .22 Hornet est mal suivi etui plein.'''
     pm=M['calibres'][r.calibre]['pmax']
     if not pm or r.calibre=='22hornet': return False
-    n=prepare(r,False); P=float(lance([n['x']],G=reglage(n))['pmax'][0])/1e5*n['fp']
+    n=prepare(r,False); P=float(lance([n['x']])['pmax'][0])/1e5*n['fp']
     return not math.isfinite(P) or P>2.3*pm
 def complet(d):
     '''Tout ce que la page affiche et qui ne depend pas de l'utilisateur ; le cas demande et les deux culots en une passe.'''
@@ -155,9 +167,9 @@ def complet(d):
                 kq,_=geometrie(c,SimpleNamespace(**{**vars(r),'culot':q,'cul_mm':r.cul_mm if r.culot==q else None,'cul_petit_mm':r.cul_petit_mm if r.culot==q else None})); Q.append(n['x'][:2]+(V/k*kq,)+n['x'][3:])
             X+=Q
         except Refus: pass
-    s=lance(X,True,reglage(n))
+    s=lance(X,True)
     if not s['sorti'][0]: raise Refus(COINCE)
-    v,P=float(s['v'][0])*n['fv'],float(s['pmax'][0])/1e5*n['fp']; ev,ep,niv,hors=marges(r,c,n['p'],k,v); T,Xx,W,Pt,Z=[a[:,0] for a in s['trace']]
+    v,P=float(s['v'][0])*n['fv'],float(s['pmax'][0])/1e5*n['fp']; ev,ep,niv,hors=marges(r,c,n['p'],k,v,n.get('v2',0.)); T,Xx,W,Pt,Z=[a[:,0] for a in s['trace']]
     j=max(1,int(np.searchsorted(Xx,n['x'][4])));      # points avant la bouche
     i=np.unique(np.linspace(0,j-1,160).astype(int))
     culots={q:dict(p=round(float(s['pmax'][h])/1e5,-1),v=round(float(s['v'][h])*n['fv'])) for h,q in enumerate(('plat','fuyant'),1)} if len(X)==3 and s['sorti'].all() else None
@@ -171,9 +183,9 @@ def attendus(L):
     for pg in(False,True):
         K=[z for z in N if ('poing' in z[2])==pg]
         if not K: continue
-        s=lance([n['x'] for _,_,n in K],G=reglage(K[0][2]))
+        s=lance([n['x'] for _,_,n in K])
         for h,(i,r,n) in enumerate(K):
-            if s['sorti'][h]: v=float(s['v'][h])*n['fv']; o[i]=[v,float(s['pmax'][h])/1e5*n['fp'],marges(r,n['c'],n['p'],n['k'],v)[0]]
+            if s['sorti'][h]: v=float(s['v'][h])*n['fv']; o[i]=[v,float(s['pmax'][h])/1e5*n['fp'],marges(r,n['c'],n['p'],n['k'],v,n.get('v2',0.))[0]]
     return o
 PART=.85      # part de la charge limite calculee : moteur/valider_conseil.py
 def conseil(j):
@@ -187,10 +199,10 @@ def conseil(j):
             try: r=SimpleNamespace(**epure(dict(d,charge_g=q))); N.append((i,r,prepare(r)))
             except Refus as e: o[i]='trop' if 'ne tient pas' in e.detail else 'non'
         if N:
-            s=simule(*[np.array(x) for x in zip(*[n['x'] for _,_,n in N])],M['G'],**fin)
+            s=lance([n['x'] for _,_,n in N],**fin)
             for h,(i,r,n) in enumerate(N):
                 if not s['sorti'][h]: o[i]='peu'; continue
-                v=float(s['v'][h])*n['fv']; ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v); u=L[i].get('sub')
+                v=float(s['v'][h])*n['fv']; ev,ep,_,_=marges(r,n['c'],n['p'],n['k'],v,n.get('v2',0.)); u=L[i].get('sub')
                 if u: v*=u[0]; ev=max(u[1],.15*abs(n['k']-1)); ep=max(ep,.6)
                 o[i]=[Q[i],v,float(s['pmax'][h])/1e5,ev,ep,n['remp'],float(s['z'][h])]
         return o

@@ -37,8 +37,14 @@ for k,v in cal.items():
     else: v['etui_gr']=v['etui_src']=None
 cal.update({k:x['calibre'] for k,x in json.load(open(R/'base/calibres_plus.json')).items()})      # sans fiche C.I.P. : plan SAAMI
 json.dump(ET,open(Path(__file__).parent/'etuis.json','w'),ensure_ascii=False)
+# second reglage : moteur/calibrer2.py ; marges elargies par calibre : moteur/marges2.py. Corrections locales : memes tirs publies que ci-dessous, rapport au calage general
+v2=None
+if (R/'moteur/parametres2.json').exists():
+    N=json.load(open(R/'moteur/parametres2.json')); g=R/'moteur/marges2.json'; W=json.load(open(g)) if g.exists() else dict(ep={},ev={}); cl=lambda n:'rs:'+n[-4:] if n.startswith('Reload') else poudre(n.replace(' (Hodgdon)',''))
+    v2=dict(G=dict(N['G'],chal=1.,nd=1.),A={n:[N['A'][cl(n)],N['b'][cl(n)]] for n in sorted(P) if cl(n) in N['A']},C=N['C'],exclus=['300blk','86blk'],ep=W['ep'],ev=W['ev'],vivacite_locale={'7remmag|IMR 4955 (Hodgdon)':1.05},vitesse_locale={'223rem|Varget (Hodgdon)':.96})
+    print('second reglage :',len(v2['A']),'poudres, manquent',[n for n in P if n not in v2['A']])
 # vivacite_locale et vitesse_locale : tirs publies, moteur/valider_presse.py et valider_tireurs.py ; la vitesse seule est corrigee quand les pressions des tables sont deja au-dessus du calcul
-json.dump(dict(G=F['G'],geo=geo,calibres=dict(sorted(cal.items(),key=lambda z:(z[1]['d'],z[1]['nom']))),poudres=dict(sorted(P.items())),vivacite_locale={'300blk|Vihtavuori N110':870.,'7remmag|IMR 4955 (Hodgdon)':379.4},vitesse_locale={'223rem|Varget (Hodgdon)':.95}),open(Path(__file__).parent/'modele.json','w'),ensure_ascii=False,indent=1)
+json.dump(dict(G=F['G'],geo=geo,calibres=dict(sorted(cal.items(),key=lambda z:(z[1]['d'],z[1]['nom']))),poudres=dict(sorted(P.items())),vivacite_locale={'300blk|Vihtavuori N110':870.,'7remmag|IMR 4955 (Hodgdon)':379.4},vitesse_locale={'223rem|Varget (Hodgdon)':.95},**(dict(v2=v2) if v2 else {})),open(Path(__file__).parent/'modele.json','w'),ensure_ascii=False,indent=1)
 print('etuis estimes :',[k for k,v in cal.items() if v['etui_src'] and 'estim' in v['etui_src']],'inconnus :',[k for k,v in cal.items() if not v['etui_gr']]); print(len(cal),'calibres',len(P),'poudres ; sans pmax :',[k for k,v in cal.items() if not v['pmax']])
 
 B=[b for b in json.load(open(R/'base/balles_catalogue.json')) if any(-.05<=b['d']-v['d']<=.03 for v in cal.values())]
