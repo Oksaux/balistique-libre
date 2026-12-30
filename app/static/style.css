@@ -81,3 +81,5 @@ button.lien{display:inline;width:auto;min-height:0;padding:0;border:0;background
 .leg .abs::before{display:none}
 #res .tuiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.tuiles .trop :is(b,small){color:var(--crit)}
 @media(max-width:700px){#res .tuiles{grid-template-columns:1fr 1fr}#res .tuiles b{font-size:1.9rem}}
+/* Cibles */
+.cib2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}@media(min-width:960px){.cib2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}#cv{display:block;width:100%;height:auto;touch-action:pan-y;border-radius:4px;background:var(--page)}#cv.pris{touch-action:none}#zo form{margin:0}#zo form button,#zo form .er{grid-column:1/-1}#et:empty,#li:empty,#gr:empty{display:none}

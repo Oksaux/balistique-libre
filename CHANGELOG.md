@@ -2,6 +2,12 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.23.0 (30/12/2026)
+
+- Nouvel onglet Cibles : photographie ta cible C50 (pistolet, 50 cm), l'outil repère les impacts et compte les points. Tu corriges au doigt si besoin, puis tu enregistres ta série. La photo reste sur ton appareil.
+- Plusieurs séries sur la même cible : les impacts déjà comptés sont reconnus et ne comptent pas deux fois. Points par tir, groupement et décalage du centre sont suivis de série en série.
+- Lecture mise au point sur peu de photos : vérifie toujours les impacts, surtout près d'un trait ou quand deux trous se touchent.
+
 ## 0.22.0 (30/12/2026)
 
 - Le remplissage de l'étui a sa propre case, à côté de la pression et de l'énergie. Il passe en rouge au-dessus de 100 % : poudre comprimée.

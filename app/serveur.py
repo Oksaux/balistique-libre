@@ -356,6 +356,31 @@ def toutes(prives=True,combi=None,poing=False):
         if not w: continue
         r=t['fige']['recette']; v0,s,b=mesure(x['donnees']); o.append((t,dict(id=t['id'],u=x['proprietaire'],calibre=r['calibre'],poudre=r['poudre'],gr=r['balle_gr'],charge=r['charge_g'],canon=r['canon_mm'],col=r['col_mm'],am=amorces.normalise(t['fige'].get('amorce')),se=t['fige'].get('serti',''),jumeau=(t['arme_id'],r['canon_mm'],r['balle_gr'],t['fige']['balle_nom'],t['fige'].get('etui','')),d=math.log(v0/w[0]),s2=b,sm=w[2]/1.645,v0=v0,calc=w[0],ev=w[2],**{k:s[k] for k in('n','et','etendue')})))
     return o
+class Impact(BaseModel):
+    x:float=Field(ge=-14,le=14,allow_inf_nan=False); y:float=Field(ge=-14,le=14,allow_inf_nan=False)      # en largeurs de zone depuis le centre, y vers le bas
+class Cible(BaseModel):
+    '''Une serie relevee sur une photo de cible. La photo reste sur l'appareil : seules les positions arrivent ici.'''
+    date:datetime.date; arme:str=Field('',max_length=60); munition:str=Field('',max_length=80); distance_m:float|None=Field(None,ge=1,le=300)
+    balle_mm:float=Field(ge=4,le=13); zone_mm:Literal[25]=25; impacts:list[Impact]=Field(min_length=1,max_length=60); anciens:list[Impact]=Field([],max_length=300); notes:str=Field('',max_length=300)
+def cible_ok(a):
+    if a.date>datetime.date.today()+datetime.timedelta(1): raise HTTPException(422,'La date est dans le futur.')
+    return a.model_dump_json()
+@app.get('/api/cibles')
+def cibles(): return liste('cibles')
+@app.post('/api/cibles')
+def cible_plus(a:Cible):
+    d=cible_ok(a)
+    with base() as c:
+        if c.execute('select count(*) from cibles where proprietaire=?',(proprietaire(),)).fetchone()[0]>=1000: raise HTTPException(422,"Trop d'enregistrements.")
+        return dict(id=c.execute('insert into cibles(donnees,proprietaire) values(?,?)',(d,proprietaire())).lastrowid)
+@app.put('/api/cibles/{i}')
+def cible_mod(i:int,a:Cible):
+    d=cible_ok(a)
+    with base() as c:
+        if not c.execute('update cibles set donnees=? where id=? and proprietaire=?',(d,i,proprietaire())).rowcount: raise HTTPException(404,'Enregistrement introuvable.')
+    return dict(id=i)
+@app.delete('/api/cibles/{i}')
+def cible_moins(i:int): return supprime('cibles',i)
 @app.get('/api/tirs')
 def tirs():
     T=toutes(); H={t['id']:(t,m) for t,m in toutes(poing=True)}; P=[r for t,r in T if t['partage']]; mi=[r for t,r in T if t['mien']]; vus={r['id']:(r,a) for r,a in zip(mi,carnet.accords(mi,P))}; eff={t['id'] for t,_ in T if t['partage']}; o=[]
