@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.27.1 (30/12/2026)
+
+- Liste d'armes : 30 modèles de plus (Aero Precision, Schmeisser, Smith & Wesson, armes de poing), 117 en tout
+
 ## 0.27.0 (30/12/2026)
 
 - Nouvelle arme : une liste de 87 modèles courants remplit le type, le canon et le pas de rayure
