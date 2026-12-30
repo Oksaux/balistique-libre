@@ -2,6 +2,10 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.24.0 (30/12/2026)
+
+- Les inscriptions sont ouvertes à tous : plus besoin d'invitation pour créer un compte gratuit.
+
 ## 0.23.0 (30/12/2026)
 
 - Nouvel onglet Cibles : photographie ta cible C50 (pistolet, 50 cm), l'outil repère les impacts et compte les points. Tu corriges au doigt si besoin, puis tu enregistres ta série. La photo reste sur ton appareil.

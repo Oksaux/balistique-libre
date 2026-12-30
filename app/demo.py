@@ -24,7 +24,7 @@ def compte(a,chemin):
     _nouveau_jour(); k=chemin if chemin in PAR_IP else ''; g=_groupe(a)
     if _tot.get(k,0)>=TOTAL[k] or g not in _ip and len(_ip)>=VISITEURS: return "La démo a atteint sa limite pour aujourd'hui. Reviens demain."
     u=_ip.setdefault(g,{})
-    if u.get(k,0)>=PAR_IP[k]: return f"Tu as utilisé tes {PAR_IP[k]} {'simulations' if k else 'calculs'} de démo pour aujourd'hui. Reviens demain, ou crée un compte si tu as un code d'invitation."
+    if u.get(k,0)>=PAR_IP[k]: return f"Tu as utilisé tes {PAR_IP[k]} {'simulations' if k else 'calculs'} de démo pour aujourd'hui. Reviens demain, ou crée un compte gratuit."
     u[k]=u.get(k,0)+1; _tot[k]=_tot.get(k,0)+1
 async def passe(req,suite,a):
     '''Traite une requete de demo : (message, code) si elle est refusee, sinon la reponse.'''

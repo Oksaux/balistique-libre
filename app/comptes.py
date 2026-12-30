@@ -1,4 +1,4 @@
-"""Comptes utilisateurs : inscription sur invitation, roles, sessions, recuperation par courriel, bibliotheques separees.
+"""Comptes utilisateurs : inscription libre (ou sur invitation, INSCRIPTIONS=0), roles, sessions, recuperation par courriel, bibliotheques separees.
 Administration : python comptes.py liste | python comptes.py superadmin NOM (un seul) | python comptes.py lien NOM   (lien de nouveau mot de passe, valable 1 h)"""
 import hashlib,hmac,json,os,re,secrets,smtplib,sqlite3,ssl,sys,threading,time
 from collections import defaultdict,deque
@@ -12,6 +12,8 @@ ICI=Path(__file__).resolve().parent
 ADB=os.environ.get('ARMES_DB',str(ICI.parent/'base/utilisateur.db'))
 LOCAL=os.environ.get('SANS_COMPTE')=='1'      # usage local sur 127.0.0.1 uniquement ; par defaut, un compte est exige
 INVIT=[c.strip() for c in os.environ.get('INVITATIONS','').split(',') if c.strip()]   # la premiere reprend les donnees d'avant les comptes
+LIBRE=os.environ.get('INSCRIPTIONS','1')=='1'; LIBRES_IP,LIBRES_JOUR=10,100      # comptes sans code, par jour : par connexion internet, pour tout le site. INSCRIPTIONS=0 dans .env : code exige
+CALCULS={'/api/simuler','/api/vol','/api/geometrie','/api/correction','/api/conseil','/api/conseil/paliers'}; PAR_10MIN=600      # par compte : un seul compte ne peut pas occuper le serveur
 ROLES=('utilisateur','contributeur','admin','superadmin'); PARTAGE=ROLES[1:]; URL=os.environ.get('URL_SITE','https://balistique-libre.fr')
 SMTP={k:os.environ.get('SMTP_'+k,'') for k in('HOTE','PORT','UTILISATEUR','MOTDEPASSE','EXPEDITEUR')}
 DISCORD=os.environ.get('DISCORD','')      # invitation du salon des membres : jamais dans le depot, envoyee aux comptes connectes seulement
@@ -130,12 +132,14 @@ def installe(app):
                     moi.set(demo.PERSONNE); r=await demo.passe(req,suite,ip(req)); compte(req,r,demo.PERSONNE)
                     return JSONResponse({'detail':r[0]},r[1]) if isinstance(r,tuple) else r
                 if u is None and req.url.path not in LIBRES and req.url.path!='/api/ouvrier': return JSONResponse({'detail':'Connecte-toi pour continuer.'},401)
+                if u is not None and req.url.path in CALCULS and not limite(('calc',u),PAR_10MIN,600): return JSONResponse({'detail':'Beaucoup de calculs en peu de temps. Réessaie dans quelques minutes.'},429)
         r=await suite(req)
         if not LOCAL: compte(req,r,moi.get())
         return r
     _mail=mail_valide
     class Inscription(BaseModel):
-        nom:str=Field(pattern=r'^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,30}$'); mail:str=Field(max_length=200); mdp:str=Field(min_length=10,max_length=128); invitation:str=Field(max_length=60); averti:Literal[True]
+        nom:str=Field(pattern=r'^[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]{3,30}$'); mail:str=Field(max_length=200); mdp:str=Field(min_length=10,max_length=128); invitation:str=Field('',max_length=60); averti:Literal[True]
+        site:str=Field('',max_length=200)      # champ cache : seul un robot le remplit
         _m=field_validator('mail')(_mail)
     class Averti(BaseModel): averti:Literal[True]      # avertissement de securite accepte
     class Connexion(BaseModel): nom:str=Field(min_length=1,max_length=200); mdp:str=Field(min_length=1,max_length=128)
@@ -218,7 +222,7 @@ def installe(app):
     def etat(req:Request):
         if LOCAL: return dict(local=True,connecte=True,partage=True,discord=DISCORD)
         u=moi_ligne() if moi.get() else None
-        return dict(local=False,connecte=bool(u),nom=u and u['nom'],mail=u and u['mail'],verifie=bool(u and u['verifie']),role=u and u['role'],partage=bool(u and u['role'] in PARTAGE),discord=DISCORD if u else '',courriel=COURRIEL,demo_ouverte=demo.ACTIVE,demo=bool(demo.ACTIVE and not u and req.cookies.get(demo.COOKIE)),demo_reste=demo.reste(ip(req)),demo_max=demo.PAR_IP['/api/simuler'])
+        return dict(local=False,connecte=bool(u),nom=u and u['nom'],mail=u and u['mail'],verifie=bool(u and u['verifie']),role=u and u['role'],partage=bool(u and u['role'] in PARTAGE),discord=DISCORD if u else '',courriel=COURRIEL,inscription_libre=LIBRE,demo_ouverte=demo.ACTIVE,demo=bool(demo.ACTIVE and not u and req.cookies.get(demo.COOKIE)),demo_reste=demo.reste(ip(req)),demo_max=demo.PAR_IP['/api/simuler'])
     @app.post('/api/compte/demo')
     def ouvre_demo(d:Averti,rep:Response):
         if LOCAL or not demo.ACTIVE: raise HTTPException(404,'La démo est fermée pour le moment.')
@@ -227,13 +231,18 @@ def installe(app):
     def inscription(d:Inscription,req:Request,rep:Response,fond:BackgroundTasks):
         if LOCAL: raise HTTPException(400,'Pas de compte en usage local.')
         if not limite(('ins',ip(req)),15,3600): trop()
-        k=_h(d.invitation.strip().lower())
+        if d.site: return dict(ok=True)
+        code=d.invitation.strip().lower(); libre=LIBRE and not code; k='libre:'+secrets.token_hex(16) if libre else _h(code)
         with base() as c:
-            if not c.execute('select 1 from invitations where code=?',(k,)).fetchone(): raise HTTPException(403,"Code d'invitation inconnu.")
+            if libre:
+                if c.execute('select 1 from users where nom=? or mail=?',(d.nom,d.mail)).fetchone(): raise HTTPException(409,"Ce nom d'utilisateur ou cette adresse est déjà pris.")
+            elif not c.execute('select 1 from invitations where code=?',(k,)).fetchone(): raise HTTPException(403,"Code d'invitation inconnu.")
+        if libre and not limite(('libre',demo._groupe(ip(req))),LIBRES_IP,86400): raise HTTPException(429,'Plusieurs comptes ont déjà été créés aujourd’hui depuis cette connexion. Réessaie demain.')
+        if libre and not limite(('libre-tout',),LIBRES_JOUR,86400): raise HTTPException(429,'Beaucoup d’inscriptions aujourd’hui. Réessaie demain.')
         h=hache(d.mdp)
         with base() as c:
             c.execute('begin immediate')
-            i=c.execute('select * from invitations where code=?',(k,)).fetchone()
+            i=dict(utilise=None,expire=None,role='utilisateur',id=0) if libre else c.execute('select * from invitations where code=?',(k,)).fetchone()
             if not i or i['utilise'] is not None: raise HTTPException(403,"Ce code d'invitation a déjà servi.")
             if i['expire'] and i['expire']<time.time(): raise HTTPException(403,"Ce code d'invitation a expiré. Demandes-en un autre.")
             if c.execute('select 1 from users where nom=? or mail=?',(d.nom,d.mail)).fetchone(): raise HTTPException(409,"Ce nom d'utilisateur ou cette adresse est déjà pris.")
@@ -295,6 +304,7 @@ def installe(app):
         with base() as c:
             if d.mail and c.execute('select 1 from users where mail=? and id<>?',(d.mail,u['id'])).fetchone(): raise HTTPException(409,'Cette adresse est déjà utilisée.')
             neuf=bool(d.mail) and d.mail.lower()!=u['mail'].lower()
+            if neuf and not limite(('adresse',u['id']),5,86400): raise HTTPException(429,'Tu as déjà changé plusieurs fois d’adresse aujourd’hui. Réessaie demain.')      # chaque changement envoie un mail
             c.execute('update users set mail=?,mdp=?,verifie=? where id=?',(d.mail or u['mail'],h,0 if neuf else u['verifie'],u['id'])); c.execute('delete from relances where user=?',(u['id'],))
             if d.mdp: c.execute('delete from sessions where user=?',(u['id'],))
         if neuf and COURRIEL: fond.add_task(envoie_confirme,u['id'],d.mail,u['nom'],False)
