@@ -1513,6 +1513,7 @@ window.EN=[
 ["Sapin avec fer à cheval au centre", "Tree with a horseshoe at the center"],
 ["Grille", "Grid"],
 ["Points (Mil-Dot)", "Dots (Mil-Dot)"],
+["Balle seulement cuivrée : suis la table de charges de son fabricant.", "Plated bullet: follow its manufacturer’s load table."],
 ["Point rouge", "Red dot"],
 ["Point rouge avec cercle", "Red dot with a circle"],
 ["Point # MOA", "# MOA dot"],

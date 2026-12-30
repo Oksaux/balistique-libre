@@ -158,6 +158,7 @@ def balles_membres():
         ori={'mesure':'cotes mesurées','fabricant':'cotes du fabricant'}.get(b['origine'],"origine des cotes non précisée")
         o.append(dict(b,id=f"membre:{n}",num=n,ref='',mien=mien,commun=com,retirable=mien or adm,src=("Ta base et la base commune, " if com else 'Ta base, ')+ori if mien else ori[0].upper()+ori[1:]+(f", par {par}" if adm else '')))
     return o
+de_carabine=lambda b:not b.get('poing') or not b.get('lot')      # les premieres fiches de .41 et .44 servent aussi en carabine
 def trouve_balle(i): return BALLES.get(i) or (next((b for b in balles_membres() if b['id']==i),None) if (i or '').startswith('membre:') else None)
 def balle_valide(b):
     c=M['calibres'].get(b.calibre)
@@ -199,7 +200,7 @@ def balle_moins(i:int): return retire_membre('balles',i)
 def balles(calibre:str):
     c=M['calibres'].get(calibre)
     if not c: raise HTTPException(422,'Calibre inconnu.')
-    l=[b for b in balles_membres()+([] if c.get('poing') else list(BALLES.values())) if va(b,c)]      # le catalogue ne contient que des balles de carabine
+    l=[b for b in balles_membres()+[b for b in BALLES.values() if (b.get('poing') if c.get('poing') else de_carabine(b))] if va(b,c)]
     return dict(balles=[b for b in l if .85*c['gmin']<=b['gr']<=1.15*c['gmax']],hors=sum(not .85*c['gmin']<=b['gr']<=1.15*c['gmax'] for b in l))
 def etui_valide(a,sauf=None):
     c=M['calibres'].get(a.calibre)
@@ -475,8 +476,9 @@ def conseil_poudres(calibre:str): return dict(poudres=list(conseil.COUPLES.get(c
 def conseiller(d:Conseil):
     a=mon_arme(d.arme_id)
     b=trouve_balle(d.balle) if d.balle else None      # sans choix explicite : catalogue seulement, jamais les balles des membres
+    if b and b.get('cuivree'): raise HTTPException(422,'Balle seulement cuivrée : suis la table de charges de son fabricant.')      # le calcul ne connait que les balles chemisees ou massives
     if not conseil.un.acquire(timeout=15): raise HTTPException(429,'Beaucoup de demandes en ce moment : réessaie dans un instant.')
-    try: return conseil.propose(a,[b] if b else BALLES.values(),d.usage,d.dist,d.poudre or None,d.balle or None)
+    try: return conseil.propose(a,[b] if b else [x for x in BALLES.values() if not x.get('lot')],d.usage,d.dist,d.poudre or None,d.balle or None)
     finally: conseil.un.release()
 class Paliers(BaseModel):
     arme_id:int; balle:str=Field(max_length=120); poudre:str=Field(max_length=60); depart_g:float=Field(gt=.05,lt=20); max_g:float=Field(gt=.05,lt=20)

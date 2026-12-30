@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.29.0 (30/12/2026)
+
+- 688 ogives de plus : CamPro, Barnes, PPU, Sellier & Bellot, Lapua, Norma et RWS rejoignent le catalogue
+- Armes de poing : les balles se choisissent maintenant dans une liste, par exemple 72 en 9x19 et 51 en .357 Magnum
+
 ## 0.28.2 (30/12/2026)
 
 - Administration : les visiteurs et simulations de la démo restent comptés après un redémarrage du site
