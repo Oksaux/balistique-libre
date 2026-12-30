@@ -2,6 +2,11 @@
 
 Numéros `0.x.y` : `x` augmente avec une nouveauté, `y` avec une correction. Le numéro est le même sur le site, dans ce fichier et dans les étiquettes Git.
 
+## 0.25.0 (30/12/2026)
+
+- Cibles, plus simple sur téléphone : tu remplis ta séance une seule fois, puis tu ajoutes une photo après chaque série. Tu peux modifier une séance ou lui ajouter une série plus tard.
+- Cibles : « Ma progression » suit ton année, avec une courbe, tes points par tir, ta meilleure séance, un choix par arme et par distance, et le détail mois par mois.
+
 ## 0.24.1 (30/12/2026)
 
 - Cibles : les trous proches ou collés sont mieux séparés dans le noir, et les reflets ne créent plus de faux impacts.
